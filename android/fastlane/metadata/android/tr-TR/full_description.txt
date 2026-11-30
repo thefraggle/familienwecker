@@ -1,6 +1,6 @@
 <b>Sabah kaosuna son! Huzurlu sabahlar için akıllı aile çalar saati ve çocuk çalar saati.</b>
 
-FamWake, tüm aile için akıllı sabah rutini ve ortak çalar saat uygulamasıdır — banyo sırası, sabah planlaması ve zaman yönetimi tek bir yerde.
+FamWake, tüm aile için akıllı sabah rutini ve ortak çalar saat uygulamasıdır — banyo sırası, sabah planlaması ve görsel zaman planlayıcı tek bir yerde.
 
 Herkesin aynı anda evden çıkması gerekir, banyo doludur ve birileri mutlaka geç kalır. Bir baba olarak tam da bu yüzden <b>FamWake</b> uygulamasını geliştirdim: her zaman hayalini kurduğum <b>aile çalar saati</b>. Çocukların sabah rutini için mükemmel bir yardımcı.
 

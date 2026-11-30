@@ -1,13 +1,13 @@
 <b>Slutt på morgenkaoset! Ditt smarte familievekkerur og barnevekkerur for en rolig start på dagen.</b>
 
-FamWake er din smarte morgenrutine-app og felles vekkerklokke for hele familien — baderomskø, tidsplan og morgenro samlet i én app.
+FamWake er din smarte morgenrutine-app og felles vekkerklokke for hele familien — visuell tidsplan, baderomskø og morgenro samlet i én app.
 
 Alle må ut døren samtidig, badet er opptatt, og noen blir alltid forsinket. Som pappa utviklet jeg <b>FamWake</b>: den <b>familievekkerklokken</b> jeg alltid savnet. Enten som <b>barnevekkerur</b>, hjelp til barnas morgenrutine eller felles vekkerklokke for samboere.
 
-FamWake beregner det <b>optimale vekketidspunktet</b> for hvert familiemedlem — koordinert med badet, frokosten og avreisetidspunktet.
+appen beregner det <b>optimale vekketidspunktet</b> for hvert familiemedlem — koordinert med badet, frokosten og avreisetidspunktet.
 
 <b> Ingen kø foran badet lenger</b>
-FamWake planlegger baderomstidene automatisk uten overlappinger og med egne buffertider. Du står bare opp når det faktisk er din tur.
+appen planlegger baderomstidene automatisk uten overlappinger og med egne buffertider. Du står bare opp når det faktisk er din tur.
 
 <b> Koselig familiefrokost sammen</b>
 Aktiver frokostfunksjonen og FamWake setter av tid slik at alle kan spise i ro og fred før skolen eller jobben starter.

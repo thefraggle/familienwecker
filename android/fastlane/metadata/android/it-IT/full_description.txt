@@ -1,6 +1,6 @@
 <b>Basta caos mattutino! La tua sveglia familiare intelligente per una routine serena.</b>
 
-FamWake è la tua app di routine mattutina e sveglia condivisa per tutta la casa — pianificazione orari, turni del bagno e colazione in una sola app.
+FamWake è la tua app di routine mattutina e sveglia condivisa per tutta la casa — orari visivi e pianificazione, turni del bagno e colazione in una sola app.
 
 Tutti devono uscire alla stessa ora, il bagno è occupato e qualcuno fa sempre tardi. Come padre ho creato <b>FamWake</b>: la <b>sveglia per famiglie</b> che ho sempre desiderato. Sia come <b>sveglia per bambini</b>, per strutturare la routine mattutina dei più piccoli o come sveglia condivisa per coppie e coinquilini.
 

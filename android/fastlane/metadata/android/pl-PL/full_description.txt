@@ -1,6 +1,6 @@
 <b>Koniec z porannym chaosem! Twój inteligentny budzik rodzinny i budzik dla dzieci na spokojne poranki.</b>
 
-FamWake to Twoja kompleksowa aplikacja do porannej rutyny i wspólny budzik dla całej rodziny — harmonogram łazienki, kolejność i planowanie w jednej aplikacji.
+FamWake to Twoja kompleksowa aplikacja (poranna rutyna) i wspólny budzik dla całej rodziny — harmonogram łazienki, kolejność i planowanie w jednej aplikacji.
 
 Wszyscy muszą wyjść o tej samej porze, łazienka jest zajęta i ktoś zawsze się spóźnia. Jako ojciec stworzyłem <b>FamWake</b>: <b>budzik rodzinny</b>, o jakim zawsze marzyłem. Zarówno jako <b>budzik dla dzieci</b>, pomoc w porannej rutynie maluchów, jak i wspólny budzik dla par i współlokatorów.
 

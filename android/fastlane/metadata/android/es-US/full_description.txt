@@ -2,12 +2,12 @@
 
 FamWake es tu app inteligente de rutina matinal y despertador para toda la familia — turnos de baño, orden matutino y planificador en una sola aplicación.
 
-Todos tienen que salir a la misma hora, el baño está ocupado y alguien siempre llega tarde. Como padre creé <b>FamWake</b>: el <b>despertador familiar</b> que siempre deseé tener. Ya sea como <b>reloj despertador para niños</b>, para organizar la <b>rutina matutina infantil</b> o como alarma compartida en pareja o compañeros de piso — FamWake hace las mañanas fáciles.
+Todos tienen que salir a la misma hora, el baño está ocupado y alguien siempre llega tarde. Como padre creé <b>FamWake</b>: el <b>despertador familiar</b> que siempre deseé tener. Ya sea como <b>reloj despertador para niños</b>, para organizar la <b>rutina matutina infantil</b> o como alarma compartida en pareja o compañeros de piso — la app hace las mañanas fáciles.
 
-FamWake calcula la <b>hora perfecta de despertar</b> para cada persona — coordinada con el baño, el desayuno y la hora de salida.
+la app calcula la <b>hora perfecta de despertar</b> para cada persona — coordinada con el baño, el desayuno y la hora de salida.
 
 <b> Adiós a las colas en el baño</b>
-FamWake organiza los turnos de baño automáticamente, sin esperas y con tiempos de margen personalizados. Solo te despiertas cuando realmente te toca entrar.
+la app organiza los turnos de baño automáticamente, sin esperas y con tiempos de margen personalizados. Solo te despiertas cuando realmente te toca entrar.
 
 <b> Desayuno en familia</b>
 Activa la opción de desayuno para compartir un momento tranquilo todos juntos antes de empezar el día escolar o laboral.
@@ -32,7 +32,7 @@ Sin registro obligatorio para niños o pareja: comparte el código familiar. ¡L
 
 <b> Privacidad garantizada</b>
 • Uso totalmente anónimo (solo quien crea la familia inicia sesión).
-• Sin publicidad jamás. Sin venta de datos.
+• Sin anuncios ni publicidad jamás. Sin venta de datos.
 • Disponible en 25 idiomas en todo el mundo.
 
 <b>Cómo funciona:</b>

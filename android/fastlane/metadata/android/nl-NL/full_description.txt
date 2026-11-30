@@ -1,13 +1,13 @@
 <b>Klaar met de ochtendchaos! Jouw slimme gezinswekker & kinderwekker voor een ontspannen ochtend.</b>
 
-FamWake is jouw alles-in-één ochtendroutine app en gezinswekker — badkamerplanning, volgorde en tijdschema in één eenvoudige app.
+FamWake is jouw alles-in-één ochtendroutine app, visueel tijdschema en gezinswekker — badkamerplanning, volgorde en tijdschema in één eenvoudige app.
 
-Iedereen moet tegelijk de deur uit en uiteindelijk komt er altijd iemand te laat. Daarom heb ik als vader <b>FamWake</b> ontwikkeld: de <b>gezinswekker</b> die ik zelf altijd al wilde hebben. Of het nu is als <b>kinderwekker</b>, hulp bij de ochtendroutine van de kinderen of gedeelde wekker voor koppels — FamWake maakt de ochtend zorgeloos.
+Iedereen moet tegelijk de deur uit en uiteindelijk komt er altijd iemand te laat. Daarom heb ik als vader <b>FamWake</b> ontwikkeld: de <b>gezinswekker</b> die ik zelf altijd al wilde hebben. Of het nu is als <b>kinderwekker</b>, hulp bij de ochtendroutine van de kinderen of gedeelde wekker voor koppels — de app maakt de ochtend zorgeloos.
 
-FamWake berekent de <b>ideale wektijd</b> voor elk gezinslid — afgestemd op de badkamer, het ontbijt en de vertrektijd.
+de app berekent de <b>ideale wektijd</b> voor elk gezinslid — afgestemd op de badkamer, het ontbijt en de vertrektijd.
 
 <b> Geen files meer voor de badkamer</b>
-FamWake plant de badkamertijd automatisch zonder overlappingen en met instelbare buffertijden. Je staat pas op als je echt aan de beurt bent.
+de app plant de badkamertijd automatisch zonder overlappingen en met instelbare buffertijden. Je staat pas op als je echt aan de beurt bent.
 
 <b> Samen gezellig ontbijten</b>
 Schakel de ontbijtoptie in en FamWake reserveert een vast moment waarop iedereen samen kan eten voor school of werk begint.
@@ -32,7 +32,7 @@ Geen registratiegedoe voor kinderen of partner: deel de familiecode. De app herk
 
 <b> Privacy en veiligheid</b>
 • Anoniem te gebruiken (alleen de beheerder logt in).
-• Geen advertenties, nooit. Geen verkoop van gegevens.
+• Zonder reclame — geen advertenties, nooit. Geen verkoop van gegevens.
 • Beschikbaar in 25 talen.
 
 <b>Zo werkt het:</b>

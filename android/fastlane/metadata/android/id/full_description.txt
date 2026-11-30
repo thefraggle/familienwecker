@@ -1,6 +1,6 @@
 <b>Akhiri kekacauan pagi hari! Jam alarm keluarga pintar & alarm anak untuk pagi yang damai.</b>
 
-FamWake adalah aplikasi rutinitas pagi pintar dan jam alarm keluarga lengkap — giliran kamar mandi, jadwal sarapan, dan perencanaan pagi dalam satu aplikasi.
+FamWake adalah aplikasi rutinitas pagi pintar dan jam alarm keluarga dan pengatur waktu lengkap — giliran kamar mandi, jadwal sarapan, dan perencanaan pagi dalam satu aplikasi.
 
 Semua orang harus berangkat pada waktu yang sama, kamar mandi penuh, dan selalu ada yang terlambat. Sebagai seorang ayah, saya menciptakan <b>FamWake</b>: <b>alarm keluarga</b> yang selalu saya impikan untuk mengawali hari tanpa stres.
 

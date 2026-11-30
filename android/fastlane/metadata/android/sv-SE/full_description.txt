@@ -1,13 +1,13 @@
 <b>Slut på morgonkaoset! Din smarta familjeväckarklocka och barnväckarklocka för lugna morgnar.</b>
 
-FamWake är din smarta morgonrutinsapp och gemensamma väckarklocka för hela familjen — badrumsschema, turordning och morgonplanering samlat på ett ställe.
+FamWake är din smarta morgonrutinsapp och gemensamma väckarklocka för hela familjen — visuell tidshantering, badrumsschema och morgonplanering samlat på ett ställe.
 
 Alla måste iväg samtidigt, badrummet är upptaget och någon blir alltid sen. Som pappa utvecklade jag <b>FamWake</b>: den <b>familjeväckarklocka</b> jag alltid saknat. Perfekt som <b>barnväckarklocka</b>, stöd för barnens morgonrutin eller delad väckarklocka för par.
 
-FamWake räknar ut den <b>bästa väckningstiden</b> för varje person — anpassad efter badrumstid, frukost och avresetid.
+appen räknar ut den <b>bästa väckningstiden</b> för varje person — anpassad efter badrumstid, frukost och avresetid.
 
 <b> Inga mer köer till badrummet</b>
-FamWake schemalägger badrummet automatiskt utan krockar och med anpassade buffertider. Du går inte upp förrän det faktiskt är din tur.
+appen schemalägger badrummet automatiskt utan krockar och med anpassade buffertider. Du går inte upp förrän det faktiskt är din tur.
 
 <b> Gemensam frukost</b>
 Aktivera frukostfunktionen så schemalägger FamWake en lugn stund där ni samlas tillsammans innan skola och jobb börjar.
@@ -45,3 +45,6 @@ Alla kärnfunktioner är och förblir <b>gratis</b> — inga prenumerationer ell
 
 <b>Skapad av en pappa, för familjer.</b>
 Ladda ner FamWake nu och njut av fridfulla morgnar tillsammans!
+
+
+100% gratis och utan reklam.

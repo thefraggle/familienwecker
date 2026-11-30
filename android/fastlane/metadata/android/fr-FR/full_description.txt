@@ -2,12 +2,12 @@
 
 FamWake est ton application de routine matinale intelligente et planificateur pour toute la maison — gestion de la salle de bain, ordre de passage et planning du matin dans une seule application.
 
-Tout le monde doit partir en même temps, la salle de bain est occupée et quelqu'un finit toujours en retard. En tant que père, j'ai créé <b>FamWake</b> : le <b>réveil familial</b> dont j'avais toujours rêvé. Que ce soit comme <b>réveil enfant</b>, pour structurer la <b>routine matinale des enfants</b> ou comme planning partagé en couple ou colocation — FamWake simplifie vos matins.
+Tout le monde doit partir en même temps, la salle de bain est occupée et quelqu'un finit toujours en retard. En tant que père, j'ai créé <b>FamWake</b> : le <b>réveil familial</b> dont j'avais toujours rêvé. Que ce soit comme <b>réveil enfant</b>, pour structurer la <b>routine matinale des enfants</b> ou comme planning partagé en couple ou colocation — l'application simplifie vos matins.
 
-FamWake calcule le <b>moment de lever idéal</b> pour chaque membre de la famille — synchronisé avec le passage à la salle de bain, le petit-déjeuner et l'heure de départ.
+l'application calcule le <b>moment de lever idéal</b> pour chaque membre de la famille — synchronisé avec le passage à la salle de bain, le petit-déjeuner et l'heure de départ.
 
 <b> Fini les embouteillages dans la salle de bain</b>
-FamWake planifie automatiquement l'accès à la salle de bain sans chevauchement et avec des temps tampons personnalisés. Tu ne te lèves que lorsque c'est vraiment ton tour.
+l'application planifie automatiquement l'accès à la salle de bain sans chevauchement et avec des temps tampons personnalisés. Tu ne te lèves que lorsque c'est vraiment ton tour.
 
 <b> Petit-déjeuner en famille</b>
 Active l'option petit-déjeuner pour partager un moment convivial tous ensemble avant de partir à l'école ou au travail.
