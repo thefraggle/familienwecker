@@ -2,15 +2,11 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
-## 2.3.3 – 2026-12-04
-🔧 Wartung:
-• CI-Release-Workflows: Isoliertes Python-`venv` für die hash-gepinnte Metadaten-Generierung in den Release-Pipelines.
-
 ## 2.3.2 – 2026-12-04
 🔒 Sicherheit & Wartung:
 • iOS Lock-Screen-Schutz: Das Kurzbefehl-/Kontrollzentrum-Intent zum Umschalten des globalen Weckers (`ToggleGlobalAlarmIntent`) erfordert nun eine Geräte-Authentifizierung.
 • Backend-Härtung: Zeitstempel-Validierung für `pushMeta`-Einträge, korrigierte Lock-Reihenfolge bei Schedule-Benachrichtigungen sowie konsistentes IP-Rate-Limiting (inkl. Fallback-Bucket) beim Passwort-Reset.
-• CI-Workflow-Hygiene: Vollständiges Commit-SHA-Pinning für Actions in `baseline-profile.yml`.
+• CI-Workflow-Hygiene: Vollständiges Commit-SHA-Pinning in `baseline-profile.yml` und isoliertes Python-`venv` für die hash-gepinnte Metadaten-Generierung in den Release-Pipelines.
 
 ## 2.3.1 – 2026-11-19
 ✨ Neu & Verbessert:
