@@ -1,7 +1,7 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const { HttpsError } = require("firebase-functions/v2/https");
-const { canDeleteMemberOnLeave, assertCanNotifyBathroomFree } = require("../lib/family");
+const { canDeleteMemberOnLeave, assertCanNotifyBathroomFree, isWithinActionWindow } = require("../lib/family");
 
 describe("Functions Family Authorization Helpers", () => {
   describe("canDeleteMemberOnLeave", () => {
@@ -43,6 +43,32 @@ describe("Functions Family Authorization Helpers", () => {
         () => assertCanNotifyBathroomFree({ claimedByUserId: "u2" }, "u1"),
         (err) => err instanceof HttpsError && err.code === "permission-denied"
       );
+    });
+  });
+
+  describe("isWithinActionWindow", () => {
+    const now = 1_700_000_000_000;
+    const makeMeta = (familyId, tsMillis) => ({
+      familyId,
+      timestamp: { toMillis: () => tsMillis }
+    });
+
+    test("accepts valid recent timestamp within window", () => {
+      assert.equal(isWithinActionWindow(makeMeta("fam1", now - 3000), "fam1", now), true);
+    });
+
+    test("accepts slight clock skew up to 5s in the future", () => {
+      assert.equal(isWithinActionWindow(makeMeta("fam1", now + 4000), "fam1", now), true);
+    });
+
+    test("rejects future-timestamp spoofing beyond skew tolerance", () => {
+      assert.equal(isWithinActionWindow(makeMeta("fam1", now + 10000), "fam1", now), false);
+    });
+
+    test("rejects expired timestamp or mismatched familyId", () => {
+      assert.equal(isWithinActionWindow(makeMeta("fam1", now - 16000), "fam1", now), false);
+      assert.equal(isWithinActionWindow(makeMeta("fam2", now - 1000), "fam1", now), false);
+      assert.equal(isWithinActionWindow(null, "fam1", now), false);
     });
   });
 });

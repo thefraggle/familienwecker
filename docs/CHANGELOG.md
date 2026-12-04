@@ -2,6 +2,12 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.2 – 2026-12-04
+🔒 Sicherheit & Wartung:
+• iOS Lock-Screen-Schutz: Das Kurzbefehl-/Kontrollzentrum-Intent zum Umschalten des globalen Weckers (`ToggleGlobalAlarmIntent`) erfordert nun eine Geräte-Authentifizierung.
+• Backend-Härtung: Zeitstempel-Validierung für `pushMeta`-Einträge, korrigierte Lock-Reihenfolge bei Schedule-Benachrichtigungen sowie konsistentes IP-Rate-Limiting (inkl. Fallback-Bucket) beim Passwort-Reset.
+• CI-Workflow-Hygiene: Vollständiges Commit-SHA-Pinning für Actions in `baseline-profile.yml`.
+
 ## 2.3.1 – 2026-11-19
 ✨ Neu & Verbessert:
 • Vereinheitlichte Weckzeit- & Schlummer-Logik: Die Alarm-Planung unter Android sowie die Schlummer-Verwaltung unter iOS wurden weiter zentralisiert, sodass Zeitpläne, Übergangsfristen und Schlummer-Limits konsistenter greifen.

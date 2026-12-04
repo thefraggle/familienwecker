@@ -60,6 +60,7 @@ struct ToggleGlobalAlarmIntent: AppIntent {
     static var title: LocalizedStringResource = LocalizedStringResource("intent_toggle_alarm_title", defaultValue: "Toggle FamWake Alarm")
     static var description = IntentDescription(LocalizedStringResource("intent_toggle_alarm_desc", defaultValue: "Toggles the global FamWake alarm on or off"))
     static var openAppWhenRun: Bool = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     func perform() async throws -> some IntentResult {
         let currentEnabled = UserDefaults.standard.object(forKey: "alarm_enabled") as? Bool ?? true

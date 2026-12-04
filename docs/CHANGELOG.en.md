@@ -2,6 +2,12 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.2 – 2026-12-04
+🔒 Security & Maintenance:
+• iOS Lock-Screen Protection: `ToggleGlobalAlarmIntent` now requires authentication (`IntentAuthenticationPolicy.requiresAuthentication`) before toggling the global alarm.
+• Backend Hardening: Server-timestamp validation on `pushMeta` writes, safer `_pushLocks` acquisition order in `onMemberScheduleChanged`, and fallback IP rate-limiting bucket for `sendBrandedResetEmail`.
+• CI Workflow Hygiene: Pinned remaining GitHub Actions to full commit SHAs in `baseline-profile.yml`.
+
 ## 2.3.1 – 2026-11-19
 ✨ New & Improved:
 • Unified Alarm & Snooze Logic: Centralized alarm planning on Android and snooze state handling on iOS ensure more consistent schedule resolution, grace periods, and snooze limits.

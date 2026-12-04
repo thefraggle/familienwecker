@@ -153,7 +153,8 @@ service cloud.firestore {
       match /pushMeta/{doc} {
         allow read, delete: if request.auth != null && request.auth.uid == userId;
         allow create, update: if request.auth != null && request.auth.uid == userId
-          && request.resource.data.keys().size() <= 10;
+          && request.resource.data.keys().size() <= 10
+          && (!('timestamp' in request.resource.data) || request.resource.data.timestamp == request.time);
       }
     }
 

@@ -4,7 +4,8 @@ const {
   renderEmailFooter,
   buildEmailHtml,
   buildConfirmEmailHtml,
-  buildVerifyEmailHtml
+  buildVerifyEmailHtml,
+  resolveCallerIpBucket
 } = require("../lib/email");
 
 describe("Functions Email HTML Builders", () => {
@@ -66,6 +67,14 @@ describe("Functions Email HTML Builders", () => {
       if (prevAddr === undefined) delete process.env.OPERATOR_ADDRESS;
       else process.env.OPERATOR_ADDRESS = prevAddr;
     }
+  });
+
+  test("resolveCallerIpBucket sanitizes IP and falls back to 'unknown' when empty", () => {
+    assert.equal(resolveCallerIpBucket("192.168.1.1"), "192.168.1.1");
+    assert.equal(resolveCallerIpBucket("2001:db8::1"), "2001_db8__1");
+    assert.equal(resolveCallerIpBucket(""), "unknown");
+    assert.equal(resolveCallerIpBucket(undefined), "unknown");
+    assert.equal(resolveCallerIpBucket(null), "unknown");
   });
 });
 

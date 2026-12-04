@@ -42,6 +42,11 @@ function buildEmailHtml(link, lang) {
   `;
 }
 
+function resolveCallerIpBucket(rawIp) {
+  return (rawIp || "").replace(/[^a-zA-Z0-9_.-]/g, "_") || "unknown";
+}
+
+// shortcut: enforceAppCheck: true deferred until Firebase App Check is enabled on iOS/Android clients
 exports.sendBrandedResetEmail = onCall(
   {
     region: "europe-west3",
@@ -68,11 +73,9 @@ exports.sendBrandedResetEmail = onCall(
     }
 
     try {
-      const callerIp = (request.rawRequest?.ip || "").replace(/[^a-zA-Z0-9_.-]/g, "_");
-      if (callerIp) {
-        const ipLimited = await checkSingleRateLimit(`reset_ip_${callerIp}`, 60 * 60 * 1000, 15);
-        if (ipLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
-      }
+      const callerIp = resolveCallerIpBucket(request.rawRequest?.ip);
+      const ipLimited = await checkSingleRateLimit(`reset_ip_${callerIp}`, 60 * 60 * 1000, 15);
+      if (ipLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
       await checkEmailRateLimit(email.trim(), "reset");
       const linkOriginal = await admin.auth().generatePasswordResetLink(email.trim());
       let link = linkOriginal.replace("deine-domain.de", "www.familienwecker.de");
@@ -284,4 +287,5 @@ exports.renderEmailFooter = renderEmailFooter;
 exports.buildEmailHtml = buildEmailHtml;
 exports.buildConfirmEmailHtml = buildConfirmEmailHtml;
 exports.buildVerifyEmailHtml = buildVerifyEmailHtml;
+exports.resolveCallerIpBucket = resolveCallerIpBucket;
 

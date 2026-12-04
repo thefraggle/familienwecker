@@ -449,12 +449,53 @@ exports.onMemberScheduleChanged = onDocumentWritten(
     if (!after.claimedByUserId && scheduleChanged && !statusChanged) return;
 
     const familyId = event.params.familyId;
+    const now = Date.now();
+
+    // Alle Family-Members laden
+    const membersSnap = await admin.firestore()
+      .collection("families").doc(familyId)
+      .collection("members")
+      .get();
+
+    // Sender-Erkennung vor dem Lock: wer hat die Änderung manuell ausgelöst?
+    let changedBy = null;
+    for (const doc of membersSnap.docs) {
+      const uid = doc.data().claimedByUserId;
+      if (!uid) continue;
+
+      // 1. user_action Subcollection-Dokument prüfen
+      let metaSnap = await admin.firestore()
+        .collection("users").doc(uid)
+        .collection("pushMeta").doc("user_action")
+        .get();
+      let meta = metaSnap.data();
+
+      // 2. reorder Subcollection-Dokument prüfen (Fallback)
+      if (!meta) {
+        metaSnap = await admin.firestore()
+          .collection("users").doc(uid)
+          .collection("pushMeta").doc("reorder")
+          .get();
+        meta = metaSnap.data();
+      }
+
+      // 3. Altes reorder-Map-Feld im User-Dokument prüfen (Fallback)
+      if (!meta) {
+        const userSnap = await admin.firestore().collection("users").doc(uid).get();
+        const userData = userSnap.data();
+        meta = userData?.pushMeta?.reorder;
+      }
+
+      if (isWithinActionWindow(meta, familyId, now)) {
+        changedBy = uid;
+        break;
+      }
+    }
 
     // Rate-Limit: nur 1 Push pro Familie alle 15 Sekunden.
     // Fängt Batch-Write-Duplikate ab – bei Drag & Drop werden N Members
     // jeweils mit 2s Debounce geschrieben, was gestaffelte Triggers erzeugt.
     const lockRef = admin.firestore().collection("_pushLocks").doc(familyId);
-    const now = Date.now();
     let shouldSend = false;
     await admin.firestore().runTransaction(async t => {
       const lockSnap = await t.get(lockRef);
@@ -464,50 +505,6 @@ exports.onMemberScheduleChanged = onDocumentWritten(
       }
     });
     if (!shouldSend) return;
-
-    // Alle Family-Members laden
-    const membersSnap = await admin.firestore()
-      .collection("families").doc(familyId)
-      .collection("members")
-      .get();
-
-    // Sender-Erkennung: wer hat die Änderung manuell ausgelöst?
-    let changedBy = null;
-    const ACTION_WINDOW_MS = 15000;
-    
-    for (const doc of membersSnap.docs) {
-      const uid = doc.data().claimedByUserId;
-      if (!uid) continue;
-      
-      // 1. user_action Subcollection-Dokument prüfen
-      let metaSnap = await admin.firestore()
-        .collection("users").doc(uid)
-        .collection("pushMeta").doc("user_action")
-        .get();
-      let meta = metaSnap.data();
-      
-      // 2. reorder Subcollection-Dokument prüfen (Fallback)
-      if (!meta) {
-        metaSnap = await admin.firestore()
-          .collection("users").doc(uid)
-          .collection("pushMeta").doc("reorder")
-          .get();
-        meta = metaSnap.data();
-      }
-      
-      // 3. Altes reorder-Map-Feld im User-Dokument prüfen (Fallback)
-      if (!meta) {
-        const userSnap = await admin.firestore().collection("users").doc(uid).get();
-        const userData = userSnap.data();
-        meta = userData?.pushMeta?.reorder;
-      }
-      
-      if (meta?.familyId === familyId &&
-        now - (meta?.timestamp?.toMillis?.() || 0) < ACTION_WINDOW_MS) {
-        changedBy = uid;
-        break;
-      }
-    }
 
     // Wenn kein Auslöser gefunden wurde -> Automatische Systemänderung (z.B. Daily Reset) -> Stumm abbrechen
     if (!changedBy) return;
@@ -667,5 +664,13 @@ exports.notifyBathroomFree = onCall(
   }
 );
 
+function isWithinActionWindow(meta, familyId, now, windowMs = 15000, maxFutureSkewMs = 5000) {
+  if (!meta || meta.familyId !== familyId) return false;
+  const ts = meta.timestamp?.toMillis?.() || 0;
+  const diff = now - ts;
+  return diff >= -maxFutureSkewMs && diff < windowMs;
+}
+
 exports.canDeleteMemberOnLeave = canDeleteMemberOnLeave;
 exports.assertCanNotifyBathroomFree = assertCanNotifyBathroomFree;
+exports.isWithinActionWindow = isWithinActionWindow;
