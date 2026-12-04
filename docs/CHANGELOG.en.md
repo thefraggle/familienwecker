@@ -2,6 +2,10 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.3 – 2026-12-04
+🔧 Maintenance:
+• CI Release Workflows: Use an isolated Python `venv` for hash-pinned metadata generation in release pipelines.
+
 ## 2.3.2 – 2026-12-04
 🔒 Security & Maintenance:
 • iOS Lock-Screen Protection: `ToggleGlobalAlarmIntent` now requires authentication (`IntentAuthenticationPolicy.requiresAuthentication`) before toggling the global alarm.
