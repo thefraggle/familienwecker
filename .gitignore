@@ -103,3 +103,4 @@ vendor/
 */vendor/
 ios/vendor/
 
+preflight.yml
