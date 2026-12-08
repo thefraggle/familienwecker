@@ -492,6 +492,10 @@ exports.onMemberScheduleChanged = onDocumentWritten(
       }
     }
 
+    // Wenn kein Auslöser gefunden wurde -> Automatische Systemänderung (z.B. Daily Reset) -> Stumm abbrechen,
+    // bevor der 15s-Push-Lock erworben wird.
+    if (!changedBy) return;
+
     // Rate-Limit: nur 1 Push pro Familie alle 15 Sekunden.
     // Fängt Batch-Write-Duplikate ab – bei Drag & Drop werden N Members
     // jeweils mit 2s Debounce geschrieben, was gestaffelte Triggers erzeugt.
@@ -505,9 +509,6 @@ exports.onMemberScheduleChanged = onDocumentWritten(
       }
     });
     if (!shouldSend) return;
-
-    // Wenn kein Auslöser gefunden wurde -> Automatische Systemänderung (z.B. Daily Reset) -> Stumm abbrechen
-    if (!changedBy) return;
 
     // Empfängerliste: ALLE geclaimten Members außer dem Auslöser.
     // Kein Positions-Filter: der Schedule wird rückwärts berechnet, daher

@@ -2,6 +2,11 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.3 – 2026-12-08
+🔧 Stability & Reliability:
+• Reliable Schedule Notifications: Automated daily updates no longer block immediately following manual changes, ensuring family members are notified reliably.
+• Clean Build Configuration: Fixed configuration handling for optional anonymous usage analytics in release builds.
+
 ## 2.3.2 – 2026-12-04
 🔒 Security & Maintenance:
 • iOS Lock-Screen Protection: `ToggleGlobalAlarmIntent` now requires authentication (`IntentAuthenticationPolicy.requiresAuthentication`) before toggling the global alarm.

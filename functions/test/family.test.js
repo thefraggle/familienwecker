@@ -1,7 +1,13 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const { HttpsError } = require("firebase-functions/v2/https");
-const { canDeleteMemberOnLeave, assertCanNotifyBathroomFree, isWithinActionWindow } = require("../lib/family");
+const { admin } = require("../lib/shared");
+const {
+  canDeleteMemberOnLeave,
+  assertCanNotifyBathroomFree,
+  isWithinActionWindow,
+  onMemberScheduleChanged
+} = require("../lib/family");
 
 describe("Functions Family Authorization Helpers", () => {
   describe("canDeleteMemberOnLeave", () => {
@@ -69,6 +75,135 @@ describe("Functions Family Authorization Helpers", () => {
       assert.equal(isWithinActionWindow(makeMeta("fam1", now - 16000), "fam1", now), false);
       assert.equal(isWithinActionWindow(makeMeta("fam2", now - 1000), "fam1", now), false);
       assert.equal(isWithinActionWindow(null, "fam1", now), false);
+    });
+  });
+
+  describe("onMemberScheduleChanged", () => {
+    function createFirestoreStub({ members, pushMetaByUid = {}, fcmTokensByUid = {} }) {
+      const pushLocks = new Map();
+      const lockWrites = [];
+
+      const db = {
+        collection(name) {
+          if (name === "families") {
+            return {
+              doc() {
+                return {
+                  collection(sub) {
+                    assert.equal(sub, "members");
+                    return {
+                      async get() {
+                        return { docs: members.map((m) => ({ data: () => m })) };
+                      }
+                    };
+                  }
+                };
+              }
+            };
+          }
+          if (name === "users") {
+            return {
+              doc(uid) {
+                return {
+                  async get() {
+                    return { data: () => ({ fcmTokens: fcmTokensByUid[uid] || [] }) };
+                  },
+                  collection(sub) {
+                    if (sub === "pushMeta") {
+                      return {
+                        doc(metaId) {
+                          return {
+                            async get() {
+                              return { data: () => pushMetaByUid[uid]?.[metaId] };
+                            }
+                          };
+                        }
+                      };
+                    }
+                    if (sub === "fcmTokens") {
+                      return {
+                        async get() {
+                          const tokens = fcmTokensByUid[uid] || [];
+                          return {
+                            empty: tokens.length === 0,
+                            docs: tokens.map((token) => ({ id: token, data: () => ({ token }) }))
+                          };
+                        }
+                      };
+                    }
+                    throw new Error(`Unexpected users subcollection: ${sub}`);
+                  }
+                };
+              }
+            };
+          }
+          if (name === "_pushLocks") {
+            return {
+              doc(familyId) {
+                return { id: familyId };
+              }
+            };
+          }
+          throw new Error(`Unexpected collection: ${name}`);
+        },
+        async runTransaction(fn) {
+          const tx = {
+            async get(ref) {
+              const data = pushLocks.get(ref.id);
+              return { exists: Boolean(data), data: () => data };
+            },
+            set(ref, data) {
+              pushLocks.set(ref.id, data);
+              lockWrites.push({ familyId: ref.id, data });
+            }
+          };
+          return fn(tx);
+        }
+      };
+
+      return { db, lockWrites };
+    }
+
+    function makeScheduleEvent(familyId = "fam1", memberId = "m1") {
+      return {
+        params: { familyId, memberId },
+        data: {
+          before: { data: () => ({ earliestWakeUp: "06:00", claimedByUserId: "u1" }) },
+          after: { data: () => ({ earliestWakeUp: "06:30", claimedByUserId: "u1" }) }
+        }
+      };
+    }
+
+    test("system updates without changedBy do not acquire push lock and do not block subsequent user pushes", async (t) => {
+      const pushMetaByUid = {};
+      const { db, lockWrites } = createFirestoreStub({
+        members: [{ claimedByUserId: "u1" }, { claimedByUserId: "u2" }],
+        pushMetaByUid,
+        fcmTokensByUid: { u2: ["token-u2"] }
+      });
+      const sentMessages = [];
+
+      t.mock.getter(admin, "firestore", () => () => db);
+      t.mock.getter(admin, "messaging", () => () => ({
+        async sendEachForMulticast(msg) {
+          sentMessages.push(msg);
+          return { responses: msg.tokens.map(() => ({ success: true })) };
+        }
+      }));
+
+      // 1. Automatische Systemänderung (ohne pushMeta -> changedBy === null)
+      await onMemberScheduleChanged.run(makeScheduleEvent());
+      assert.equal(lockWrites.length, 0, "System update must not write _pushLocks");
+      assert.equal(sentMessages.length, 0, "System update must not send push notifications");
+
+      // 2. Unmittelbar folgende manuelle Nutzeränderung muss Push auslösen können
+      pushMetaByUid.u1 = {
+        user_action: { familyId: "fam1", timestamp: { toMillis: () => Date.now() } }
+      };
+      await onMemberScheduleChanged.run(makeScheduleEvent());
+      assert.equal(lockWrites.length, 1, "User update should acquire _pushLocks");
+      assert.equal(sentMessages.length, 1, "User update should send push after system update");
+      assert.deepEqual(sentMessages[0].tokens, ["token-u2"]);
     });
   });
 });

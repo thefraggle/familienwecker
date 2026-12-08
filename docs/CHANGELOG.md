@@ -2,6 +2,11 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.3 – 2026-12-08
+🔧 Stabilität & Zuverlässigkeit:
+• Verlässliche Zeitplan-Benachrichtigungen: Automatische Tagesaktualisierungen blockieren keine direkt folgenden manuellen Änderungen mehr, sodass Familienmitglieder wieder zuverlässig informiert werden.
+• Saubere Build-Konfiguration: Korrigierte Übernahme der Konfiguration für die optionale, anonyme Nutzungsanalyse in Release-Builds.
+
 ## 2.3.2 – 2026-12-04
 🔒 Sicherheit & Wartung:
 • iOS Lock-Screen-Schutz: Das Kurzbefehl-/Kontrollzentrum-Intent zum Umschalten des globalen Weckers (`ToggleGlobalAlarmIntent`) erfordert nun eine Geräte-Authentifizierung.

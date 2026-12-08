@@ -40,9 +40,11 @@ jobs:
           APTABASE_HOST: ${{ secrets.APTABASE_HOST }}
         run: |
           mkdir -p ios/FamWake/Config
+          # Escape '//' with '/$()/' so Xcode .xcconfig does not treat it as a comment.
+          APTABASE_HOST_XCCONFIG="$(printf '%s' "${APTABASE_HOST:-}" | sed 's|//|/$()/|g')"
           echo "REVENUECAT_IOS_API_KEY = ${REVENUECAT_IOS_API_KEY:-}" > ios/FamWake/Config/Secrets.xcconfig
           echo "APTABASE_APP_KEY = ${APTABASE_APP_KEY:-}" >> ios/FamWake/Config/Secrets.xcconfig
-          echo "APTABASE_HOST = ${APTABASE_HOST:-}" >> ios/FamWake/Config/Secrets.xcconfig
+          echo "APTABASE_HOST = ${APTABASE_HOST_XCCONFIG:-}" >> ios/FamWake/Config/Secrets.xcconfig
 
 
       - name: Set up Ruby
