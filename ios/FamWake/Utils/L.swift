@@ -55,6 +55,7 @@ enum L {
     static var settingsTitle: String { s("settings_title") }
     static var settingsProfileTitle: String { s("settings_profile_title") }
     static var settingsProfileDesc: String { s("settings_profile_desc") }
+    static var settingsNoProfile: String { s("settings_no_profile") }
     static var settingsAlarmTitle: String { s("settings_alarm_title") }
     static var settingsAlarmDefault: String { s("settings_alarm_default") }
     static var settingsAlarmPickerTitle: String { s("settings_alarm_picker_title") }

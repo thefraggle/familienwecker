@@ -1011,7 +1011,7 @@ class FamilyViewModel: ObservableObject {
         Task {
             // Delete existing members
             for m in members {
-                AlarmService.shared.cancelWakeUp(memberId: m.id)
+                await AlarmService.shared.cancelWakeUp(memberId: m.id)
                 self.deleteMember(m.id)
             }
             

@@ -57,7 +57,7 @@ struct MemberCardView: View {
             parts.append(status)
         }
         if member.isAwakeToday && isScheduleForToday {
-            parts.append(L.mainAwakeDone)
+            parts.append(L.awakeActiveDesc)
         }
         return parts.joined(separator: ", ")
     }

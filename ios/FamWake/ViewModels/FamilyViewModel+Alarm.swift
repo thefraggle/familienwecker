@@ -329,7 +329,7 @@ extension FamilyViewModel {
                     return
                 }
                 if self?.errorMessage == nil {
-                    self?.errorMessage = L.errorUnknown
+                    self?.errorMessage = L.errorGeneric
                 }
             },
             onSuccess: { [weak self] in
