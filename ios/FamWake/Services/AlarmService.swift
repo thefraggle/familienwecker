@@ -404,7 +404,7 @@ final class AlarmService: ObservableObject {
                     if let bDur = profile.breakfastDurationMinutes {
                         resolved.breakfastDurationMinutes = bDur
                     }
-                    if !profile.isActive || profile.isPaused {
+                    if !profile.isActive {
                         resolved.isPaused = true
                     }
                     resolved.dayProfiles = [isoDow: profile]
