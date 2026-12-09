@@ -110,25 +110,35 @@ class FamilyViewModel(
         recalculateSchedule()
     }
 
-    // Globaler Puffer zwischen Bad-Slots (aus Firestore Family-Doc)
-    internal val _globalBufferMinutes = MutableStateFlow(0L)
+    // Globaler Puffer zwischen Bad-Slots (aus Firestore Family-Doc / lokalem Cache)
+    internal val _globalBufferMinutes = MutableStateFlow(appSettings.globalBufferMinutes.value)
     val globalBufferMinutes: StateFlow<Long> = _globalBufferMinutes.asStateFlow()
 
     // ── Urlaubsmodus ──────────────────────────────────────────────────────────
     val vacationUntil: StateFlow<String?> = appSettings.vacationUntil
 
     fun setVacationUntil(date: String?) {
+        val previousVac = appSettings.vacationUntil.value
+        appSettings.setVacationUntil(date)
+        recalculateSchedule()
+
+        val currentFamilyId = familyId.value
+        if (currentFamilyId.isNullOrBlank() || appSettings.isLocalOnlyFamily.value) return
+
         scope.launch {
             try {
-                appSettings.setVacationUntil(date)
-                val currentFamilyId = familyId.value
-                if (!currentFamilyId.isNullOrBlank() && !appSettings.isLocalOnlyFamily.value) {
+                kotlinx.coroutines.withTimeoutOrNull(4000L) {
                     repository.updateVacationUntil(currentFamilyId, date)
                 }
-                recalculateSchedule()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.e("FamilyViewModel", "Failed to update vacationUntil: ${e.message}", e)
+                if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                    Log.e("FamilyViewModel", "Failed to update vacationUntil: ${e.message}", e)
+                }
+                appSettings.setVacationUntil(previousVac)
                 recalculateSchedule()
+                _errorMessage.value = UiText.StringResource(R.string.error_sync_failed, e.localizedMessage ?: "")
             }
         }
     }
@@ -354,7 +364,7 @@ class FamilyViewModel(
 
     // ── Admin-Status ──────────────────────────────────────────────────────────
 
-    private val _familyCreatorId = MutableStateFlow<String?>(null)
+    internal val _familyCreatorId = MutableStateFlow(appSettings.familyCreatorId.value)
     val familyCreatorId: StateFlow<String?> = _familyCreatorId.asStateFlow()
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -414,7 +424,10 @@ class FamilyViewModel(
             var lastMemberId: String? = appSettings.myMemberId.value
             appSettings.myMemberId.collect { newId ->
                 if (lastMemberId != null && lastMemberId != newId) {
-                    lastMemberId?.let { alarmScheduler.cancelWakeUp(it) }
+                    lastMemberId?.let {
+                        alarmScheduler.cancelWakeUp(it, isSnooze = false)
+                        alarmScheduler.cancelWakeUp(it, isSnooze = true)
+                    }
                 }
                 lastMemberId = newId
             }
@@ -471,6 +484,7 @@ class FamilyViewModel(
 
                 val uid = auth.currentUser?.uid
                 if (uid != null) {
+                    val rawRemoteMe = membersList.find { it.claimedByUserId == uid }
                     val memberForMe = checkedMembers.find { it.claimedByUserId == uid }
                     if (memberForMe != null) {
                         if (memberForMe.id != myMemberId.value) {
@@ -479,8 +493,15 @@ class FamilyViewModel(
                         }
                         // Synchronisiere lokalen Wach-Status, wenn Firestore/Room den Member als nicht-wach führt
                         // (z. B. nach Cloud Function Reset um Mitternacht oder Reset durch anderes Gerät).
-                        if (!memberForMe.isAwakeToday && appSettings.isAwakeToday.value) {
+                        val todayStr = java.time.LocalDate.now().toString()
+                        val remoteExplicitlyReset = rawRemoteMe != null && !rawRemoteMe.isAwakeToday && rawRemoteMe.lastResetDate == todayStr
+                        if ((!memberForMe.isAwakeToday || remoteExplicitlyReset) && appSettings.isAwakeToday.value) {
                             appSettings.setAwakeToday(false)
+                            if (remoteExplicitlyReset) {
+                                checkedMembers[checkedMembers.indexOfFirst { it.id == memberForMe.id }] =
+                                    memberForMe.copy(isAwakeToday = false)
+                                _members.value = checkedMembers.toPersistentList()
+                            }
                         }
                         // Selbstheilung: Falls die deviceId nach Reinstall/Preferences-Wipe fehlt,
                         // automatisch im Firestore nachtragen – nur wenn null/blank, um Ping-Pong-Schreibschleifen
@@ -538,7 +559,9 @@ class FamilyViewModel(
                                 repository.getFamilyDataFlow(currentFamilyId).collect { data ->
                                     if (data != null) {
                                         _familyCreatorId.value = data.createdByUserId
+                                        appSettings.setFamilyCreatorId(data.createdByUserId)
                                         _globalBufferMinutes.value = data.globalBufferMinutes
+                                        appSettings.setGlobalBufferMinutes(data.globalBufferMinutes)
                                         de.familienwecker.famwake.alarm.AlarmBackupPrefs.saveGlobalBufferMinutes(
                                             getApplication(),
                                             data.globalBufferMinutes
@@ -547,9 +570,10 @@ class FamilyViewModel(
                                         val newVac = data.vacationUntil
                                         val todayStr = java.time.LocalDate.now().toString()
 
-                                        // Zombie-Cleanup: wenn Urlaub in der Vergangenheit liegt, automatisch löschen
+                                        // Zombie-Cleanup: wenn Urlaub in der Vergangenheit liegt, lokal entfernen und nur durch Creator/Admin remote löschen
+                                        val isCreatorOrAdmin = auth.currentUser?.uid == data.createdByUserId || isGlobalAdmin.value
                                         val effectiveVac = if (newVac != null && newVac.compareTo(todayStr) < 0) {
-                                            clearVacation()
+                                            if (isCreatorOrAdmin) clearVacation()
                                             null
                                         } else {
                                             newVac
@@ -562,6 +586,16 @@ class FamilyViewModel(
                                         if (oldVac != effectiveVac) {
                                             recalculateSchedule()
                                         }
+                                    } else if (!appSettings.isLocalOnlyFamily.value) {
+                                        // Familie wurde serverseitig gelöscht → lokal sauber aufräumen
+                                        stopSyncJobs()
+                                        cancelAlarmForCurrentUser()
+                                        memberRepository.clearCache()
+                                        appSettings.clearAll()
+                                        _members.value = kotlinx.collections.immutable.persistentListOf()
+                                        _schedule.value = null
+                                        _deviceSchedule.value = null
+                                        _errorMessage.value = UiText.StringResource(R.string.error_family_not_found)
                                     }
                                 }
                             } catch (e: CancellationException) {
@@ -745,10 +779,18 @@ class FamilyViewModel(
             _members.value = newList.toPersistentList()
             recalculateSchedule()
 
-            // pushMeta VOR den debounced Member-Writes, damit die CF den Sender erkennt
+            val isLocalOnly = appSettings.isLocalOnlyFamily.value
             val currentUid = auth.currentUser?.uid
-            if (currentUid != null) {
-                repository.setUserActionMeta(currentUid, family)
+            if (!isLocalOnly && currentUid != null) {
+                // Non-blocking: lokale FIFO-Queue garantiert Reihenfolge vor den Member-Writes
+                launch {
+                    try {
+                        withTimeoutOrNull(4000L) {
+                            repository.setUserActionMeta(currentUid, family)
+                        }
+                    } catch (e: CancellationException) { throw e }
+                    catch (_: Exception) {}
+                }
             }
 
             // Änderungen speichern
@@ -762,24 +804,38 @@ class FamilyViewModel(
                     // L1: User-Feedback bei Room-Schreibfehler
                     _errorMessage.value = UiText.StringResource(de.familienwecker.famwake.R.string.error_sync_failed, e.localizedMessage ?: "")
                 }
-                addOrUpdateMemberDebounced(updatedMember)
+                if (!isLocalOnly) {
+                    addOrUpdateMemberDebounced(updatedMember)
+                }
             }
         }
     }
 
     fun setGlobalBufferMinutes(minutes: Long) {
         val familyIdValue = familyId.value ?: return
+        val previousMinutes = _globalBufferMinutes.value
         _globalBufferMinutes.value = minutes
+        appSettings.setGlobalBufferMinutes(minutes)
         de.familienwecker.famwake.alarm.AlarmBackupPrefs.saveGlobalBufferMinutes(getApplication(), minutes)
         recalculateSchedule()
+
+        if (appSettings.isLocalOnlyFamily.value) return
+
         scope.launch {
             try {
-                repository.updateGlobalBufferMinutes(familyIdValue, minutes)
+                withTimeoutOrNull(4000L) {
+                    repository.updateGlobalBufferMinutes(familyIdValue, minutes)
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 if (de.familienwecker.famwake.BuildConfig.DEBUG) {
                     android.util.Log.e("FamilyViewModel", "setGlobalBufferMinutes failed: ${e.message}")
                 }
-                // L2: User-Feedback bei Firestore-Schreibfehler
+                _globalBufferMinutes.value = previousMinutes
+                appSettings.setGlobalBufferMinutes(previousMinutes)
+                de.familienwecker.famwake.alarm.AlarmBackupPrefs.saveGlobalBufferMinutes(getApplication(), previousMinutes)
+                recalculateSchedule()
                 _errorMessage.value = UiText.StringResource(de.familienwecker.famwake.R.string.error_sync_failed, e.localizedMessage ?: "")
             }
         }

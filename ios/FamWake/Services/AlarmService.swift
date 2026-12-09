@@ -369,7 +369,7 @@ final class AlarmService: ObservableObject {
               !fid.isEmpty, !myId.isEmpty else {
             return
         }
-        let cachedMembers = LocalMemberStore.shared.load(for: fid)
+        let cachedMembers = LocalMemberStore.shared.load(familyId: fid)
         guard !cachedMembers.isEmpty else { return }
 
         let cal = Calendar.current

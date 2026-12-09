@@ -164,6 +164,15 @@ class FirebaseRepository : IFirebaseRepository {
                 if (debugLogging) Log.e(TAG, "getFamilyDataFlow failed for $familyId: ${e.message}")
             }
         }
+        awaitClose { }
+    }.retryWhen { cause, attempt ->
+        val isPermissionError = cause.message?.contains("PERMISSION_DENIED", ignoreCase = true) == true
+        if (isPermissionError || attempt >= 5) {
+            false
+        } else {
+            delay(minOf(1000L * (attempt + 1), 10000L))
+            true
+        }
     }
 
     override suspend fun getUserContext(uid: String): Result<Pair<String, String>?> {
@@ -292,17 +301,17 @@ class FirebaseRepository : IFirebaseRepository {
             val joinCode = result["joinCode"] as? String
                 ?: return Result.failure(AppErrorException(AppError.CodeGenerationFailed))
 
-            // 2. Lokal erstellte Members in die neue Familie hochladen (Batch-Write)
+            // 2. Lokal erstellte Members in die neue Familie hochladen (natives Batch-Write, Timestamp-sicher)
             if (members.isNotEmpty()) {
-                val membersColl = db.collection(COLLECTION_FAMILIES).document(newFamilyId)
+                val nativeDb = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                val membersColl = nativeDb.collection(COLLECTION_FAMILIES).document(newFamilyId)
                     .collection(COLLECTION_MEMBERS)
                 members.chunked(500).forEach { chunk ->
-                    db.batch().run {
-                        chunk.forEach { member ->
-                            set(membersColl.document(member.id), member.toFirestoreMap())
-                        }
-                        commit()
+                    val batch = nativeDb.batch()
+                    chunk.forEach { member ->
+                        batch.set(membersColl.document(member.id), member.toCreateFirestoreMap())
                     }
+                    batch.commit().await()
                 }
             }
 
@@ -347,10 +356,28 @@ class FirebaseRepository : IFirebaseRepository {
 
     override suspend fun addOrUpdateMember(familyId: String, member: FamilyMember) {
         try {
-            db.collection(COLLECTION_FAMILIES).document(familyId)
+            val nativeDb = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+            val docRef = nativeDb.collection(COLLECTION_FAMILIES).document(familyId)
                 .collection(COLLECTION_MEMBERS).document(member.id)
-                .set(member.toFirestoreMap())
+            val currentUid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+            val isOtherUserClaim = member.claimedByUserId != null && member.claimedByUserId != currentUid
+            val updateMap = if (isOtherUserClaim) {
+                member.toCoordinativeUpdateMap()
+            } else {
+                member.toOwnerOrUnclaimedUpdateMap()
+            }
+            try {
+                docRef.update(updateMap).await()
+            } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
+                if (e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND) {
+                    docRef.set(member.toCreateFirestoreMap()).await()
+                } else {
+                    throw e
+                }
+            }
             if (debugLogging) Log.i(TAG, "Mitglied ${member.id} erfolgreich gespeichert")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "Fehler beim Speichern von Member ${member.id} in Familie $familyId: ${e.message}", e)
             throw e
@@ -382,6 +409,7 @@ class FirebaseRepository : IFirebaseRepository {
                         "claimedByUserName" to userName,
                         "claimedByDeviceId" to deviceId,
                         "deviceAlarmEnabled" to true,
+                        "isPaused" to false,
                         // lastUpdatedAt setzen damit distinctUntilChanged den Snapshot nicht herausfiltert
                         // und Room den Claim-Status korrekt übernimmt.
                         "lastUpdatedAt" to dev.gitlive.firebase.firestore.FieldValue.serverTimestamp
@@ -407,6 +435,7 @@ class FirebaseRepository : IFirebaseRepository {
                 "claimedByUserName" to userName,
                 "claimedByDeviceId" to deviceId,
                 "deviceAlarmEnabled" to true,
+                "isPaused" to false,
                 "lastUpdatedAt" to dev.gitlive.firebase.firestore.FieldValue.serverTimestamp
             ))
         } catch (e: Exception) {
@@ -654,8 +683,11 @@ class FirebaseRepository : IFirebaseRepository {
                 "lastUpdatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
             )).await()
             if (debugLogging) Log.d(TAG, "updateMemberAwakeToday success für $memberId: isAwakeToday=$isAwakeToday")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "updateMemberAwakeToday failed for $memberId: ${e.message}")
+            throw e
         }
     }
 

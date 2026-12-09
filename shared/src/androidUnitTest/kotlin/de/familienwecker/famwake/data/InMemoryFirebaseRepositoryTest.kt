@@ -46,4 +46,27 @@ class InMemoryFirebaseRepositoryTest {
         assertEquals("u1", members.first().claimedByUserId)
         assertTrue(members.first().isPaused)
     }
+
+    @Test
+    fun claimMember_onPausedProfile_clearsPauseAndEnablesDeviceAlarm() = runBlocking {
+        val repo = InMemoryFirebaseRepository()
+        val (familyId, _) = repo.createFamily("Test", "u1").getOrThrow()
+        val member = FamilyMember(
+            id = "m-paused",
+            name = "Kind",
+            earliestWakeUp = LocalTime(6, 30),
+            latestWakeUp = LocalTime(7, 30),
+            bathroomDurationMinutes = 15,
+            wantsBreakfast = true,
+            isPaused = true,
+            deviceAlarmEnabled = false
+        )
+        repo.addOrUpdateMember(familyId, member)
+
+        assertTrue(repo.claimMember(familyId, "m-paused", "u2", "Kind", "dev2"))
+        val updated = repo.getFamilyMembersFlow(familyId).first().first { it.id == "m-paused" }
+        assertEquals("u2", updated.claimedByUserId)
+        org.junit.Assert.assertFalse("Claiming a paused profile must unpause it", updated.isPaused)
+        assertEquals(true, updated.deviceAlarmEnabled)
+    }
 }

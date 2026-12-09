@@ -246,9 +246,12 @@ internal fun FamilyViewModel.resolveEffectiveMember(
 ): de.familienwecker.famwake.model.FamilyMember =
     de.familienwecker.famwake.algorithm.NextAlarmCalculator.resolveEffectiveMember(member, forDate)
 
-/** Cancelt den Alarm des aktuell eingeloggten Users. */
+/** Cancelt den Alarm (inkl. Snooze) des aktuell eingeloggten Users. */
 internal fun FamilyViewModel.cancelAlarmForCurrentUser() {
-    myMemberId.value?.let { alarmScheduler.cancelWakeUp(it) }
+    myMemberId.value?.let {
+        alarmScheduler.cancelWakeUp(it, isSnooze = false)
+        alarmScheduler.cancelWakeUp(it, isSnooze = true)
+    }
 }
 
 fun FamilyViewModel.setAlarmEnabled(enabled: Boolean) {
@@ -299,41 +302,42 @@ fun FamilyViewModel.setAlarmEnabled(enabled: Boolean) {
         val currentList = _members.value.toMutableList()
         val idx = currentList.indexOfFirst { it.id == currentMemberId }
         if (idx != -1) {
-            currentList[idx] = currentList[idx].copy(
+            val updatedMember = currentList[idx].copy(
                 deviceAlarmEnabled = enabled,
                 isAwakeToday = false
             )
+            currentList[idx] = updatedMember
             _members.value = currentList.toPersistentList()
+            scope.launch {
+                runCatching { memberRepository.upsertMember(updatedMember) }
+            }
         }
     }
     recalculateSchedule()
 
-    if (currentFamilyId != null && currentMemberId != null) {
-        // pushMeta SOFORT schreiben (vor dem 2s-Debounce), damit die CF
-        // den Sender beim ersten Member-Write bereits kennt.
+    if (currentFamilyId != null && currentMemberId != null && !appSettings.isLocalOnlyFamily.value) {
         val currentUid = auth.currentUser?.uid
         if (currentUid != null) {
             scope.launch {
-                repository.setUserActionMeta(currentUid, currentFamilyId)
+                try {
+                    kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                        repository.setUserActionMeta(currentUid, currentFamilyId)
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) {}
             }
         }
         alarmToggleJob?.cancel()
         alarmToggleJob = scope.launch {
             try {
                 kotlinx.coroutines.delay(2000)
-                // NonCancellable: delay ist unterbrechbar (Entprellung), Write nicht
+                // NonCancellable: delay ist unterbrechbar (Entprellung), Write wird lokal gequeued
                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                    kotlinx.coroutines.withTimeout(10_000) {
+                    kotlinx.coroutines.withTimeoutOrNull(4000L) {
                         repository.updateDeviceAlarmEnabled(currentFamilyId, currentMemberId, enabled)
                     }
                 }
-            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
-                if (de.familienwecker.famwake.BuildConfig.DEBUG) {
-                    android.util.Log.e("FamilyViewModel", "updateDeviceAlarmEnabled timed out", e)
-                }
-                _errorMessage.value = UiText.StringResource(R.string.error_sync_failed, "Timeout")
             } catch (e: kotlinx.coroutines.CancellationException) {
-                // Job wurde durch neuen setAlarmEnabled-Aufruf abgebrochen → kein Error, korrekt
                 throw e
             } catch (e: Exception) {
                 if (de.familienwecker.famwake.BuildConfig.DEBUG) {

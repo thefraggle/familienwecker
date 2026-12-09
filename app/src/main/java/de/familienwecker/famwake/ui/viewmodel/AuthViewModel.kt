@@ -137,8 +137,14 @@ class AuthViewModel(
                         appSettings.setMyMemberName(claimedMember.name)
                     }
                 } else {
+                    val lastUid = appSettings.lastLoggedInUid.value
+                    if (lastUid != null && lastUid != uid) {
+                        // Echter Account-Wechsel auf einen Account ohne Familie → alte lokale Familien-Daten bereinigen
+                        appSettings.clearAll()
+                    }
+                    appSettings.setLastLoggedInUid(uid)
                     if (BuildConfig.DEBUG) {
-                        android.util.Log.i("AuthViewModel", "restoreUserFamily: No family confirmed for user $uid (could be offline). Keeping local state.")
+                        android.util.Log.i("AuthViewModel", "restoreUserFamily: No family confirmed for user $uid.")
                     }
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -331,8 +337,8 @@ class AuthViewModel(
 
     fun logout() {
         viewModelScope.launch {
-            // Push: Token vor Logout aus Firestore entfernen
-            de.familienwecker.famwake.FamWakeMessagingService.deleteTokenOnLogout()
+            // Push: Token vor Logout aus Firestore entfernen (suspending mit Timeout)
+            de.familienwecker.famwake.FamWakeMessagingService.deleteTokenOnLogoutAsync()
             authRepository.logout()
         }
         appSettings.clearAll()

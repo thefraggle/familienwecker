@@ -17,7 +17,7 @@ class FamilyViewModel: ObservableObject {
     @Published var selectedDayOfWeek: Int? = nil
     @Published var familyId: String? = nil
     @Published var familyName: String? = nil
-    @Published var globalBufferMinutes: Int = 0
+    @Published var globalBufferMinutes: Int = UserDefaults.standard.integer(forKey: "global_buffer_minutes")
     @Published var joinCode: String? = nil
     @Published var myMemberId: String? = UserDefaults.standard.string(forKey: "my_member_id") {
         didSet {
@@ -52,7 +52,11 @@ class FamilyViewModel: ObservableObject {
     @Published var tooltipAlarmSoundSeen: Bool = false
     @Published var tooltipBufferSeen: Bool = false
     @Published var onboardingCompleted: Bool = UserDefaults.standard.bool(forKey: "onboarding_completed")
-    @Published var isAdmin: Bool = false
+    @Published var isAdmin: Bool = {
+        guard let creatorId = UserDefaults.standard.string(forKey: "family_creator_id"),
+              let uid = Auth.auth().currentUser?.uid else { return false }
+        return creatorId == uid
+    }()
     @Published var isGlobalAdmin: Bool = false
     @Published var isSendingFeedback: Bool = false
     @Published var feedbackSubmitted: Bool = false
@@ -130,6 +134,9 @@ class FamilyViewModel: ObservableObject {
     /// Nach Account-Wechsel (anon → Google/Email): alte Daten löschen, neue laden
     func reloadForNewUser() {
         stopSyncJobs()
+        Task {
+            await AlarmService.shared.cancelAll()
+        }
         clearFamilyLocally()
         members = []
         schedule = nil
@@ -418,8 +425,10 @@ class FamilyViewModel: ObservableObject {
     func addOrUpdateMember(_ member: FamilyMember) {
         guard let fid = familyId else { return }
         isSyncing = true
+        let previousMembers = self.members
+        let isNewMember = !previousMembers.contains(where: { $0.id == member.id })
         var updatedMember = member
-        let shouldClaim = myMemberId == nil
+        let shouldClaim = isNewMember && myMemberId == nil && member.claimedByUserId == nil && Auth.auth().currentUser != nil
         if shouldClaim {
             updatedMember.claimedByUserId = Auth.auth().currentUser?.uid
             updatedMember.claimedByUserName = Auth.auth().currentUser?.displayName ?? L.s("settings_fallback_username")
@@ -469,41 +478,39 @@ class FamilyViewModel: ObservableObject {
         } else {
             members.append(updatedMember)
         }
+        if shouldClaim {
+            myMemberId = updatedMember.id
+            UserDefaults.standard.set(updatedMember.id, forKey: "my_member_id")
+            isAlarmEnabled = true
+            UserDefaults.standard.set(true, forKey: "alarm_enabled")
+        }
+        LocalMemberStore.shared.save(members: members, familyId: fid)
         recalculateSchedule()
 
         if isLocalOnlyFamily {
-            // Offline-Only: Nur lokal speichern, kein Firestore
-            if shouldClaim {
-                myMemberId = updatedMember.id
-                UserDefaults.standard.set(updatedMember.id, forKey: "my_member_id")
-                isAlarmEnabled = true
-                UserDefaults.standard.set(true, forKey: "alarm_enabled")
-            }
-            LocalMemberStore.shared.save(members: members, familyId: fid)
             isSyncing = false
-            recalculateSchedule()
             return
         }
+        FamilyFirestoreService.shared.trackUserActionNonBlocking(familyId: fid)
         Task {
-            await FamilyFirestoreService.shared.trackUserAction(familyId: fid)
             do {
                 try await FamilyFirestoreService.shared.addOrUpdateMember(familyId: fid, member: updatedMember)
                 await MainActor.run {
-                    Aptabase.shared.trackEvent("member_created")
-                    if shouldClaim {
-                        myMemberId = updatedMember.id
-                        UserDefaults.standard.set(updatedMember.id, forKey: "my_member_id")
-                        isAlarmEnabled = true
-                        UserDefaults.standard.set(true, forKey: "alarm_enabled")
+                    if isNewMember {
+                        Aptabase.shared.trackEvent("member_created")
                     }
                     isSyncing = false
-                    self.recalculateSchedule()
-                    if let fid = self.familyId {
-                        LocalMemberStore.shared.save(members: self.members, familyId: fid)
-                    }
                 }
             } catch {
                 await MainActor.run {
+                    // Rollback bei echtem Serverfehler (z.B. PERMISSION_DENIED)
+                    self.members = previousMembers
+                    if shouldClaim {
+                        self.myMemberId = nil
+                        UserDefaults.standard.removeObject(forKey: "my_member_id")
+                    }
+                    LocalMemberStore.shared.save(members: previousMembers, familyId: fid)
+                    self.recalculateSchedule()
                     errorMessage = FirebaseErrorMapper.map(error)
                     isSyncing = false
                 }
@@ -559,12 +566,18 @@ class FamilyViewModel: ObservableObject {
         pendingPauseToggleIds.insert(memberId)
         if let idx = members.firstIndex(where: { $0.id == memberId }) {
             members[idx].isPaused = newPausedState
+            LocalMemberStore.shared.save(members: members, familyId: fid)
             recalculateSchedule()
         }
         Aptabase.shared.trackEvent(newPausedState ? "member_paused" : "member_resumed")
-        
+
+        guard !isLocalOnlyFamily else {
+            pendingPauseToggleIds.remove(memberId)
+            return
+        }
+
+        FamilyFirestoreService.shared.trackUserActionNonBlocking(familyId: fid)
         Task {
-            await FamilyFirestoreService.shared.trackUserAction(familyId: fid)
             do {
                 try await FamilyFirestoreService.shared.togglePauseMember(familyId: fid, memberId: memberId, newPausedState: newPausedState)
                 await MainActor.run {
@@ -575,6 +588,7 @@ class FamilyViewModel: ObservableObject {
                     self.pendingPauseToggleIds.remove(memberId)
                     if let idx = self.members.firstIndex(where: { $0.id == memberId }) {
                         self.members[idx].isPaused = oldPausedState
+                        LocalMemberStore.shared.save(members: self.members, familyId: fid)
                         self.recalculateSchedule()
                     }
                     self.errorMessage = FirebaseErrorMapper.map(error)
@@ -684,13 +698,15 @@ class FamilyViewModel: ObservableObject {
             recalculateSchedule()
         }
         
-        if let fid = familyId, let mid = myMemberId {
+        if let fid = familyId, let mid = myMemberId, !isLocalOnlyFamily {
+            FamilyFirestoreService.shared.trackUserActionNonBlocking(familyId: fid)
             Task {
-                await FamilyFirestoreService.shared.trackUserAction(familyId: fid)
                 do {
                     try await FamilyFirestoreService.shared.updateDeviceAlarmEnabled(familyId: fid, memberId: mid, enabled: enabled)
                 } catch {
+                    #if DEBUG
                     print("Error updating deviceAlarmEnabled: \(error)")
+                    #endif
                 }
             }
         }
@@ -752,12 +768,11 @@ class FamilyViewModel: ObservableObject {
         
         let currentMyMemberId = self.myMemberId
         
+        FamilyFirestoreService.shared.trackUserActionNonBlocking(familyId: fid)
         Task {
-            // pushMeta VOR dem Write, damit CF den Sender erkennt (kein Self-Push)
-            await FamilyFirestoreService.shared.trackUserAction(familyId: fid)
             do {
                 if let oldId = currentMyMemberId, oldId != memberId {
-                    try? await FamilyFirestoreService.shared.unclaimProfile(familyId: fid, memberId: oldId, uid: uid)
+                    try await FamilyFirestoreService.shared.unclaimProfile(familyId: fid, memberId: oldId, uid: uid)
                 }
                 
                 if let memberId = memberId {
@@ -954,7 +969,7 @@ class FamilyViewModel: ObservableObject {
             members[idx].snoozeUntil = nil
             members[idx].snoozeCount = 0
             if let fid = familyId {
-                LocalMemberStore.shared.save(members, for: fid)
+                LocalMemberStore.shared.save(members: members, familyId: fid)
             }
         }
         recalculateSchedule()
@@ -1094,18 +1109,25 @@ class FamilyViewModel: ObservableObject {
     }
 
     func setGlobalBufferMinutes(_ minutes: Int) {
-        guard let fid = familyId, isAdmin else { return }
+        guard let fid = familyId else { return }
+        let previousBuffer = globalBufferMinutes
         // Local update for immediate feedback
         globalBufferMinutes = minutes
+        UserDefaults.standard.set(minutes, forKey: "global_buffer_minutes")
         recalculateSchedule()
-        
+
+        guard !isLocalOnlyFamily else { return }
+
+        FamilyFirestoreService.shared.trackUserActionNonBlocking(familyId: fid)
         Task {
-            await FamilyFirestoreService.shared.trackUserAction(familyId: fid)
             do {
                 try await FamilyFirestoreService.shared.setGlobalBufferMinutes(familyId: fid, minutes: minutes)
             } catch {
                 await MainActor.run {
-                    errorMessage = FirebaseErrorMapper.map(error)
+                    self.globalBufferMinutes = previousBuffer
+                    UserDefaults.standard.set(previousBuffer, forKey: "global_buffer_minutes")
+                    self.recalculateSchedule()
+                    self.errorMessage = FirebaseErrorMapper.map(error)
                 }
             }
         }
@@ -1114,7 +1136,7 @@ class FamilyViewModel: ObservableObject {
     func clearPendingJoinCode() { pendingJoinCode = nil }
 
     // MARK: - Firestore Listener
-    private func stopSyncJobs() {
+    func stopSyncJobs() {
         familyListener?.remove()
         membersListener?.remove()
     }
@@ -1140,8 +1162,21 @@ class FamilyViewModel: ObservableObject {
             }
             guard let data = snapshot.data() else { return }
             self.familyName = data["name"] as? String
+            if let fName = self.familyName, !fName.isEmpty {
+                UserDefaults.standard.set(fName, forKey: "family_name")
+            }
             self.joinCode = data["joinCode"] as? String
+            if let jCode = self.joinCode, !jCode.isEmpty {
+                UserDefaults.standard.set(jCode, forKey: "family_join_code")
+            }
             self.globalBufferMinutes = (data["globalBufferMinutes"] as? NSNumber)?.intValue ?? 0
+            UserDefaults.standard.set(self.globalBufferMinutes, forKey: "global_buffer_minutes")
+            let creatorId = data["createdByUserId"] as? String
+            if let creatorId = creatorId {
+                UserDefaults.standard.set(creatorId, forKey: "family_creator_id")
+            }
+            let uid = Auth.auth().currentUser?.uid
+            self.isAdmin = (creatorId == uid)
             if let vac = data["vacationUntil"] as? String {
                 let f = DateFormatter()
                 f.calendar = Calendar(identifier: .gregorian)
@@ -1149,25 +1184,31 @@ class FamilyViewModel: ObservableObject {
                 f.dateFormat = "yyyy-MM-dd"
                 let todayStr = f.string(from: Date())
                 if vac < todayStr {
-                    // Zombie-Cleanup: Abgelaufener Urlaub wird automatisch gelöscht
+                    // Zombie-Cleanup: Abgelaufenen Urlaub lokal entfernen und nur durch Creator/Admin remote löschen
                     self.vacationUntil = nil
                     UserDefaults.standard.removeObject(forKey: "vacation_until")
-                    self.clearVacation()
+                    if self.isAdmin {
+                        self.clearVacation()
+                    }
                 } else {
                     let changed = self.vacationUntil != vac
                     self.vacationUntil = vac
                     UserDefaults.standard.set(vac, forKey: "vacation_until")
                     if changed {
                         self.recalculateSchedule()
+                        if self.isEveningReminderEnabled {
+                            AlarmService.shared.scheduleEveningReminder()
+                        }
                     }
                 }
             } else if data["vacationUntil"] == nil && self.vacationUntil != nil {
                 self.vacationUntil = nil
                 UserDefaults.standard.removeObject(forKey: "vacation_until")
                 self.recalculateSchedule()
+                if self.isEveningReminderEnabled {
+                    AlarmService.shared.scheduleEveningReminder()
+                }
             }
-            let uid = Auth.auth().currentUser?.uid
-            self.isAdmin = (data["createdByUserId"] as? String) == uid
         }
         listenToMembers(familyId: id)
     }
@@ -1189,10 +1230,6 @@ class FamilyViewModel: ObservableObject {
                 // Der NWPathMonitor (startNetworkMonitor) ist die einzige Quelle für isOffline.
                 guard let docs = snap?.documents else { return }
                 let parsed = docs.compactMap { FamilyMember.fromFirestore($0.data(), id: $0.documentID) }
-                // Schutz gegen 0-Docs-Snapshot: Wenn die lokale Liste bereits Members hat und der Snapshot leer ist, nicht wipen
-                if parsed.isEmpty && !self.members.isEmpty {
-                    return
-                }
                 var sorted = parsed.sorted { ($0.sequenceOrder, $0.createdAt ?? 0, $0.id) < ($1.sequenceOrder, $1.createdAt ?? 0, $1.id) }
                 // Lokalen State für eigenen Member beibehalten,
                 // um Flackern zwischen lokalem Toggle/Snooze und Firestore-Roundtrip zu verhindern
@@ -1214,14 +1251,24 @@ class FamilyViewModel: ObservableObject {
                         sorted[i].isPaused = localMember.isPaused
                     }
                 }
-                // Awake-State-Guard: Lokales Flag hat am heutigen Tag Vorrang, damit ein noch
-                // ausstehender Firestore-Write das Flag nicht wieder auf false zurücksetzt.
+                // Cross-Device Awake-State-Sync:
+                // - Wenn Server für heute isAwakeToday == true meldet → lokal übernehmen (Zweitgerät hat wach markiert).
+                // - Wenn lokal isAwakeTodayEffective() == true und Server noch nicht aktualisiert hat → lokal behalten,
+                //   außer Server meldet explizit einen Reset für heute (lastResetDate == todayStr && !isAwakeToday).
+                let todayFmt = DateFormatter()
+                todayFmt.calendar = Calendar(identifier: .gregorian)
+                todayFmt.locale = Locale(identifier: "en_US_POSIX")
+                todayFmt.dateFormat = "yyyy-MM-dd"
+                let todayDateStr = todayFmt.string(from: Date())
                 if let mid = self.myMemberId,
                    let myIdx = sorted.firstIndex(where: { $0.id == mid }) {
-                    if self.isAwakeTodayEffective() {
+                    let remoteMember = sorted[myIdx]
+                    if remoteMember.isAwakeToday {
+                        self.setAwakeTodayLocal(true)
+                    } else if remoteMember.lastResetDate == todayDateStr && self.isAwakeTodayEffective() {
+                        self.setAwakeTodayLocal(false)
+                    } else if self.isAwakeTodayEffective() {
                         sorted[myIdx].isAwakeToday = true
-                    } else if !self.isAwakeTodayLocal {
-                        sorted[myIdx].isAwakeToday = false
                     }
                 }
                 self.members = sorted
@@ -1358,11 +1405,18 @@ class FamilyViewModel: ObservableObject {
         familyName = nil
         joinCode = nil
         myMemberId = nil
+        vacationUntil = nil
+        globalBufferMinutes = 0
+        isAwakeTodayLocal = false
+        isAdmin = false
+        deviceSchedule = nil
         UserDefaults.standard.removeObject(forKey: "family_id")
         UserDefaults.standard.removeObject(forKey: "family_name")
         UserDefaults.standard.removeObject(forKey: "family_join_code")
         UserDefaults.standard.removeObject(forKey: "my_member_id")
         UserDefaults.standard.removeObject(forKey: "vacation_until")
+        UserDefaults.standard.removeObject(forKey: "global_buffer_minutes")
+        UserDefaults.standard.removeObject(forKey: "family_creator_id")
         UserDefaults.standard.removeObject(forKey: "awake_today")
         UserDefaults.standard.removeObject(forKey: "awake_today_date")
         UserDefaults.standard.removeObject(forKey: "is_awake_today")
@@ -1413,10 +1467,19 @@ class FamilyViewModel: ObservableObject {
                 let newFamilyId = result.familyId
                 let newJoinCode = result.joinCode
                 
+                let pendingVacation = self.vacationUntil
+                let pendingBuffer = self.globalBufferMinutes
+
                 // 2. Alle lokalen Members in Firestore hochladen
                 let currentMembers = self.members
                 for member in currentMembers {
                     try await FamilyFirestoreService.shared.addOrUpdateMember(familyId: newFamilyId, member: member)
+                }
+                if let vac = pendingVacation, !vac.isEmpty {
+                    try? await FamilyFirestoreService.shared.updateVacationUntil(familyId: newFamilyId, vacationUntil: vac)
+                }
+                if pendingBuffer > 0 {
+                    try? await FamilyFirestoreService.shared.setGlobalBufferMinutes(familyId: newFamilyId, minutes: pendingBuffer)
                 }
                 
                 // 3. Lokal migrieren

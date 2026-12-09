@@ -279,8 +279,10 @@ exports.getUserContext = onCall(
         return { familyId: null, joinCode: null };
       }
 
-      const joinCode = familyDoc.data().joinCode || null;
-      return { familyId, joinCode };
+      const familyData = familyDoc.data() || {};
+      const joinCode = familyData.joinCode || null;
+      const familyName = familyData.name || "";
+      return { familyId, joinCode, familyName };
 
     } catch (err) {
       console.error(`getUserContext error for ${uid}:`, err);
@@ -363,78 +365,78 @@ exports.verifyIntegrityToken = onCall(
   }
 );
 
-exports.onUserDeleted = functions.region("europe-west3").auth.user().onDelete(
-  async (user) => {
-    const uid = user.uid;
-    console.log(`User ${uid} deleted. Starting DSGVO cleanup...`);
-    const db = admin.firestore();
-    const userRef = db.collection("users").doc(uid);
+async function cleanupUserFirestoreData(uid) {
+  console.log(`Cleaning up Firestore data for deleted user ${uid}...`);
+  const db = admin.firestore();
+  const userRef = db.collection("users").doc(uid);
 
-    try {
-      // 1. Read user doc to find familyId
-      const userDoc = await userRef.get();
-      if (userDoc.exists) {
-        const familyId = userDoc.data().familyId;
-        if (familyId) {
-          const familyDocRef = db.collection("families").doc(familyId);
-          const familyDoc = await familyDocRef.get();
-          if (familyDoc.exists) {
-            const familyData = familyDoc.data();
-            const currentUsers = familyData.userIds || [];
-            const remainingUsers = currentUsers.filter(id => id !== uid);
+  try {
+    const userDoc = await userRef.get();
+    if (userDoc.exists) {
+      const familyId = userDoc.data().familyId;
+      if (familyId) {
+        const familyDocRef = db.collection("families").doc(familyId);
+        const familyDoc = await familyDocRef.get();
+        if (familyDoc.exists) {
+          const familyData = familyDoc.data();
+          const currentUsers = familyData.userIds || [];
+          const remainingUsers = currentUsers.filter(id => id !== uid);
 
-            const familyUpdates = {
-              userIds: admin.firestore.FieldValue.arrayRemove(uid)
-            };
+          const familyUpdates = {
+            userIds: admin.firestore.FieldValue.arrayRemove(uid)
+          };
 
-            // Falls der gelöschte Nutzer der Creator war, Admin-Rolle ggf. übertragen
-            if (familyData.createdByUserId === uid) {
-              familyUpdates.createdByUserId = remainingUsers.length > 0 ? remainingUsers[0] : null;
-            }
-
-            await familyDocRef.update(familyUpdates);
+          if (familyData.createdByUserId === uid) {
+            familyUpdates.createdByUserId = remainingUsers.length > 0 ? remainingUsers[0] : null;
           }
 
-          // Find and unclaim any members in this family claimed by this user
-          const membersSnap = await db.collection("families").doc(familyId)
-            .collection("members")
-            .where("claimedByUserId", "==", uid)
-            .get();
+          await familyDocRef.update(familyUpdates);
+        }
 
-          if (!membersSnap.empty) {
-            const batch = db.batch();
-            membersSnap.docs.forEach((doc) => {
-              batch.update(doc.ref, {
-                claimedByUserId: null,
-                claimedByUserName: null,
-                claimedByDeviceId: null,
-                deviceAlarmEnabled: false,
-                lastUpdatedAt: admin.firestore.FieldValue.serverTimestamp()
-              });
+        const membersSnap = await db.collection("families").doc(familyId)
+          .collection("members")
+          .where("claimedByUserId", "==", uid)
+          .get();
+
+        if (!membersSnap.empty) {
+          const batch = db.batch();
+          membersSnap.docs.forEach((doc) => {
+            batch.update(doc.ref, {
+              claimedByUserId: null,
+              claimedByUserName: null,
+              claimedByDeviceId: null,
+              deviceAlarmEnabled: false,
+              lastUpdatedAt: admin.firestore.FieldValue.serverTimestamp()
             });
-            await batch.commit();
-            console.log(`Unclaimed ${membersSnap.size} members in family ${familyId} for deleted user ${uid}`);
-          }
+          });
+          await batch.commit();
+          console.log(`Unclaimed ${membersSnap.size} members in family ${familyId} for deleted user ${uid}`);
         }
       }
-
-      // 2. Recursively delete the user document and its subcollections (fcmTokens, pushMeta)
-      if (db.recursiveDelete) {
-        await db.recursiveDelete(userRef);
-        console.log(`Recursively deleted user doc users/${uid} (including subcollections)`);
-      } else {
-        // Fallback
-        const fcmTokens = await userRef.collection("fcmTokens").get();
-        const pushMeta = await userRef.collection("pushMeta").get();
-        const batch = db.batch();
-        fcmTokens.docs.forEach(doc => batch.delete(doc.ref));
-        pushMeta.docs.forEach(doc => batch.delete(doc.ref));
-        batch.delete(userRef);
-        await batch.commit();
-        console.log(`Fallback-deleted user doc users/${uid} and subcollections`);
-      }
-    } catch (err) {
-      console.error(`Error in onUserDeleted cleanup for ${uid}:`, err);
     }
+
+    if (db.recursiveDelete) {
+      await db.recursiveDelete(userRef);
+      console.log(`Recursively deleted user doc users/${uid} (including subcollections)`);
+    } else {
+      const fcmTokens = await userRef.collection("fcmTokens").get();
+      const pushMeta = await userRef.collection("pushMeta").get();
+      const batch = db.batch();
+      fcmTokens.docs.forEach(doc => batch.delete(doc.ref));
+      pushMeta.docs.forEach(doc => batch.delete(doc.ref));
+      batch.delete(userRef);
+      await batch.commit();
+      console.log(`Fallback-deleted user doc users/${uid} and subcollections`);
+    }
+  } catch (err) {
+    console.error(`Error in cleanupUserFirestoreData for ${uid}:`, err);
+  }
+}
+
+exports.cleanupUserFirestoreData = cleanupUserFirestoreData;
+
+exports.onUserDeleted = functions.region("europe-west3").auth.user().onDelete(
+  async (user) => {
+    await cleanupUserFirestoreData(user.uid);
   }
 );

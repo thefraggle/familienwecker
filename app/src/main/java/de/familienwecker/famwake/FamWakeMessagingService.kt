@@ -14,6 +14,7 @@ import com.google.firebase.firestore.SetOptions
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import kotlinx.coroutines.tasks.await
 import java.security.MessageDigest
 
 /**
@@ -81,6 +82,30 @@ class FamWakeMessagingService : FirebaseMessagingService() {
             // FCM-Token auf Gerät ungültig machen
             FirebaseMessaging.getInstance().deleteToken()
                 .addOnFailureListener { if (BuildConfig.DEBUG) Log.w(TAG, "FCM deleteToken fehlgeschlagen: ${it.message}") }
+        }
+
+        /**
+         * Suspending-Variante: Wartet bis max. 3s auf die Firestore-Token-Löschung,
+         * damit auth.signOut() nicht vorher die Berechtigung entzieht.
+         */
+        suspend fun deleteTokenOnLogoutAsync() {
+            val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+            kotlinx.coroutines.withTimeoutOrNull(3000L) {
+                try {
+                    val token = FirebaseMessaging.getInstance().token.await()
+                    val docId = sha256(token)
+                    FirebaseFirestore.getInstance()
+                        .collection("users").document(uid)
+                        .collection("fcmTokens").document(docId)
+                        .delete()
+                        .await()
+                    FirebaseMessaging.getInstance().deleteToken().await()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (BuildConfig.DEBUG) Log.w(TAG, "deleteTokenOnLogoutAsync fehlgeschlagen: ${e.message}")
+                }
+            }
         }
 
         private fun deleteTokenFromFirestore(uid: String, token: String) {

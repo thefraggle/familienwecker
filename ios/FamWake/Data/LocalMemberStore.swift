@@ -21,7 +21,11 @@ final class LocalMemberStore {
     }
     
     private init() {
-        try? fileManager.createDirectory(at: storeDirectory, withIntermediateDirectories: true)
+        var dir = storeDirectory
+        try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
+        var resourceValues = URLResourceValues()
+        resourceValues.isExcludedFromBackup = true
+        try? dir.setResourceValues(resourceValues)
         migrateFromLegacyDirectoryIfNeeded()
     }
 
@@ -53,7 +57,9 @@ final class LocalMemberStore {
             let data = try JSONEncoder().encode(members)
             try data.write(to: fileURL(familyId: familyId), options: .atomic)
         } catch {
+            #if DEBUG
             print("LocalMemberStore: save failed – \(error.localizedDescription)")
+            #endif
         }
     }
     

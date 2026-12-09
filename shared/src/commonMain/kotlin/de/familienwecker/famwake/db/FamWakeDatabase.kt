@@ -47,14 +47,9 @@ interface MemberDao {
     suspend fun clearAll()
 }
 
-// Migration strategy: fallbackToDestructiveMigration()
-// Rationale: The app has no data worth preserving in Room – all canonical data lives in
-// Firestore. Room is used as a pure local cache. On schema changes, a clean wipe and
-// re-sync from Firestore is the correct and safe strategy.
-// To apply: in FamWakeDatabaseConstructor (androidMain) or the builder call, add
-//   .fallbackToDestructiveMigration()
-// When bumping this version, do NOT add manual migrations – just increment and rely on
-// fallbackToDestructiveMigration.
+// Migration strategy: Ab v4 sind lokale Familien (isLocalOnlyFamily) in Room dauerhaft geschützt.
+// Destruktives Dropping ist auf Legacy-Versionen (1..3) beschränkt.
+// Bei künftigen Schema-Änderungen (v5+) immer eine explizite AutoMigration oder Migration anlegen.
 @Database(entities = [FamilyMemberEntity::class], version = 4, exportSchema = true)
 @ConstructedBy(FamWakeDatabaseConstructor::class)
 abstract class FamWakeDatabase : RoomDatabase() {

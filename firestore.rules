@@ -127,12 +127,13 @@ service cloud.firestore {
     function isValidFamilyUpdate() {
       let d = request.resource.data;
       let changed = d.diff(resource.data).affectedKeys();
-      return changed.hasOnly(['name', 'vacationUntil', 'globalBufferMinutes', 'lastUpdatedAt'])
+      return changed.hasOnly(['name', 'vacationUntil', 'globalBufferMinutes', 'lastUpdatedAt', 'timeZone'])
         && (!('name' in changed) || ('name' in d && d.name is string && d.name.size() > 0 && d.name.size() <= 100))
         && (!('name' in d) || (d.name is string && d.name.size() > 0 && d.name.size() <= 100))
         && (!('vacationUntil' in d) || d.vacationUntil == null || (d.vacationUntil is string && d.vacationUntil.size() <= 20))
         && (!('globalBufferMinutes' in d) || (d.globalBufferMinutes is number && d.globalBufferMinutes >= 0 && d.globalBufferMinutes <= 60))
-        && (!('lastUpdatedAt' in d) || d.lastUpdatedAt == null || d.lastUpdatedAt is timestamp || d.lastUpdatedAt is number);
+        && (!('lastUpdatedAt' in d) || d.lastUpdatedAt == null || d.lastUpdatedAt is timestamp || d.lastUpdatedAt is number)
+        && (!('timeZone' in d) || d.timeZone == null || (d.timeZone is string && d.timeZone.size() > 0 && d.timeZone.size() <= 64));
     }
 
     match /users/{userId} {
@@ -196,7 +197,7 @@ service cloud.firestore {
                 // Implizit erlaubt: isPaused, isAwakeToday, lastResetDate, sequenceOrder,
                 // dayProfiles, deviceAlarmEnabled, snoozeUntil, snoozeCount, lastUpdatedAt, etc.
                 !request.resource.data.diff(resource.data).affectedKeys()
-                  .hasAny(['name', 'claimedByUserId', 'claimedByUserName', 'claimedByDeviceId', 'soundUri', 'wakeWindowMinutes', 'bathroomMinutes', 'systemResetAt'])
+                  .hasAny(['name', 'claimedByUserId', 'claimedByUserName', 'claimedByDeviceId', 'soundUri', 'wakeWindowMinutes', 'bathroomMinutes', 'systemResetAt', 'deviceAlarmEnabled'])
                 ||
                 // Ungeclaimte Profile bearbeiten (z.B. Eltern benennen Kinderprofile um oder passen Einstellungen an).
                 // Profil bleibt ungeclaimt.
@@ -217,7 +218,7 @@ service cloud.firestore {
                 // Das Stehlen eines fremden Claims (claimedByUserId != null && != request.auth.uid) ist blockiert
                 // (Admins können Profile weiterhin über die Admin-Regel neu zuweisen).
                 (
-                  request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedByUserId', 'claimedByUserName', 'claimedByDeviceId', 'lastUpdatedAt', 'deviceAlarmEnabled']) &&
+                  request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedByUserId', 'claimedByUserName', 'claimedByDeviceId', 'lastUpdatedAt', 'deviceAlarmEnabled', 'isPaused']) &&
                   (
                     resource.data.get('claimedByUserId', null) == null ||
                     resource.data.get('claimedByUserId', null) == request.auth.uid

@@ -8,6 +8,7 @@ extension FamilyViewModel {
 
     // MARK: - Vacation Mode
     func setVacationUntil(_ date: String?) {
+        let previousVac = vacationUntil
         vacationUntil = date
         if let date = date {
             UserDefaults.standard.set(date, forKey: "vacation_until")
@@ -20,11 +21,21 @@ extension FamilyViewModel {
         recalculateSchedule()
 
         guard let fid = familyId, !isLocalOnlyFamily else { return }
+        FamilyFirestoreService.shared.trackUserActionNonBlocking(familyId: fid)
         Task {
             do {
                 try await FamilyFirestoreService.shared.updateVacationUntil(familyId: fid, vacationUntil: date)
             } catch {
-                await MainActor.run { errorMessage = error.localizedDescription }
+                await MainActor.run {
+                    self.vacationUntil = previousVac
+                    if let previousVac = previousVac {
+                        UserDefaults.standard.set(previousVac, forKey: "vacation_until")
+                    } else {
+                        UserDefaults.standard.removeObject(forKey: "vacation_until")
+                    }
+                    self.recalculateSchedule()
+                    self.errorMessage = FirebaseErrorMapper.map(error)
+                }
             }
         }
     }

@@ -138,6 +138,25 @@ extension FamilyMember {
 
         return data
     }
+
+    /// Teil-Update für fremd-geclaimte Profile (ohne Identitäts-, Claim-, deviceAlarmEnabled- oder Server-Felder)
+    func toCoordinativeUpdateData() -> [String: Any] {
+        var data = toFirestoreMap()
+        data.removeValue(forKey: "name")
+        data.removeValue(forKey: "claimedByUserId")
+        data.removeValue(forKey: "claimedByUserName")
+        data.removeValue(forKey: "claimedByDeviceId")
+        data.removeValue(forKey: "deviceAlarmEnabled")
+        data.removeValue(forKey: "createdAt")
+        return data
+    }
+
+    /// Teil-Update für eigene oder ungeclaimte Profile (bewahrt createdAt, soundUri, systemResetAt)
+    func toOwnerOrUnclaimedUpdateData() -> [String: Any] {
+        var data = toFirestoreMap()
+        data.removeValue(forKey: "createdAt")
+        return data
+    }
 }
 
 // MARK: - Private Helpers

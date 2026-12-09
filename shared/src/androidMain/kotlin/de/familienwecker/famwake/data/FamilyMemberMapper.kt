@@ -104,8 +104,8 @@ fun DocumentSnapshot.toFamilyMember(): FamilyMember {
         id = id,
         name = get("name") ?: "Unknown",
         latestWakeUp = (get<String?>("latestWakeUp"))?.let {
-            try { LocalTime.parse(it) } catch (e: Exception) { LocalTime(7, 0) }
-        } ?: LocalTime(7, 0),
+            try { LocalTime.parse(it) } catch (e: Exception) { LocalTime(7, 30) }
+        } ?: LocalTime(7, 30),
         earliestWakeUp = (get<String?>("earliestWakeUp"))?.let {
             try { LocalTime.parse(it) } catch (e: Exception) { LocalTime(6, 0) }
         } ?: LocalTime(6, 0),
@@ -157,7 +157,7 @@ fun DayProfile.toFirestoreMap(): Map<String, Any?> = buildMap {
 }
 
 /**
- * Mapper: FamilyMember → Firestore Map (GitLive API)
+ * Mapper: FamilyMember → Firestore Map (GitLive API, Legacy für Tests)
  */
 fun FamilyMember.toFirestoreMap(): Map<String, Any?> {
     val dayProfilesData = dayProfiles?.mapKeys { it.key.toString() }
@@ -189,4 +189,55 @@ fun FamilyMember.toFirestoreMap(): Map<String, Any?> {
         },
         "snoozeCount" to snoozeCount
     )
+}
+
+private fun FamilyMember.buildNativeCommonFields(): MutableMap<String, Any?> {
+    val dayProfilesData = dayProfiles?.mapKeys { it.key.toString() }
+        ?.mapValues { (_, profile) -> profile.toFirestoreMap() }
+    val snoozeTs = snoozeUntil?.let {
+        val instant = it.toInstant(kotlinx.datetime.TimeZone.currentSystemDefault())
+        Timestamp(instant.epochSeconds, instant.nanosecondsOfSecond)
+    }
+    return hashMapOf(
+        "earliestWakeUp" to earliestWakeUp.toFirestoreTimeString(),
+        "latestWakeUp" to latestWakeUp.toFirestoreTimeString(),
+        "bathroomDurationMinutes" to bathroomDurationMinutes,
+        "wantsBreakfast" to wantsBreakfast,
+        "leaveHomeTime" to leaveHomeTime?.toFirestoreTimeString(),
+        "breakfastDurationMinutes" to breakfastDurationMinutes,
+        "isPaused" to isPaused,
+        "isAwakeToday" to isAwakeToday,
+        "lastResetDate" to lastResetDate,
+        "sequenceOrder" to sequenceOrder,
+        "lastUpdatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp(),
+        "dayProfiles" to dayProfilesData,
+        "isSimpleMode" to isSimpleMode,
+        "snoozeUntil" to snoozeTs,
+        "snoozeCount" to snoozeCount
+    )
+}
+
+/**
+ * Koordinatives Teil-Update für fremd-geclaimte Profile:
+ * Enthält weder Identitäts-/Claim-Felder, noch deviceAlarmEnabled, soundUri oder systemResetAt.
+ */
+fun FamilyMember.toCoordinativeUpdateMap(): Map<String, Any?> = buildNativeCommonFields()
+
+/**
+ * Teil-Update für eigene oder ungeclaimte Profile:
+ * Erhält serverseitige Felder (createdAt, soundUri, systemResetAt).
+ */
+fun FamilyMember.toOwnerOrUnclaimedUpdateMap(): Map<String, Any?> = buildNativeCommonFields().apply {
+    put("name", name)
+    put("claimedByUserId", claimedByUserId)
+    put("claimedByUserName", claimedByUserName)
+    put("claimedByDeviceId", claimedByDeviceId)
+    put("deviceAlarmEnabled", deviceAlarmEnabled)
+}
+
+/**
+ * Vollständige Create-Map (natives Firebase SDK, Timestamp-sicher).
+ */
+fun FamilyMember.toCreateFirestoreMap(): Map<String, Any?> = toOwnerOrUnclaimedUpdateMap().toMutableMap().apply {
+    put("createdAt", createdAt ?: com.google.firebase.firestore.FieldValue.serverTimestamp())
 }

@@ -93,6 +93,12 @@ interface AppSettings {
     val vacationUntil: StateFlow<String?>
     fun setVacationUntil(date: String?)
 
+    val globalBufferMinutes: StateFlow<Long>
+    fun setGlobalBufferMinutes(minutes: Long)
+
+    val familyCreatorId: StateFlow<String?>
+    fun setFamilyCreatorId(uid: String?)
+
     /** Wartet auf den Abschluss aller asynchronen Schreibvorgänge (z.B. vor Process-Kill). */
     suspend fun flush()
 
@@ -360,6 +366,22 @@ class AppSettingsImpl(private val settings: ObservableSettings) : AppSettings {
         if (date == null) settings.remove("VACATION_UNTIL") else settings["VACATION_UNTIL"] = date
     }
 
+    private val _globalBufferMinutes = MutableStateFlow(settings.getLong("GLOBAL_BUFFER_MINUTES", 0L))
+    override val globalBufferMinutes = _globalBufferMinutes.asStateFlow()
+
+    override fun setGlobalBufferMinutes(minutes: Long) {
+        _globalBufferMinutes.value = minutes
+        settings["GLOBAL_BUFFER_MINUTES"] = minutes
+    }
+
+    private val _familyCreatorId = MutableStateFlow(settings.getStringOrNull("FAMILY_CREATOR_ID"))
+    override val familyCreatorId = _familyCreatorId.asStateFlow()
+
+    override fun setFamilyCreatorId(uid: String?) {
+        _familyCreatorId.value = uid
+        if (uid == null) settings.remove("FAMILY_CREATOR_ID") else settings["FAMILY_CREATOR_ID"] = uid
+    }
+
     override suspend fun flush() {
         (settings as? FlushableSettings)?.flush()
     }
@@ -376,6 +398,8 @@ class AppSettingsImpl(private val settings: ObservableSettings) : AppSettings {
         setSnoozeCount(0)
         setLocalOnlyFamily(false)
         setVacationUntil(null)
+        setGlobalBufferMinutes(0L)
+        setFamilyCreatorId(null)
         _lastLoggedInUid.value = null
         settings.remove("LAST_LOGGED_IN_UID")
         // Note: language, theme, deviceId, onboardingCompleted, tooltips und isAlarmEnabled

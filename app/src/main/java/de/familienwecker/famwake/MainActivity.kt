@@ -88,6 +88,9 @@ class MainActivity : AppCompatActivity() {
         // Edge-to-Edge muss vor setContent() aufgerufen werden, damit AppCompat
         // keine veralteten setStatusBarColor/setNavigationBarColor-Aufrufe absetzt
         enableEdgeToEdge()
+        // Direct-Boot-Nachlauf: Falls Prozess vor Unlock gestartet wurde, Init jetzt nachholen
+        (application as? FamWakeApplication)?.ensureUnlockedInitialized()
+
         // Tracking: App wurde kalt gestartet – nur beim echten Erststart (nicht bei Configuration Changes wie Rotation/Theme)
         if (savedInstanceState == null) {
             Aptabase.instance.trackEvent("app_launched")

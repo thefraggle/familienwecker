@@ -318,6 +318,7 @@ fun AddMemberScreen(
                             breakfastDurationMinutes = refProfile?.breakfastDurationMinutes,
                             isPaused = memberToEdit?.isPaused ?: false,
                             isAwakeToday = memberToEdit?.isAwakeToday ?: false,
+                            deviceAlarmEnabled = memberToEdit?.deviceAlarmEnabled,
                             lastResetDate = memberToEdit?.lastResetDate ?: "",
                             snoozeUntil = memberToEdit?.snoozeUntil,
                             snoozeCount = memberToEdit?.snoozeCount ?: 0,

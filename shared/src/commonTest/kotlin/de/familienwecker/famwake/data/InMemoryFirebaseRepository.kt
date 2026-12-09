@@ -119,7 +119,13 @@ class InMemoryFirebaseRepository : IFirebaseRepository {
         val target = current.find { it.id == memberId } ?: return false
         if (!force && target.claimedByUserId != null && target.claimedByUserId != userId) return false
         updateMember(familyId, memberId) {
-            it.copy(claimedByUserId = userId, claimedByUserName = userName, claimedByDeviceId = deviceId)
+            it.copy(
+                claimedByUserId = userId,
+                claimedByUserName = userName,
+                claimedByDeviceId = deviceId,
+                isPaused = false,
+                deviceAlarmEnabled = true
+            )
         }
         return true
     }

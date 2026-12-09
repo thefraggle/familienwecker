@@ -33,9 +33,11 @@ class FamWakeApplication : Application() {
         de.familienwecker.famwake.data.AppSettingsImpl(settings)
     }
 
+    @Volatile
+    private var unlockedInitialized = false
+
     val memberRepository: de.familienwecker.famwake.data.MemberRepository by lazy {
         val db = de.familienwecker.famwake.db.getDatabaseBuilder(this)
-            .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2, 3, 4)
             .build()
         de.familienwecker.famwake.data.MemberRepository(db.memberDao())
     }
@@ -56,8 +58,30 @@ class FamWakeApplication : Application() {
         val userManager = getSystemService(android.os.UserManager::class.java)
         val isUserUnlocked = userManager?.isUserUnlocked ?: true
         if (!isUserUnlocked) {
+            val filter = android.content.IntentFilter(android.content.Intent.ACTION_USER_UNLOCKED)
+            val receiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(ctx: android.content.Context?, intent: android.content.Intent?) {
+                    if (intent?.action == android.content.Intent.ACTION_USER_UNLOCKED) {
+                        runCatching { unregisterReceiver(this) }
+                        ensureUnlockedInitialized()
+                    }
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(receiver, filter)
+            }
             return
         }
+
+        ensureUnlockedInitialized()
+    }
+
+    @Synchronized
+    fun ensureUnlockedInitialized() {
+        if (unlockedInitialized) return
+        unlockedInitialized = true
 
         // O7: Persistente Firestore-Offline-Persistenz konfigurieren – muss VOR dem ersten Firestore-Zugriff sein
         de.familienwecker.famwake.data.FirebaseRepository.configurePersistentCache()
@@ -98,7 +122,9 @@ class FamWakeApplication : Application() {
             isAptabaseConfigured = true
             com.aptabase.Aptabase.instance.trackEvent("app_launched", mapOf("debug" to false))
         }
-        de.familienwecker.famwake.alarm.EveningReminderScheduler.schedule(this)
+        if (appSettings.isEveningReminderEnabled.value) {
+            de.familienwecker.famwake.alarm.EveningReminderScheduler.schedule(this)
+        }
 
         // Ausstehende Firestore-Writes (z.B. lastModifiedByUid) können nach einem
         // Familienwechsel mit PERMISSION_DENIED abgelehnt werden → dies ist erwartet
@@ -119,16 +145,7 @@ class FamWakeApplication : Application() {
             appSettings.setInstallTime(System.currentTimeMillis())
         }
 
-        // Ersten Start erkennen: "system"-Sentinel zur Gerätesprache auflösen und persistent speichern.
-        // Dialekte (gsw/ksh/swg) können vom Gerät nicht erkannt werden → nur Hauptsprachen prüfen.
-        // Alle nicht unterstützten Sprachen fallen auf EN zurück.
-        if (appSettings.language.value == "system") {
-            val deviceLang = java.util.Locale.getDefault().language
-            val supportedMainCodes = de.familienwecker.famwake.data.AppSettingsImpl.SUPPORTED_LANGUAGE_CODES
-                .filter { it.length == 2 } // nur ISO 639-1 Codes, keine Dialekte oder "system"
-            val resolved = if (deviceLang in supportedMainCodes) deviceLang else "en"
-            appSettings.setLanguage(resolved)
-        }
+        // Sprache "system" bleibt als Sentinel erhalten (Android 13+ App-Locale bzw. System-Fallback)
         // Initialize RevenueCat
         if (BuildConfig.DEBUG) {
             android.util.Log.d("FamWakeDonation", "Initializing RevenueCat...")

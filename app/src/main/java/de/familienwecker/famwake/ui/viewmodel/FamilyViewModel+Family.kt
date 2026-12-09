@@ -361,11 +361,17 @@ fun FamilyViewModel.logout() {
     _errorMessage.value = null
     // Tracking: Logout
     Aptabase.instance.trackEvent("auth_logout")
-    // Alarm-State persistiert in SharedPrefs (ALARM_ENABLED ist kein Session-State).
-    // clearAll() berührt ihn nicht – kein explizites Save nötig.
+    stopSyncJobs()
     cancelAlarmForCurrentUser()
+    de.familienwecker.famwake.alarm.AlarmBackupPrefs.clearAll(app)
+    _members.value = kotlinx.collections.immutable.persistentListOf()
+    _schedule.value = null
+    _deviceSchedule.value = null
+    _globalBufferMinutes.value = 0L
+    _familyCreatorId.value = null
     appSettings.clearAll()
     scope.launch {
+        de.familienwecker.famwake.FamWakeMessagingService.deleteTokenOnLogoutAsync()
         memberRepository.clearCache()
         auth.signOut()
     }
@@ -377,21 +383,32 @@ fun FamilyViewModel.logout() {
  */
 fun FamilyViewModel.syncPendingFamily() {
     if (!appSettings.isLocalOnlyFamily.value) return
+    if (_isSyncing.value) return
     val localFamilyId = familyId.value ?: return
     val name = familyName.value ?: return
     val uid = auth.currentUser?.uid ?: return
     if (isOffline.value) return
 
     scope.launch {
+        if (_isSyncing.value) return@launch
         _isSyncing.value = true
         try {
             val currentMembers = _members.value.toList()
+            val pendingVacation = appSettings.vacationUntil.value
+            val pendingBuffer = _globalBufferMinutes.value
             val result = repository.syncLocalFamilyToCloud(localFamilyId, name, currentMembers, uid)
             result.onSuccess { (newFamilyId, joinCode) ->
                 // Lokale IDs auf echte Cloud-IDs migrieren (Room-Sync übernimmt der neue Listener)
                 appSettings.setFamilyId(newFamilyId)
                 appSettings.setJoinCode(joinCode)
                 appSettings.setLocalOnlyFamily(false)
+                // Lokal gesetzten Urlaub & globalen Puffer in die neue Cloud-Familie übernehmen
+                if (!pendingVacation.isNullOrBlank()) {
+                    runCatching { repository.updateVacationUntil(newFamilyId, pendingVacation) }
+                }
+                if (pendingBuffer > 0L) {
+                    runCatching { repository.updateGlobalBufferMinutes(newFamilyId, pendingBuffer) }
+                }
                 if (de.familienwecker.famwake.BuildConfig.DEBUG) {
                     android.util.Log.d("FamilyViewModel", "Local family synced to cloud: $newFamilyId")
                 }
@@ -401,6 +418,8 @@ fun FamilyViewModel.syncPendingFamily() {
                 }
                 // Nicht kritisch – wird beim nächsten Online-Event erneut versucht
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (de.familienwecker.famwake.BuildConfig.DEBUG) {
                 android.util.Log.e("FamilyViewModel", "syncPendingFamily exception: ${e.message}")

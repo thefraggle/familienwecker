@@ -63,13 +63,15 @@ final class FamilyFirestoreService {
     }
 
     func addOrUpdateMember(familyId: String, member: FamilyMember) async throws {
-        let data = member.toFirestoreMap()
+        let docRef = db.collection("families").document(familyId)
+            .collection("members").document(member.id)
+        let currentUid = Auth.auth().currentUser?.uid
+        let isOtherUserClaim = member.claimedByUserId != nil && member.claimedByUserId != currentUid
+        let updateData = isOtherUserClaim ? member.toCoordinativeUpdateData() : member.toOwnerOrUnclaimedUpdateData()
         do {
-            try await db.collection("families").document(familyId)
-                .collection("members").document(member.id)
-                .setData(data)
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
+            try await docRef.updateData(updateData)
+        } catch let nsError as NSError where nsError.domain == FirestoreErrorDomain && nsError.code == FirestoreErrorCode.notFound.rawValue {
+            try await docRef.setData(member.toFirestoreMap())
         }
     }
 
@@ -204,18 +206,20 @@ final class FamilyFirestoreService {
         }
     }
     
-    func trackUserAction(familyId: String) async {
+    func trackUserActionNonBlocking(familyId: String) {
         guard let uid = Auth.auth().currentUser?.uid else { return }
-        do {
-            try await db.collection("users").document(uid)
-                .collection("pushMeta").document("user_action")
-                .setData([
-                    "familyId": familyId,
-                    "timestamp": FieldValue.serverTimestamp()
-                ])
-        } catch {
-            // Silently ignore tracking errors
-        }
+        // Fire-and-forget: Firestore reiht dies vor dem direkt folgenden Write in die lokale FIFO-Queue ein,
+        // ohne Offline-Writes auf einen Server-ACK zu blockieren.
+        db.collection("users").document(uid)
+            .collection("pushMeta").document("user_action")
+            .setData([
+                "familyId": familyId,
+                "timestamp": FieldValue.serverTimestamp()
+            ])
+    }
+
+    func trackUserAction(familyId: String) async {
+        trackUserActionNonBlocking(familyId: familyId)
     }
 
     func resetMembersBatch(familyId: String, membersToUpdate: [FamilyMember], todayStr: String) async throws {
@@ -281,6 +285,7 @@ final class FamilyFirestoreService {
                     "claimedByUserName": userName,
                     "claimedByDeviceId": deviceId,
                     "deviceAlarmEnabled": true,
+                    "isPaused": false,
                     "lastUpdatedAt": FieldValue.serverTimestamp()
                 ], forDocument: docRef)
                 return true

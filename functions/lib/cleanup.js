@@ -3,6 +3,7 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { Resend } = require("resend");
 const { admin, NOTIFY_EMAIL, BRAND_BLUE } = require("./shared");
 const { SENDER } = require("./i18n");
+const { cleanupUserFirestoreData } = require("./admin-reports");
 
 // ─── Scheduled Function: Bereinigung unbestätigter User ──────────────────────
 
@@ -46,13 +47,19 @@ exports.cleanupUnverifiedUsers = onSchedule(
 
     console.log(`Found ${staleUsers.length} users to delete. Starting batch deletion...`);
 
-    // Delete in chunks of 1000 (limit of deleteUsers)
+    // Delete in chunks of 1000 (limit of deleteUsers).
+    // Wichtig: admin.auth().deleteUsers() triggert onUserDeleted NICHT, daher Firestore-Cleanup explizit ausführen.
+    let deletedCount = 0;
     for (let i = 0; i < staleUsers.length; i += 1000) {
       const chunk = staleUsers.slice(i, i + 1000);
-      await admin.auth().deleteUsers(chunk);
+      const delResult = await admin.auth().deleteUsers(chunk);
+      const failedIndices = new Set((delResult?.errors || []).map(e => e.index));
+      const deletedUids = chunk.filter((_, idx) => !failedIndices.has(idx));
+      deletedCount += deletedUids.length;
+      await Promise.allSettled(deletedUids.map(uid => cleanupUserFirestoreData(uid)));
     }
 
-    console.log(`Successfully deleted ${staleUsers.length} unverified users.`);
+    console.log(`Successfully deleted ${deletedCount}/${staleUsers.length} unverified users.`);
 
     // Admin-Benachrichtigung senden
     const resendKey = process.env.RESEND_API_KEY;
@@ -418,12 +425,18 @@ exports.cleanupAnonymousUsers = onSchedule(
 
     console.log(`Found ${staleAnonymousUsers.length} expired anonymous users. Starting batch deletion...`);
 
-    // In Chunks von 1000 löschen (Limit von deleteUsers)
+    // In Chunks von 1000 löschen (Limit von deleteUsers).
+    // Wichtig: admin.auth().deleteUsers() triggert onUserDeleted NICHT → Firestore-Cleanup explizit ausführen.
+    let deletedCount = 0;
     for (let i = 0; i < staleAnonymousUsers.length; i += 1000) {
       const chunk = staleAnonymousUsers.slice(i, i + 1000);
-      await admin.auth().deleteUsers(chunk);
+      const delResult = await admin.auth().deleteUsers(chunk);
+      const failedIndices = new Set((delResult?.errors || []).map(e => e.index));
+      const deletedUids = chunk.filter((_, idx) => !failedIndices.has(idx));
+      deletedCount += deletedUids.length;
+      await Promise.allSettled(deletedUids.map(uid => cleanupUserFirestoreData(uid)));
     }
 
-    console.log(`Successfully deleted ${staleAnonymousUsers.length} anonymous users.`);
+    console.log(`Successfully deleted ${deletedCount}/${staleAnonymousUsers.length} anonymous users.`);
   }
 );

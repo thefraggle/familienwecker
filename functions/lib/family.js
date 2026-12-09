@@ -159,7 +159,9 @@ exports.joinFamilyByCode = onCall(
       throw new HttpsError("not-found", "FAMILY_NOT_FOUND");
     }
 
-    const familyId = snapshot.docs[0].id;
+    const familyDocSnap = snapshot.docs[0];
+    const familyId = familyDocSnap.id;
+    const familyName = familyDocSnap.data()?.name || "";
 
     // H7: Falls der User bereits in einer anderen Familie war, sauber austragen
     const userDocRef = admin.firestore().collection("users").doc(uid);
@@ -182,7 +184,7 @@ exports.joinFamilyByCode = onCall(
       console.warn("notifyFamilyMemberJoined failed (non-critical):", err?.message)
     );
 
-    return { familyId, joinCode: code };
+    return { familyId, joinCode: code, familyName };
   }
 );
 
@@ -271,6 +273,14 @@ exports.createFamily = onCall(
       }
     }
 
+    // H7: Falls der User bereits in einer anderen Familie war, VOR dem Erstellen der neuen Familie sauber austragen
+    const userDocRef = admin.firestore().collection("users").doc(uid);
+    const userDoc = await userDocRef.get();
+    const oldFamilyId = userDoc.exists ? userDoc.data()?.familyId : null;
+    if (oldFamilyId) {
+      await internalLeaveFamily(uid, oldFamilyId);
+    }
+
     // Familie-Dokument anlegen
     const familyData = {
       name: sanitizedName,
@@ -284,14 +294,6 @@ exports.createFamily = onCall(
 
     const docRef = await admin.firestore().collection("families").add(familyData);
     const familyId = docRef.id;
-
-    // H7: Falls der User bereits in einer anderen Familie war, sauber austragen
-    const userDocRef = admin.firestore().collection("users").doc(uid);
-    const userDoc = await userDocRef.get();
-    const oldFamilyId = userDoc.exists ? userDoc.data()?.familyId : null;
-    if (oldFamilyId && oldFamilyId !== familyId) {
-      await internalLeaveFamily(uid, oldFamilyId);
-    }
 
     // Security Fix: Write familyId to users collection server-side
     await userDocRef.set({ familyId }, { merge: true });

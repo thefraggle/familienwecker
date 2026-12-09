@@ -12,6 +12,7 @@ import de.familienwecker.famwake.model.FamilyMember
 import de.familienwecker.famwake.model.toJavaLocalTime
 import de.familienwecker.famwake.ui.util.UiText
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
@@ -53,10 +54,8 @@ fun FamilyViewModel.addOrUpdateMember(member: FamilyMember) {
             } else member
 
             val currentUid = auth.currentUser?.uid
-            if (currentUid != null) {
-                repository.setUserActionMeta(currentUid, currentFamilyId)
-            }
-            
+            val todayStr = java.time.LocalDate.now().toString()
+
             // Eigenen Member's deviceAlarmEnabled immer mit lokalem Switch-State überschreiben,
             // damit die Edit-UI keinen stale null-Wert nach Firestore schreibt.
             val currentDao = Clock.System.todayIn(TimeZone.currentSystemDefault())
@@ -76,25 +75,30 @@ fun FamilyViewModel.addOrUpdateMember(member: FamilyMember) {
             }
 
             val finalIsAwakeToday = if (shouldResetAwake) false else finalMember.isAwakeToday
+            val finalLastResetDate = if (shouldResetAwake) todayStr else finalMember.lastResetDate
             val safeMember = if (finalMember.id == myMemberId.value) {
                 finalMember.copy(
                     deviceAlarmEnabled = isAlarmEnabled.value,
-                    isAwakeToday = finalIsAwakeToday
+                    isAwakeToday = finalIsAwakeToday,
+                    lastResetDate = finalLastResetDate
                 )
             } else {
-                finalMember.copy(isAwakeToday = finalIsAwakeToday)
+                finalMember.copy(
+                    isAwakeToday = finalIsAwakeToday,
+                    lastResetDate = finalLastResetDate
+                )
             }
 
             // Optimistisches lokales Update für sofortiges Feedback (Offline-First)
-            val currentList = _members.value.toMutableList()
+            val previousList = _members.value
+            val currentList = previousList.toMutableList()
             val idx = currentList.indexOfFirst { it.id == safeMember.id }
             if (idx != -1) currentList[idx] = safeMember else currentList.add(safeMember)
             _members.value = currentList.toPersistentList()
             recalculateSchedule()
 
             memberRepository.upsertMember(safeMember)
-            repository.addOrUpdateMember(currentFamilyId, safeMember)
-            
+
             if (willAutoClaim && finalMember.claimedByUserId != null) {
                 appSettings.setMyMemberId(finalMember.id)
                 appSettings.setMyMemberName(finalMember.name)
@@ -106,9 +110,41 @@ fun FamilyViewModel.addOrUpdateMember(member: FamilyMember) {
                 _isAutoClaimInProgress.value = false
             } else if (isNewMember) {
                 Aptabase.instance.trackEvent("member_created")
-            } else {
-                // Removed member.updated noise
             }
+
+            if (appSettings.isLocalOnlyFamily.value) return@launch
+
+            // Non-blocking: pushMeta in lokale FIFO-Queue einreihen, dann Member-Write mit kurzem Timeout abwarten
+            if (currentUid != null) {
+                launch {
+                    try {
+                        kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                            repository.setUserActionMeta(currentUid, currentFamilyId)
+                        }
+                    } catch (e: CancellationException) { throw e }
+                    catch (_: Exception) {}
+                }
+            }
+            try {
+                kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                    repository.addOrUpdateMember(currentFamilyId, safeMember)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Echter Serverfehler (z.B. PERMISSION_DENIED) → Rollback auf vorherigen Zustand
+                _members.value = previousList
+                if (oldMember != null) {
+                    runCatching { memberRepository.upsertMember(oldMember) }
+                } else {
+                    runCatching { memberRepository.deleteMember(safeMember.id) }
+                }
+                recalculateSchedule()
+                throw e
+            }
+        } catch (e: CancellationException) {
+            _isAutoClaimInProgress.value = false
+            throw e
         } catch (e: Exception) {
             _isAutoClaimInProgress.value = false
             if (BuildConfig.DEBUG) {
@@ -208,7 +244,8 @@ fun FamilyViewModel.setMyMemberId(id: String?, force: Boolean = false, onComplet
                             claimedByDeviceId = appSettings.deviceId,
                             claimedByUserId = userId,
                             claimedByUserName = userName,
-                            deviceAlarmEnabled = true
+                            deviceAlarmEnabled = true,
+                            isPaused = false
                         )
                         memberRepository.upsertMember(updatedMember)
                     }
@@ -247,7 +284,8 @@ fun FamilyViewModel.togglePauseMember(memberId: String) {
     _pendingPauseIds.value = _pendingPauseIds.value + memberId
     
     // Optimistisches lokales Update (Offline-First)
-    val currentList = _members.value.toMutableList()
+    val previousList = _members.value
+    val currentList = previousList.toMutableList()
     val idx = currentList.indexOfFirst { it.id == memberId }
     if (idx != -1) currentList[idx] = updatedMember
     _members.value = currentList.toPersistentList()
@@ -256,19 +294,33 @@ fun FamilyViewModel.togglePauseMember(memberId: String) {
     Aptabase.instance.trackEvent(if (newPausedState) "member_paused" else "member_resumed")
     scope.launch {
         try {
-            // pushMeta VOR dem Firestore-Write, damit die CF den Sender erkennt
+            memberRepository.upsertMember(updatedMember)
+            if (appSettings.isLocalOnlyFamily.value) return@launch
+
             val currentUid = auth.currentUser?.uid
             if (currentUid != null) {
-                repository.setUserActionMeta(currentUid, currentFamilyId)
+                launch {
+                    try {
+                        kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                            repository.setUserActionMeta(currentUid, currentFamilyId)
+                        }
+                    } catch (e: CancellationException) { throw e }
+                    catch (_: Exception) {}
+                }
             }
-            // Gezieltes Update nur für isPaused – kein volles .set() das name enthält
-            // und die Security Rule für nicht-Admin-Nutzer verletzt.
-            memberRepository.upsertMember(updatedMember)
-            repository.updateMemberPauseState(currentFamilyId, memberId, newPausedState)
+            kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                repository.updateMemberPauseState(currentFamilyId, memberId, newPausedState)
+            }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (BuildConfig.DEBUG) {
                 Log.e("FamilyViewModel", "togglePauseMember failed for $memberId: ${e.message}")
             }
+            // Rollback bei echtem Server-/Schreibfehler
+            _members.value = previousList
+            runCatching { memberRepository.upsertMember(member) }
+            recalculateSchedule()
             _errorMessage.value = appErrorFromException(e).toUiText()
         } finally {
             _pendingPauseIds.value = _pendingPauseIds.value - memberId
@@ -285,8 +337,10 @@ fun FamilyViewModel.toggleAwakeMember(memberId: String) {
 
     appSettings.setAwakeToday(newAwakeState)
     Aptabase.instance.trackEvent(if (newAwakeState) "awake_marked" else "awake_reset")
+    val todayStr = java.time.LocalDate.now().toString()
     val updatedMember = member.copy(
         isAwakeToday = newAwakeState,
+        lastResetDate = if (newAwakeState || member.lastResetDate.isEmpty()) todayStr else member.lastResetDate,
         snoozeUntil = if (newAwakeState) null else member.snoozeUntil,
         snoozeCount = if (newAwakeState) 0 else member.snoozeCount
     )
@@ -299,32 +353,26 @@ fun FamilyViewModel.toggleAwakeMember(memberId: String) {
     // pushMeta VOR dem debounced Member-Write, damit die CF den Sender erkennt
     val currentFamilyId = familyId.value
     val currentUid = auth.currentUser?.uid
-    if (currentUid != null && currentFamilyId != null) {
-        scope.launch {
-            try {
-                repository.setUserActionMeta(currentUid, currentFamilyId)
-            } catch (_: Exception) {
-                // pushMeta ist optional – Fehler nicht an User propagieren
-            }
-        }
-    }
-    scope.launch {
-        try {
-            memberRepository.upsertMember(updatedMember)
-        } catch (e: Exception) {
-            if (BuildConfig.DEBUG) {
-                Log.w("FamilyViewModel", "toggleAwakeMember: Room write failed: ${e.message}")
-            }
-        }
-    }
     if (currentFamilyId != null && !appSettings.isLocalOnlyFamily.value) {
+        if (currentUid != null) {
+            scope.launch {
+                try {
+                    kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                        repository.setUserActionMeta(currentUid, currentFamilyId)
+                    }
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) {}
+            }
+        }
         memberDebounceJobs[member.id]?.cancel()
         memberDebounceJobs[member.id] = scope.launch {
             delay(2000)
             try {
                 // Gezieltes Update nur für koordinative Felder – verhindert, dass ein volles .set()
                 // serverseitige Felder wie systemResetAt löscht und Rules verletzt.
-                repository.updateMembersBatch(currentFamilyId, listOf(updatedMember))
+                kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                    repository.updateMembersBatch(currentFamilyId, listOf(updatedMember))
+                }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -411,14 +459,28 @@ fun FamilyViewModel.saveMemberOrder() {
     
     scope.launch {
         try {
-            if (currentUid != null) {
-                repository.setReorderMeta(currentUid, currentFamilyId)
-                repository.setUserActionMeta(currentUid, currentFamilyId)
-            }
-            _members.value.forEach { m ->
+            val snapshot = _members.value
+            snapshot.forEach { m ->
                 memberRepository.upsertMember(m)
             }
-            repository.updateMemberOrderAndProfiles(currentFamilyId, _members.value)
+            if (appSettings.isLocalOnlyFamily.value) return@launch
+
+            if (currentUid != null) {
+                launch {
+                    try {
+                        kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                            repository.setReorderMeta(currentUid, currentFamilyId)
+                            repository.setUserActionMeta(currentUid, currentFamilyId)
+                        }
+                    } catch (e: CancellationException) { throw e }
+                    catch (_: Exception) {}
+                }
+            }
+            kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                repository.updateMemberOrderAndProfiles(currentFamilyId, snapshot)
+            }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (BuildConfig.DEBUG) {
                 Log.e("FamilyViewModel", "saveMemberOrder failed: ${e.message}")
@@ -446,8 +508,13 @@ internal fun FamilyViewModel.checkAndResetMembers(members: List<FamilyMember>): 
         // Mitternachts-sichere Schwelle (max 23:59), verhindert Wraparound bei latestWakeUp >= 22:00
         val thresholdMinutes = minOf(23 * 60 + 59, latestMinutes + 120)
         val isPastTodayThreshold = nowMinutes >= thresholdMinutes
-        // Falls lastResetDate noch auf einem Vortag steht und wir uns am neuen Tag vor dem heutigen Weckfenster befinden
-        val isStaleFromPreviousDay = member.lastResetDate.isNotEmpty() && member.lastResetDate < today && nowMinutes < latestMinutes
+        // Falls lastResetDate auf einem Vortag steht oder bei einem neuen Mitglied leer blieb,
+        // am neuen Morgen vor dem Weckfenster sauber zurücksetzen.
+        val isOwnFreshAwake = member.id == myMemberId.value && appSettings.isAwakeTodayEffective()
+        val isStaleFromPreviousDay = (
+            (member.lastResetDate.isNotEmpty() && member.lastResetDate < today) ||
+            (member.lastResetDate.isEmpty() && member.isAwakeToday && !isOwnFreshAwake)
+        ) && nowMinutes < latestMinutes
         val needsReset = (member.lastResetDate != today) && (isPastTodayThreshold || isStaleFromPreviousDay)
 
         if (needsReset) {
@@ -461,6 +528,7 @@ internal fun FamilyViewModel.checkAndResetMembers(members: List<FamilyMember>): 
                 snoozeUntil = null,
                 snoozeCount = 0
             )
+            AlarmBackupPrefs.clearSnooze(app, member.id)
             if (member.id == myMemberId.value) {
                 appSettings.setAwakeToday(false)
                 appSettings.setSnoozeUntil(null)
