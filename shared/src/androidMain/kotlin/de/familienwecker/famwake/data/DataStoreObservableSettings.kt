@@ -36,7 +36,7 @@ class DataStoreObservableSettings(
                 }
             }
         } catch (e: Exception) {
-            Log.e("DataStoreSettings", "Initialer DataStore-Load fehlgeschlagen: ${e.message}", e)
+            if (FirebaseRepository.debugLogging) Log.e("DataStoreSettings", "Initialer DataStore-Load fehlgeschlagen: ${e.message}", e)
         }
 
         // Asynchrones Beobachten von Hintergrund-Änderungen (Initial-Zustand bereits via runBlocking im Cache)
@@ -63,7 +63,7 @@ class DataStoreObservableSettings(
                     }
                 }
             } catch (e: Exception) {
-                Log.e("DataStoreSettings", "Fehler beim Laden/Beobachten von DataStore: ${e.message}", e)
+                if (FirebaseRepository.debugLogging) Log.e("DataStoreSettings", "Fehler beim Laden/Beobachten von DataStore: ${e.message}", e)
             }
         }
     }
@@ -73,7 +73,7 @@ class DataStoreObservableSettings(
             try {
                 callback(value)
             } catch (e: Exception) {
-                Log.w("DataStoreSettings", "Fehler im Listener für $key: ${e.message}")
+                if (FirebaseRepository.debugLogging) Log.w("DataStoreSettings", "Fehler im Listener für $key: ${e.message}")
             }
         }
     }
@@ -99,7 +99,7 @@ class DataStoreObservableSettings(
                     dataStore.edit { it.clear() }
                 }
             } catch (e: Exception) {
-                Log.e("DataStoreSettings", "Fehler beim Löschen des DataStores: ${e.message}", e)
+                if (FirebaseRepository.debugLogging) Log.e("DataStoreSettings", "Fehler beim Löschen des DataStores: ${e.message}", e)
             } finally {
                 pendingClears.decrementAndGet()
             }
@@ -123,7 +123,7 @@ class DataStoreObservableSettings(
                     }
                 }
             } catch (e: Exception) {
-                Log.e("DataStoreSettings", "Fehler beim Entfernen von $key: ${e.message}", e)
+                if (FirebaseRepository.debugLogging) Log.e("DataStoreSettings", "Fehler beim Entfernen von $key: ${e.message}", e)
             } finally {
                 pendingWrites.compute(key) { _, count ->
                     val current = count ?: 1
@@ -146,7 +146,7 @@ class DataStoreObservableSettings(
                     }
                 }
             } catch (e: Exception) {
-                Log.e("DataStoreSettings", "Fehler beim Speichern von $keyName: ${e.message}", e)
+                if (FirebaseRepository.debugLogging) Log.e("DataStoreSettings", "Fehler beim Speichern von $keyName: ${e.message}", e)
             } finally {
                 pendingWrites.compute(keyName) { _, count ->
                     val current = count ?: 1

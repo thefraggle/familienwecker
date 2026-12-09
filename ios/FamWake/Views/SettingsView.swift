@@ -284,7 +284,7 @@ private struct SettingsAccountAlertsModifier: ViewModifier {
                                 familyViewModel.logout()
                                 dismiss()
                             } catch {
-                                familyViewModel.errorMessage = error.localizedDescription
+                                familyViewModel.errorMessage = FirebaseErrorMapper.mapOrNil(error)
                             }
                         } else {
                             familyViewModel.logout()

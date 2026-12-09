@@ -169,6 +169,7 @@ class FamWakeMessagingService : FirebaseMessagingService() {
         lastNotifTimestamps[type] = now
         val channel = when (type) {
             "schedule_change" -> NotificationChannels.SCHEDULE_CHANGE
+            "bathroom_free" -> NotificationChannels.BATHROOM_FREE
             "family_joined", "family_left" -> NotificationChannels.FAMILY_EVENTS
             else -> NotificationChannels.FAMILY_EVENTS
         }
@@ -212,7 +213,7 @@ class FamWakeMessagingService : FirebaseMessagingService() {
                     vibrator?.vibrate(longArrayOf(0, 200, 100, 300), -1)
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "Vibrator trigger failed: ${e.message}")
+                if (BuildConfig.DEBUG) Log.w(TAG, "Vibrator trigger failed: ${e.message}")
             }
         }
 

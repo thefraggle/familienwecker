@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import de.familienwecker.famwake.algorithm.Scheduler
 import de.familienwecker.famwake.alarm.AlarmScheduler
 import de.familienwecker.famwake.data.AppError
+import de.familienwecker.famwake.data.appErrorFromException
+import de.familienwecker.famwake.data.toUiText
 import de.familienwecker.famwake.data.FirebaseRepository
 import de.familienwecker.famwake.util.TooltipKeys
 import de.familienwecker.famwake.util.DeviceTrustLevel
@@ -226,7 +228,8 @@ class FamilyViewModel(
                 onComplete(true)
                 delay(3000)
                 _bathroomFreeSent.value = false
-            }.onFailure {
+            }.onFailure { err ->
+                _errorMessage.value = de.familienwecker.famwake.data.appErrorFromException(err).toUiText()
                 onComplete(false)
             }
         }
@@ -863,7 +866,7 @@ class FamilyViewModel(
         try {
             networkMonitor.stopMonitoring()
         } catch (e: Exception) {
-            Log.w("FamilyViewModel", "Failed to stop network monitoring", e)
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) Log.w("FamilyViewModel", "Failed to stop network monitoring", e)
         }
         membersJob?.cancel()
         syncStatusJob?.cancel()

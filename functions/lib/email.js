@@ -1,7 +1,7 @@
 // email.js – E-Mail-Functions (Reset, Bestätigung, Verifizierung)
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { Resend } = require("resend");
-const { admin, checkSingleRateLimit, checkEmailRateLimit, BRAND_BLUE, resolveLanguage } = require("./shared");
+const { admin, checkSingleRateLimit, checkEmailRateLimit, runFailClosedRateLimit, maskEmailForLog, withTimeout, BRAND_BLUE, resolveLanguage } = require("./shared");
 const { SENDER, LINK_LABELS, EMAIL_CONTENT, EMAIL_CONTENT_CONFIRM, EMAIL_CONTENT_VERIFY } = require("./i18n");
 
 function renderEmailFooter(t, l, privacyUrl, imprintUrl) {
@@ -55,16 +55,16 @@ exports.sendBrandedResetEmail = onCall(
   },
   async (request) => {
     const email = request.data?.email;
-    if (request.auth && email && request.auth.token.email &&
-      email.trim().toLowerCase() !== request.auth.token.email.toLowerCase()) {
+    if (typeof email !== "string" || email.trim().length === 0) {
+      throw new HttpsError("invalid-argument", "INVALID_EMAIL");
+    }
+    const cleanEmail = email.trim();
+    if (request.auth && request.auth.token.email &&
+      cleanEmail.toLowerCase() !== request.auth.token.email.toLowerCase()) {
       throw new HttpsError("permission-denied", "EMAIL_MISMATCH");
     }
     const lang = resolveLanguage(request.data?.language);
-    console.log(`Email request for ${email?.trim()} with language: ${request.data?.language} -> mapped to: ${lang}`);
-
-    if (!email) {
-      throw new HttpsError("invalid-argument", "INVALID_EMAIL");
-    }
+    console.log(`Email request for ${maskEmailForLog(cleanEmail)} with language: ${request.data?.language} -> mapped to: ${lang}`);
 
     const resendKey = process.env.RESEND_API_KEY;
     if (!resendKey) {
@@ -74,10 +74,12 @@ exports.sendBrandedResetEmail = onCall(
 
     try {
       const callerIp = resolveCallerIpBucket(request.rawRequest?.ip);
-      const ipLimited = await checkSingleRateLimit(`reset_ip_${callerIp}`, 60 * 60 * 1000, 15);
-      if (ipLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
-      await checkEmailRateLimit(email.trim(), "reset");
-      const linkOriginal = await admin.auth().generatePasswordResetLink(email.trim());
+      await runFailClosedRateLimit(async () => {
+        const ipLimited = await checkSingleRateLimit(`reset_ip_${callerIp}`, 60 * 60 * 1000, 15);
+        if (ipLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
+        await checkEmailRateLimit(cleanEmail, "reset");
+      });
+      const linkOriginal = await admin.auth().generatePasswordResetLink(cleanEmail);
       let link = linkOriginal.replace("deine-domain.de", "www.familienwecker.de");
 
       if (lang !== "de") {
@@ -86,16 +88,20 @@ exports.sendBrandedResetEmail = onCall(
 
       const t = EMAIL_CONTENT[lang] || EMAIL_CONTENT.en;
       const resend = new Resend(resendKey);
-      const { error } = await resend.emails.send({
-        from: SENDER[lang] || SENDER.en,
-        to: [email.trim()],
-        subject: t.subject,
-        html: buildEmailHtml(link, lang),
-      });
+      const { error } = await withTimeout(
+        resend.emails.send({
+          from: SENDER[lang] || SENDER.en,
+          to: [cleanEmail],
+          subject: t.subject,
+          html: buildEmailHtml(link, lang),
+        }),
+        10000,
+        "RESEND"
+      );
 
       if (error) {
         console.error("Resend Error:", error);
-        throw new HttpsError("internal", "Failed to send email via Resend.");
+        throw new HttpsError("internal", "EMAIL_SEND_FAILED");
       }
 
       return { success: true };
@@ -115,7 +121,7 @@ exports.sendBrandedResetEmail = onCall(
       } else if (code.includes("too-many-requests") || code.includes("resource-exhausted")) {
         throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
       }
-      throw new HttpsError("internal", err.message || "INTERNAL_ERROR");
+      throw new HttpsError("internal", "INTERNAL_ERROR");
     }
   }
 );
@@ -166,19 +172,25 @@ exports.sendBrandedConfirmationEmail = onCall(
     }
 
     try {
-      await checkEmailRateLimit(email.trim(), "confirm");
+      await runFailClosedRateLimit(async () => {
+        await checkEmailRateLimit(email.trim(), "confirm");
+      });
       const t = EMAIL_CONTENT_CONFIRM[lang] || EMAIL_CONTENT_CONFIRM.en;
       const resend = new Resend(resendKey);
-      const { error } = await resend.emails.send({
-        from: SENDER[lang] || SENDER.en,
-        to: [email.trim()],
-        subject: t.subject,
-        html: buildConfirmEmailHtml(lang),
-      });
+      const { error } = await withTimeout(
+        resend.emails.send({
+          from: SENDER[lang] || SENDER.en,
+          to: [email.trim()],
+          subject: t.subject,
+          html: buildConfirmEmailHtml(lang),
+        }),
+        10000,
+        "RESEND"
+      );
 
       if (error) {
         console.error("Resend Error:", error);
-        throw new HttpsError("internal", "Failed to send confirmation email via Resend.");
+        throw new HttpsError("internal", "EMAIL_SEND_FAILED");
       }
 
       return { success: true };
@@ -186,7 +198,7 @@ exports.sendBrandedConfirmationEmail = onCall(
     } catch (err) {
       if (err instanceof HttpsError) throw err;
       console.error("Error in sendBrandedConfirmationEmail:", err);
-      throw new HttpsError("internal", err.message || "INTERNAL_ERROR");
+      throw new HttpsError("internal", "INTERNAL_ERROR");
     }
   }
 );
@@ -247,7 +259,9 @@ exports.sendVerificationEmail = onCall(
     }
 
     try {
-      await checkEmailRateLimit(email.trim(), "verify");
+      await runFailClosedRateLimit(async () => {
+        await checkEmailRateLimit(email.trim(), "verify");
+      });
       const linkOriginal = await admin.auth().generateEmailVerificationLink(email.trim());
       // Firebase uses a single global Action URL configured in the console (currently reset-password.html)
       // So we must string-replace it back to verify-email.html for verification links.
@@ -261,16 +275,20 @@ exports.sendVerificationEmail = onCall(
 
       const t = EMAIL_CONTENT_VERIFY[lang] || EMAIL_CONTENT_VERIFY.en;
       const resend = new Resend(resendKey);
-      const { error } = await resend.emails.send({
-        from: SENDER[lang] || SENDER.en,
-        to: [email.trim()],
-        subject: t.subject,
-        html: buildVerifyEmailHtml(link, lang),
-      });
+      const { error } = await withTimeout(
+        resend.emails.send({
+          from: SENDER[lang] || SENDER.en,
+          to: [email.trim()],
+          subject: t.subject,
+          html: buildVerifyEmailHtml(link, lang),
+        }),
+        10000,
+        "RESEND"
+      );
 
       if (error) {
         console.error("Resend Error:", error);
-        throw new HttpsError("internal", "Failed to send verification email via Resend.");
+        throw new HttpsError("internal", "EMAIL_SEND_FAILED");
       }
 
       return { success: true };
@@ -278,7 +296,7 @@ exports.sendVerificationEmail = onCall(
     } catch (err) {
       if (err instanceof HttpsError) throw err;
       console.error("Error in sendVerificationEmail:", err);
-      throw new HttpsError("internal", err.message || "INTERNAL_ERROR");
+      throw new HttpsError("internal", "INTERNAL_ERROR");
     }
   }
 );

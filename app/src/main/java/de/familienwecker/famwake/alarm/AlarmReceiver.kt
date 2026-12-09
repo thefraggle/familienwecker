@@ -46,7 +46,7 @@ class AlarmReceiver : BroadcastReceiver() {
         try {
             context.startActivity(ringingIntent)
         } catch (e: Exception) {
-            android.util.Log.e("FamWake_Alarm", "AlarmReceiver: startActivity failed: ${e.message}", e)
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) android.util.Log.e("FamWake_Alarm", "AlarmReceiver: startActivity failed: ${e.message}", e)
         }
 
         val fullScreenPendingIntent = PendingIntent.getActivity(
@@ -67,7 +67,7 @@ class AlarmReceiver : BroadcastReceiver() {
                     }
                 }
             } catch (e: Exception) {
-                android.util.Log.w("FamWake_Alarm", "Channel-Cleanup warning: ${e.message}")
+                if (de.familienwecker.famwake.BuildConfig.DEBUG) android.util.Log.w("FamWake_Alarm", "Channel-Cleanup warning: ${e.message}")
             }
         }
 

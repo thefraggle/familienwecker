@@ -13,53 +13,41 @@ final class FamilyFirestoreService {
 
     func createFamily(name: String) async throws -> (familyId: String, familyName: String, joinCode: String) {
         guard let uid = Auth.auth().currentUser?.uid else {
-            throw NSError(domain: "FamWake", code: 401, userInfo: [NSLocalizedDescriptionKey: "Not authenticated"])
+            throw NSError(domain: "FamWake", code: 401, userInfo: [NSLocalizedDescriptionKey: "permission_denied"])
         }
-        do {
-            let result = try await functions.httpsCallable("createFamily").call([
-                "familyName": name,
-                "userId": uid,
-                "timeZone": TimeZone.current.identifier
-            ])
-            guard let data = result.data as? [String: Any],
-                  let familyId = data["familyId"] as? String,
-                  let joinCode = data["joinCode"] as? String else {
-                throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: L.errorGeneric])
-            }
-            let familyName = data["familyName"] as? String ?? name
-            return (familyId, familyName, joinCode)
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
+        let result = try await functions.httpsCallable("createFamily").call([
+            "familyName": name,
+            "userId": uid,
+            "timeZone": TimeZone.current.identifier
+        ])
+        guard let data = result.data as? [String: Any],
+              let familyId = data["familyId"] as? String,
+              let joinCode = data["joinCode"] as? String else {
+            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: L.errorGeneric])
         }
+        let familyName = data["familyName"] as? String ?? name
+        return (familyId, familyName, joinCode)
     }
 
     func joinFamily(code: String) async throws -> (familyId: String, familyName: String, joinCode: String) {
-        do {
-            let result = try await functions.httpsCallable("joinFamilyByCode").call(["code": code.uppercased()])
-            guard let data = result.data as? [String: Any],
-                  let familyId = data["familyId"] as? String,
-                  let joinCode = data["joinCode"] as? String else {
-                throw NSError(domain: "FamWake", code: 404, userInfo: [NSLocalizedDescriptionKey: L.errorFamilyNotFound])
-            }
-            let familyName = data["familyName"] as? String ?? "FamWake"
-            return (familyId, familyName, joinCode)
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
+        let result = try await functions.httpsCallable("joinFamilyByCode").call(["code": code.uppercased()])
+        guard let data = result.data as? [String: Any],
+              let familyId = data["familyId"] as? String,
+              let joinCode = data["joinCode"] as? String else {
+            throw NSError(domain: "FamWake", code: 404, userInfo: [NSLocalizedDescriptionKey: "family_not_found"])
         }
+        let familyName = data["familyName"] as? String ?? "FamWake"
+        return (familyId, familyName, joinCode)
     }
 
     func leaveFamily(familyId: String, memberId: String?) async throws {
         var params: [String: Any] = ["familyId": familyId]
         if let mid = memberId { params["memberId"] = mid }
-        try await functions.httpsCallable("leaveFamily").call(params)
+        _ = try await functions.httpsCallable("leaveFamily").call(params)
     }
 
     func deleteFamily(familyId: String) async throws {
-        do {
-            try await functions.httpsCallable("deleteFamily").call(["familyId": familyId])
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
-        }
+        _ = try await functions.httpsCallable("deleteFamily").call(["familyId": familyId])
     }
 
     func addOrUpdateMember(familyId: String, member: FamilyMember) async throws {
@@ -76,46 +64,27 @@ final class FamilyFirestoreService {
     }
 
     func deleteMember(familyId: String, memberId: String) async throws {
-        do {
-            try await db.collection("families").document(familyId).collection("members").document(memberId).delete()
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
-        }
+        try await db.collection("families").document(familyId).collection("members").document(memberId).delete()
     }
 
     func togglePauseMember(familyId: String, memberId: String, newPausedState: Bool) async throws {
-        do {
-            try await db.collection("families").document(familyId).collection("members").document(memberId)
-                .updateData([
-                    "isPaused": newPausedState,
-                    "lastUpdatedAt": FieldValue.serverTimestamp()
-                ])
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
-        }
+        try await db.collection("families").document(familyId).collection("members").document(memberId)
+            .updateData([
+                "isPaused": newPausedState,
+                "lastUpdatedAt": FieldValue.serverTimestamp()
+            ])
     }
 
     func setAwake(familyId: String, memberId: String, awake: Bool) async throws {
-        do {
-            try await db.collection("families").document(familyId).collection("members").document(memberId)
-                .updateData([
-                    "isAwakeToday": awake,
-                    "lastUpdatedAt": FieldValue.serverTimestamp()
-                ])
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
-        }
+        try await db.collection("families").document(familyId).collection("members").document(memberId)
+            .updateData([
+                "isAwakeToday": awake,
+                "lastUpdatedAt": FieldValue.serverTimestamp()
+            ])
     }
 
     func updateSnoozeState(familyId: String, memberId: String, snoozeUntil: Date, snoozeCount: Int) async throws {
-        if let uid = Auth.auth().currentUser?.uid {
-            try? await db.collection("users").document(uid)
-                .collection("pushMeta").document("user_action")
-                .setData([
-                    "familyId": familyId,
-                    "timestamp": FieldValue.serverTimestamp()
-                ])
-        }
+        trackUserActionNonBlocking(familyId: familyId)
         try await db.collection("families").document(familyId)
             .collection("members").document(memberId)
             .updateData([
@@ -126,14 +95,7 @@ final class FamilyFirestoreService {
     }
 
     func clearSnoozeState(familyId: String, memberId: String) async throws {
-        if let uid = Auth.auth().currentUser?.uid {
-            try? await db.collection("users").document(uid)
-                .collection("pushMeta").document("user_action")
-                .setData([
-                    "familyId": familyId,
-                    "timestamp": FieldValue.serverTimestamp()
-                ])
-        }
+        trackUserActionNonBlocking(familyId: familyId)
         try await db.collection("families").document(familyId)
             .collection("members").document(memberId)
             .updateData([
@@ -144,37 +106,25 @@ final class FamilyFirestoreService {
     }
 
     func updateDeviceAlarmEnabled(familyId: String, memberId: String, enabled: Bool) async throws {
-        do {
-            try await db.collection("families").document(familyId).collection("members").document(memberId)
-                .updateData([
-                    "deviceAlarmEnabled": enabled,
-                    "lastUpdatedAt": FieldValue.serverTimestamp()
-                ])
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
-        }
+        try await db.collection("families").document(familyId).collection("members").document(memberId)
+            .updateData([
+                "deviceAlarmEnabled": enabled,
+                "lastUpdatedAt": FieldValue.serverTimestamp()
+            ])
     }
 
     func setGlobalBufferMinutes(familyId: String, minutes: Int) async throws {
-        do {
-            try await db.collection("families").document(familyId)
-                .updateData(["globalBufferMinutes": minutes])
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
-        }
+        try await db.collection("families").document(familyId)
+            .updateData(["globalBufferMinutes": minutes])
     }
 
     func updateVacationUntil(familyId: String, vacationUntil: String?) async throws {
-        do {
-            if let date = vacationUntil {
-                try await db.collection("families").document(familyId)
-                    .updateData(["vacationUntil": date])
-            } else {
-                try await db.collection("families").document(familyId)
-                    .updateData(["vacationUntil": FieldValue.delete()])
-            }
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
+        if let date = vacationUntil {
+            try await db.collection("families").document(familyId)
+                .updateData(["vacationUntil": date])
+        } else {
+            try await db.collection("families").document(familyId)
+                .updateData(["vacationUntil": FieldValue.delete()])
         }
     }
 
@@ -184,11 +134,7 @@ final class FamilyFirestoreService {
             "memberId": memberId,
             "memberName": memberName
         ]
-        do {
-            _ = try await functions.httpsCallable("notifyBathroomFree").call(data)
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
-        }
+        _ = try await functions.httpsCallable("notifyBathroomFree").call(data)
     }
 
     func sendFeedback(category: String, message: String, email: String, appVersion: String, device: String) async throws {
@@ -199,11 +145,7 @@ final class FamilyFirestoreService {
             "appVersion": appVersion,
             "device": device
         ]
-        do {
-            try await functions.httpsCallable("sendFeedbackEmail").call(data)
-        } catch {
-            throw NSError(domain: "FamWake", code: 500, userInfo: [NSLocalizedDescriptionKey: FirebaseErrorMapper.map(error)])
-        }
+        _ = try await functions.httpsCallable("sendFeedbackEmail").call(data)
     }
     
     func trackUserActionNonBlocking(familyId: String) {

@@ -53,4 +53,20 @@ class AppErrorMappingTest {
         assertEquals(AppError.FamilyNotFound, appErrorFromException(AppErrorException(AppError.FamilyNotFound)))
         assertEquals(AppError.CodeGenerationFailed, appErrorFromException(AppErrorException(AppError.CodeGenerationFailed)))
     }
+
+    @Test
+    fun appErrorFromException_mapsModernAuthAndTimeoutExceptions() {
+        val modernInvalidCreds = Exception("The supplied auth credential is incorrect, malformed or has expired.")
+        assertEquals(AppError.EmailOrPasswordEmpty, appErrorFromException(modernInvalidCreds))
+
+        val timeoutEx = kotlin.runCatching {
+            kotlinx.coroutines.runBlocking {
+                kotlinx.coroutines.withTimeout(1) { kotlinx.coroutines.delay(50) }
+            }
+        }.exceptionOrNull() as Exception
+        assertEquals(AppError.Network, appErrorFromException(timeoutEx))
+
+        assertEquals(AppError.LoginFailed, appErrorFromException(LoginFailedException()))
+        assertEquals(AppError.GoogleSignInFailed, appErrorFromException(GoogleSignInFailedException()))
+    }
 }

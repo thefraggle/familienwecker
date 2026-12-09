@@ -573,8 +573,10 @@ final class AlarmService: ObservableObject {
 
     // MARK: - Evening Check-In Reminder (20:30 Uhr)
     func scheduleEveningReminder() {
+        let onboardingDone = UserDefaults.standard.bool(forKey: "onboarding_completed")
+        let familyId = UserDefaults.standard.string(forKey: "family_id") ?? ""
         let isEnabled = UserDefaults.standard.object(forKey: "evening_reminder_enabled") as? Bool ?? true
-        guard isEnabled else {
+        guard onboardingDone, !familyId.isEmpty, isEnabled else {
             cancelEveningReminder()
             return
         }
@@ -608,16 +610,30 @@ final class AlarmService: ObservableObject {
                     let trigger = UNCalendarNotificationTrigger(dateMatching: eveComponents, repeats: false)
                     let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
                     center.add(request) { error in
+                        #if DEBUG
                         if let error = error {
                             debugPrint("FamWake/Alarm: Failed to schedule vacation eve reminder: \(error)")
                         }
+                        #endif
+                    }
+                    // Folge-Tage nach Urlaubsende vorplanen (falls App am Vorabend nicht geöffnet wird)
+                    for dayOffset in 1...14 {
+                        if let nextDay = cal.date(byAdding: .day, value: dayOffset, to: vacDate) {
+                            var postComp = cal.dateComponents([.year, .month, .day], from: nextDay)
+                            postComp.hour = 20
+                            postComp.minute = 30
+                            let postTrigger = UNCalendarNotificationTrigger(dateMatching: postComp, repeats: false)
+                            let postReq = UNNotificationRequest(
+                                identifier: "\(identifier)_post_\(dayOffset)",
+                                content: content,
+                                trigger: postTrigger
+                            )
+                            center.add(postReq, withCompletionHandler: nil)
+                        }
                     }
                     return
-                } else if let eveDate = cal.date(from: eveComponents), now >= eveDate {
-                    // Urlaub ist vorbei oder heute ist der Vorabend gewesen -> normaler täglicher Reminder
-                } else {
-                    return
                 }
+                // Urlaub ist vorbei, heute ist Vorabend oder Datumsberechnung fehlgeschlagen -> täglicher Reminder
             }
         }
 
@@ -629,13 +645,19 @@ final class AlarmService: ObservableObject {
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
 
         center.add(request) { error in
+            #if DEBUG
             if let error = error {
                 debugPrint("FamWake/Alarm: Failed to schedule evening reminder: \(error)")
             }
+            #endif
         }
     }
 
     func cancelEveningReminder() {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["evening_checkin_reminder"])
+        var ids = ["evening_checkin_reminder"]
+        for dayOffset in 1...14 {
+            ids.append("evening_checkin_reminder_post_\(dayOffset)")
+        }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
     }
 }

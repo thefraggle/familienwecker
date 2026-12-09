@@ -53,6 +53,8 @@ class FirebaseRepository : IFirebaseRepository {
                     .setLocalCacheSettings(com.google.firebase.firestore.PersistentCacheSettings.newBuilder().build())
                     .build()
                 com.google.firebase.firestore.FirebaseFirestore.getInstance().firestoreSettings = settings
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 if (debugLogging) Log.w(TAG, "Firestore PersistentCache already configured or failed: ${e.message}")
             }
@@ -87,6 +89,8 @@ class FirebaseRepository : IFirebaseRepository {
                     Result.failure(AppErrorException(AppError.CodeGenerationFailed))
                 else -> Result.failure(e)
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             when {
                 e.message?.contains("CODE_GENERATION_FAILED", ignoreCase = true) == true ->
@@ -120,6 +124,8 @@ class FirebaseRepository : IFirebaseRepository {
                     Result.failure(Exception("TOO_MANY_REQUESTS"))
                 else -> Result.failure(e)
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -128,6 +134,8 @@ class FirebaseRepository : IFirebaseRepository {
     override suspend fun getFamilyName(familyId: String): String? {
         return try {
             db.collection(COLLECTION_FAMILIES).document(familyId).get().get<String?>("name")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             null
         }
@@ -142,6 +150,8 @@ class FirebaseRepository : IFirebaseRepository {
             val globalBufferMinutes: Long = doc.get<Long?>("globalBufferMinutes") ?: 0L
             val vacationUntil: String? = doc.get<String?>("vacationUntil")
             FamilyData(id = familyId, name = name, createdByUserId = createdByUserId, globalBufferMinutes = globalBufferMinutes, vacationUntil = vacationUntil)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             null
         }
@@ -160,6 +170,8 @@ class FirebaseRepository : IFirebaseRepository {
                 val globalBufferMinutes: Long = doc.get<Long?>("globalBufferMinutes") ?: 0L
                 val vacationUntil: String? = doc.get<String?>("vacationUntil")
                 trySend(FamilyData(id = familyId, name = name, createdByUserId = createdByUserId, globalBufferMinutes = globalBufferMinutes, vacationUntil = vacationUntil))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 if (debugLogging) Log.e(TAG, "getFamilyDataFlow failed for $familyId: ${e.message}")
             }
@@ -187,6 +199,8 @@ class FirebaseRepository : IFirebaseRepository {
             } else {
                 Result.success(null)
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "getUserContext error: ${e.message}")
             Result.failure(e)
@@ -227,6 +241,8 @@ class FirebaseRepository : IFirebaseRepository {
             } else {
                 Result.success(null)
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -237,6 +253,8 @@ class FirebaseRepository : IFirebaseRepository {
     override suspend fun checkFamilyExists(familyId: String): Boolean {
         return try {
             db.collection(COLLECTION_FAMILIES).document(familyId).get().exists
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             false
         }
@@ -248,6 +266,8 @@ class FirebaseRepository : IFirebaseRepository {
             val data = mapOf("familyId" to familyId)
             functions.httpsCallable("leaveFamily").invoke(data)
             Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "Fehler beim Verlassen der Familie für $userId: ${e.message}")
             Result.failure(e)
@@ -260,6 +280,8 @@ class FirebaseRepository : IFirebaseRepository {
             val data = mapOf("familyId" to familyId)
             functions.httpsCallable("deleteFamily").invoke(data)
             Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -274,6 +296,8 @@ class FirebaseRepository : IFirebaseRepository {
             }
             functions.httpsCallable("leaveFamily").invoke(data)
             Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -317,8 +341,10 @@ class FirebaseRepository : IFirebaseRepository {
 
             if (debugLogging) Log.i(TAG, "syncLocalFamilyToCloud: $localFamilyId → $newFamilyId (${members.size} members)")
             Result.success(Pair(newFamilyId, joinCode))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Log.e(TAG, "syncLocalFamilyToCloud failed: ${e.message}", e)
+            if (debugLogging) Log.e(TAG, "syncLocalFamilyToCloud failed: ${e.message}", e)
             Result.failure(e)
         }
     }
@@ -389,6 +415,8 @@ class FirebaseRepository : IFirebaseRepository {
             db.collection(COLLECTION_FAMILIES).document(familyId)
                 .collection(COLLECTION_MEMBERS).document(id).delete()
             Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "removeMember: failed for $id: ${e.message}", e)
             Result.failure(e)
@@ -419,6 +447,8 @@ class FirebaseRepository : IFirebaseRepository {
                     false
                 }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "claimMember failed for $memberId: ${e.message}")
             false
@@ -438,6 +468,8 @@ class FirebaseRepository : IFirebaseRepository {
                 "isPaused" to false,
                 "lastUpdatedAt" to dev.gitlive.firebase.firestore.FieldValue.serverTimestamp
             ))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "claimMemberOffline failed for $memberId: ${e.message}")
         }
@@ -466,6 +498,8 @@ class FirebaseRepository : IFirebaseRepository {
                     false
                 }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "unclaimMember failed for $memberId: ${e.message}")
             false
@@ -484,6 +518,8 @@ class FirebaseRepository : IFirebaseRepository {
             } else {
                 null
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             null
         }
@@ -504,6 +540,8 @@ class FirebaseRepository : IFirebaseRepository {
                     commit()
                 }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "Fehler beim Batch-Update der Reihenfolge: ${e.message}")
             throw e
@@ -528,6 +566,8 @@ class FirebaseRepository : IFirebaseRepository {
                     commit()
                 }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "Fehler beim Batch-Update von Profilen und Reihenfolge: ${e.message}")
             throw e
@@ -549,6 +589,8 @@ class FirebaseRepository : IFirebaseRepository {
                     "dayProfiles" to dayProfilesData,
                     "lastUpdatedAt" to dev.gitlive.firebase.firestore.FieldValue.serverTimestamp
                 ))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "Fehler beim Updaten der dayProfiles für Member $memberId: ${e.message}")
             throw e
@@ -563,6 +605,8 @@ class FirebaseRepository : IFirebaseRepository {
                     "familyId"  to familyId,
                     "timestamp" to FieldValue.serverTimestamp
                 ))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             // Non-critical: nur für Self-Push-Filter, kein throw
             if (debugLogging) Log.w(TAG, "setReorderMeta failed for $uid: ${e.message}")
@@ -577,6 +621,8 @@ class FirebaseRepository : IFirebaseRepository {
                     "familyId"  to familyId,
                     "timestamp" to FieldValue.serverTimestamp
                 ))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.w(TAG, "setUserActionMeta failed for $uid: ${e.message}")
         }
@@ -608,6 +654,8 @@ class FirebaseRepository : IFirebaseRepository {
                 }
                 batch.commit().await()
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "Fehler im updateMembersBatch für $familyId: ${e.message}")
             throw e
@@ -622,6 +670,8 @@ class FirebaseRepository : IFirebaseRepository {
                     "deviceAlarmEnabled" to enabled,
                     "lastUpdatedAt" to dev.gitlive.firebase.firestore.FieldValue.serverTimestamp
                 ))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "Fehler beim Schreiben von deviceAlarmEnabled für $memberId: ${e.message}")
             throw e
@@ -637,6 +687,8 @@ class FirebaseRepository : IFirebaseRepository {
                     "lastUpdatedAt" to dev.gitlive.firebase.firestore.FieldValue.serverTimestamp
                 ))
             if (debugLogging) Log.i(TAG, "Pause-Status für $memberId gesetzt: isPaused=$isPaused")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "Fehler beim Setzen von isPaused für $memberId: ${e.message}")
             throw e
@@ -667,8 +719,10 @@ class FirebaseRepository : IFirebaseRepository {
             }
             docRef.update(data).await()
             if (debugLogging) Log.d(TAG, "snoozeState erfolgreich geschrieben für $memberId: until=$snoozeUntil, count=$snoozeCount")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Fehler beim Schreiben von snoozeState für $memberId: ${e.message}")
+            if (debugLogging) Log.e(TAG, "Fehler beim Schreiben von snoozeState für $memberId: ${e.message}")
             throw e
         }
     }
@@ -695,6 +749,8 @@ class FirebaseRepository : IFirebaseRepository {
         try {
             db.collection(COLLECTION_FAMILIES).document(familyId)
                 .update(mapOf("globalBufferMinutes" to minutes))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "updateGlobalBufferMinutes failed for $familyId: ${e.message}")
             throw e
@@ -712,6 +768,8 @@ class FirebaseRepository : IFirebaseRepository {
             }
             docRef.update(updateData).await()
             if (debugLogging) Log.d(TAG, "updateVacationUntil success for $familyId: $vacationUntil")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "updateVacationUntil failed for $familyId: ${e.message}")
             throw e
@@ -725,6 +783,8 @@ class FirebaseRepository : IFirebaseRepository {
             val result = functions.httpsCallable("notifyBathroomFree").invoke(params).android.data as? Map<*, *>
             val nextMemberName = result?.get("nextMemberName") as? String
             Result.success(nextMemberName)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (debugLogging) Log.e(TAG, "notifyBathroomFree failed: ${e.message}")
             Result.failure(e)
@@ -777,6 +837,8 @@ class FirebaseRepository : IFirebaseRepository {
         return try {
             Firebase.functions(FIREBASE_REGION).httpsCallable("sendAdminStatsReport").invoke()
             Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -801,6 +863,8 @@ class FirebaseRepository : IFirebaseRepository {
             )
             Firebase.functions(FIREBASE_REGION).httpsCallable("sendFeedbackEmail").invoke(data)
             Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

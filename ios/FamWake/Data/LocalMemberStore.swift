@@ -70,7 +70,9 @@ final class LocalMemberStore {
             let data = try Data(contentsOf: url)
             return try JSONDecoder().decode([FamilyMember].self, from: data)
         } catch {
+            #if DEBUG
             print("LocalMemberStore: load failed – \(error.localizedDescription)")
+            #endif
             return []
         }
     }

@@ -15,6 +15,11 @@ object EveningReminderScheduler {
     private const val REQUEST_CODE = 102030
 
     fun schedule(context: Context) {
+        val app = context.applicationContext as? de.familienwecker.famwake.FamWakeApplication
+        if (app != null && !app.appSettings.isEveningReminderEnabled.value) {
+            cancel(context)
+            return
+        }
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
 
         val calendar = Calendar.getInstance().apply {
@@ -46,7 +51,9 @@ object EveningReminderScheduler {
                         pendingIntent
                     )
                 } else {
-                    android.util.Log.i("EveningReminder", "Exact alarms not permitted, falling back to setAndAllowWhileIdle")
+                    if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                        android.util.Log.i("EveningReminder", "Exact alarms not permitted, falling back to setAndAllowWhileIdle")
+                    }
                     alarmManager.setAndAllowWhileIdle(
                         AlarmManager.RTC_WAKEUP,
                         calendar.timeInMillis,
@@ -67,7 +74,9 @@ object EveningReminderScheduler {
                 )
             }
         } catch (e: SecurityException) {
-            android.util.Log.w("EveningReminder", "SecurityException scheduling exact reminder: ${e.message}, falling back to non-exact")
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                android.util.Log.w("EveningReminder", "SecurityException scheduling exact reminder: ${e.message}, falling back to non-exact")
+            }
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     alarmManager.setAndAllowWhileIdle(
@@ -77,10 +86,14 @@ object EveningReminderScheduler {
                     )
                 }
             } catch (fallbackEx: Exception) {
-                android.util.Log.e("EveningReminder", "Failed to schedule fallback reminder: ${fallbackEx.message}")
+                if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                    android.util.Log.e("EveningReminder", "Failed to schedule fallback reminder: ${fallbackEx.message}")
+                }
             }
         } catch (e: Exception) {
-            android.util.Log.e("EveningReminder", "Unexpected error scheduling evening reminder: ${e.message}")
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                android.util.Log.e("EveningReminder", "Unexpected error scheduling evening reminder: ${e.message}")
+            }
         }
     }
 

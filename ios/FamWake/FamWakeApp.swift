@@ -85,10 +85,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     }
     
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-        // Token-Speicherung erfolgt bereits über AuthViewModel.listenToAuthState()
-        // und AppState.load() via refreshAndSaveToken() – inklusive Push-Toggle-Check.
-        // Kein separater Save hier nötig: vermeidet doppelte Firestore-Writes und
-        // verhindert, dass bei deaktiviertem Push der Token trotzdem gespeichert wird.
+        // Token-Rotation auch im laufenden Betrieb sofort in Firestore aktualisieren
+        // (refreshAndSaveToken prüft push_notifications_enabled und debounced 30s).
+        MessagingService.shared.refreshAndSaveToken()
     }
     
     // MARK: - Silent Push / Data Messages
@@ -110,8 +109,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     private var lastNotifTimestamps: [String: Date] = [:]
     
     private func handleIncomingDataMessage(type: String, senderName: String? = nil) {
-        // Push in App deaktiviert? → keine lokale Notification erzeugen
-        let isEnabled = UserDefaults.standard.bool(forKey: "push_notifications_enabled")
+        // Push in App deaktiviert? → keine lokale Notification erzeugen (Default = true wie in MessagingService)
+        let isEnabled = UserDefaults.standard.object(forKey: "push_notifications_enabled") as? Bool ?? true
         guard isEnabled else { return }
         
         // Debounce: gleicher Typ innerhalb 10s → ignorieren
@@ -179,8 +178,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                 NotificationCenter.default.post(name: .showRingingView, object: nil, userInfo: ["memberId": memberId, "memberName": memberName])
             }
         } else {
-            // Normale Push-Nachrichten still im Notification Center anzeigen (kein Popup)
-            completionHandler([.list])
+            // Normale Push-Nachrichten auch im Vordergrund als Banner + Sound + Liste anzeigen
+            completionHandler([.banner, .list, .sound])
             return
         }
         
@@ -190,10 +189,10 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     
     // Wird aufgerufen, wenn der Benutzer auf die Notification tippt oder eine Action ausführt
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        defer { completionHandler() }
         let userInfo = response.notification.request.content.userInfo
         guard let memberId = userInfo["memberId"] as? String,
               let memberName = userInfo["memberName"] as? String else {
-            completionHandler()
             return
         }
         
@@ -250,8 +249,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
                 NotificationCenter.default.post(name: .showRingingView, object: nil, userInfo: ["memberId": memberId, "memberName": memberName])
             }
         }
-        
-        completionHandler()
     }
 }
 

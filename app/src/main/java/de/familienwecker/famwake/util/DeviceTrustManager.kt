@@ -85,6 +85,8 @@ class DeviceTrustManager(private val context: Context) {
             // Lokales JWT-Decoding liefert immer UNKNOWN, da das Token signiert ist
             // und die Signatur nur mit dem Google-Schlüssel serverseitig prüfbar ist.
             verifyTokenServerSide(token, nonce)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (BuildConfig.DEBUG) {
                 Log.w(TAG, "Play Integrity check failed: ${e.message}")
@@ -121,6 +123,8 @@ class DeviceTrustManager(private val context: Context) {
                 false -> DeviceTrustLevel.UNTRUSTED
                 null  -> DeviceTrustLevel.UNKNOWN // API_ERROR oder kein Ergebnis
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (BuildConfig.DEBUG) {
                 Log.w(TAG, "Server verification failed: ${e.message}")

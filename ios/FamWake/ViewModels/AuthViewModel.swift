@@ -110,47 +110,73 @@ class AuthViewModel: ObservableObject {
 
     // MARK: - Email/Password
     func login(email: String, password: String) {
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedEmail.isEmpty, !password.isEmpty else {
+            authState = .error(L.errorInvalidEmail)
+            return
+        }
         authState = .loading
         Task {
             do {
-                try await Auth.auth().signIn(withEmail: email, password: password)
+                try await Auth.auth().signIn(withEmail: trimmedEmail, password: password)
                 Aptabase.shared.trackEvent("auth_login", with: ["method": "email"])
                 MessagingService.shared.refreshAndSaveToken()
             } catch {
-                authState = .error(mapFirebaseError(error))
+                if let msg = mapFirebaseErrorOrNil(error) {
+                    authState = .error(msg)
+                } else {
+                    authState = .unauthenticated
+                }
             }
         }
     }
 
     func register(email: String, password: String) {
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedEmail.isEmpty else {
+            authState = .error(L.errorInvalidEmail)
+            return
+        }
+        guard !password.isEmpty else {
+            authState = .error(L.errorWeakPassword)
+            return
+        }
         authState = .loading
         Task {
             do {
                 // Lazy Registration: link falls anonym, signIn als Fallback
                 if let currentUser = Auth.auth().currentUser, currentUser.isAnonymous {
-                    let credential = EmailAuthProvider.credential(withEmail: email, password: password)
+                    let credential = EmailAuthProvider.credential(withEmail: trimmedEmail, password: password)
                     do {
                         try await currentUser.link(with: credential)
-                        try await sendVerificationEmailViaFunction(email: email)
+                        try await sendVerificationEmailViaFunction(email: trimmedEmail)
                     } catch {
-                        let code = AuthErrorCode(rawValue: (error as NSError).code)
+                        let code = authErrorCode(from: error)
                         if code == .credentialAlreadyInUse || code == .emailAlreadyInUse {
                             // Account existiert schon → normaler Login
-                            try await Auth.auth().signIn(withEmail: email, password: password)
+                            let signInResult = try await Auth.auth().signIn(withEmail: trimmedEmail, password: password)
                             Aptabase.shared.trackEvent("auth_login", with: ["method": "email"])
                             MessagingService.shared.refreshAndSaveToken()
+                            if signInResult.user.isEmailVerified {
+                                authState = .authenticated
+                                return
+                            }
                         } else {
                             throw error
                         }
                     }
                 } else {
-                    let result = try await Auth.auth().createUser(withEmail: email, password: password)
+                    _ = try await Auth.auth().createUser(withEmail: trimmedEmail, password: password)
                     Aptabase.shared.trackEvent("auth_register")
-                    try await sendVerificationEmailViaFunction(email: email)
+                    try await sendVerificationEmailViaFunction(email: trimmedEmail)
                 }
-                authState = .awaitingEmailVerification(email: email)
+                authState = .awaitingEmailVerification(email: trimmedEmail)
             } catch {
-                authState = .error(mapFirebaseError(error))
+                if let msg = mapFirebaseErrorOrNil(error) {
+                    authState = .error(msg)
+                } else {
+                    authState = .unauthenticated
+                }
             }
         }
     }
@@ -171,20 +197,30 @@ class AuthViewModel: ObservableObject {
     }
 
     func resetPassword(email: String) {
-        guard !email.isEmpty else { return }
+        let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            authState = .error(L.errorInvalidEmail)
+            return
+        }
+        authState = .loading
         Task {
             do {
                 let language = UserDefaults.standard.string(forKey: "language") ?? "de"
-                let data: [String: Any] = ["email": email.trimmingCharacters(in: .whitespacesAndNewlines), "language": language]
+                let data: [String: Any] = ["email": trimmed, "language": language]
                 _ = try await Functions.functions(region: "europe-west3").httpsCallable("sendBrandedResetEmail").call(data)
                 authState = .passwordResetSuccess
             } catch {
-                authState = .error(mapFirebaseError(error))
+                if let msg = mapFirebaseErrorOrNil(error) {
+                    authState = .error(msg)
+                } else {
+                    authState = .unauthenticated
+                }
             }
         }
     }
 
     func checkEmailVerified() {
+        authState = .loading
         Task {
             do {
                 try await Auth.auth().currentUser?.reload()
@@ -194,18 +230,30 @@ class AuthViewModel: ObservableObject {
                     authState = .error(L.loginVerifyEmailNotVerified)
                 }
             } catch {
-                authState = .error(mapFirebaseError(error))
+                if let msg = mapFirebaseErrorOrNil(error) {
+                    authState = .error(msg)
+                }
             }
         }
     }
 
     func resendVerificationEmail() {
-        guard let email = Auth.auth().currentUser?.email else { return }
+        guard let email = Auth.auth().currentUser?.email?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !email.isEmpty else {
+            authState = .error(L.errorInvalidEmail)
+            return
+        }
+        authState = .loading
         Task {
             do {
                 try await sendVerificationEmailViaFunction(email: email)
+                authState = .awaitingEmailVerification(email: email)
             } catch {
-                authState = .error(mapFirebaseError(error))
+                if let msg = mapFirebaseErrorOrNil(error) {
+                    authState = .error(msg)
+                } else {
+                    authState = .awaitingEmailVerification(email: email)
+                }
             }
         }
     }
@@ -261,7 +309,7 @@ class AuthViewModel: ObservableObject {
                         try await currentUser.link(with: credential)
                     } catch {
                         // Credential bereits vergeben (z.B. auf Android registriert) → direkt anmelden
-                        let code = AuthErrorCode(rawValue: (error as NSError).code)
+                        let code = authErrorCode(from: error)
                         if code == .credentialAlreadyInUse || code == .providerAlreadyLinked {
                             try await Auth.auth().signIn(with: credential)
                         } else {
@@ -326,11 +374,9 @@ class AuthViewModel: ObservableObject {
                             do {
                                 try await currentUser.link(with: credential)
                             } catch {
-                                let code = AuthErrorCode(rawValue: (error as NSError).code)
+                                let code = authErrorCode(from: error)
                                 if code == .credentialAlreadyInUse || code == .providerAlreadyLinked {
-                                    try? Auth.auth().signOut()
-                                    self.startAppleSignIn()
-                                    return
+                                    try await Auth.auth().signIn(with: credential)
                                 } else {
                                     throw error
                                 }
@@ -341,7 +387,11 @@ class AuthViewModel: ObservableObject {
                         Aptabase.shared.trackEvent("auth_login", with: ["method": "apple"])
                         MessagingService.shared.refreshAndSaveToken()
                     } catch {
-                        authState = .error(mapFirebaseError(error))
+                        if let msg = mapFirebaseErrorOrNil(error) {
+                            authState = .error(msg)
+                        } else {
+                            authState = .unauthenticated
+                        }
                     }
                 }
             } else {
@@ -349,26 +399,42 @@ class AuthViewModel: ObservableObject {
             }
         case .failure(let error):
             // User cancelled is not an error
-            if (error as NSError).code == ASAuthorizationError.canceled.rawValue {
+            let nsError = error as NSError
+            if (nsError.domain == ASAuthorizationErrorDomain && nsError.code == ASAuthorizationError.canceled.rawValue)
+                || FirebaseErrorMapper.isCancellation(error) {
                 authState = .unauthenticated
                 return
             }
-            authState = .error(error.localizedDescription)
+            authState = .error(mapFirebaseError(error))
         }
     }
 
     // MARK: - Error Mapping (mirrors Android AuthViewModel)
+    private func authErrorCode(from error: Error) -> AuthErrorCode? {
+        let nsError = error as NSError
+        guard nsError.domain == AuthErrorDomain else { return nil }
+        return AuthErrorCode(rawValue: nsError.code)
+    }
+
+    private func mapFirebaseErrorOrNil(_ error: Error) -> String? {
+        guard !FirebaseErrorMapper.isCancellation(error) else { return nil }
+        return mapFirebaseError(error)
+    }
+
     private func mapFirebaseError(_ error: Error) -> String {
-        let code = AuthErrorCode(rawValue: (error as NSError).code)
-        switch code {
-        case .wrongPassword, .invalidCredential: return L.errorWrongPassword
-        case .userNotFound: return L.errorUserNotFound
-        case .emailAlreadyInUse: return L.errorEmailInUse
-        case .weakPassword: return L.errorWeakPassword
-        case .invalidEmail: return L.errorInvalidEmail
-        case .networkError: return L.errorNetwork
-        default: return error.localizedDescription
+        if let code = authErrorCode(from: error) {
+            switch code {
+            case .wrongPassword, .invalidCredential: return L.errorWrongPassword
+            case .userNotFound: return L.errorUserNotFound
+            case .emailAlreadyInUse, .credentialAlreadyInUse: return L.errorEmailInUse
+            case .weakPassword: return L.errorWeakPassword
+            case .invalidEmail: return L.errorInvalidEmail
+            case .networkError: return L.errorNetwork
+            case .tooManyRequests: return L.errorTooManyRequests
+            default: break
+            }
         }
+        return FirebaseErrorMapper.map(error)
     }
 }
 
@@ -427,7 +493,7 @@ class AppleSignInHelper: NSObject, ASAuthorizationControllerDelegate, ASAuthoriz
         var randomBytes = [UInt8](repeating: 0, count: length)
         let errorCode = SecRandomCopyBytes(nil, randomBytes.count, &randomBytes)
         if errorCode != errSecSuccess {
-            fatalError("Unable to generate input bytes: \(errorCode)")
+            return UUID().uuidString.replacingOccurrences(of: "-", with: "")
         }
         let charset: [Character] = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
         let nonce = randomBytes.map { charset[Int($0) % charset.count] }

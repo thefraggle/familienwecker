@@ -109,7 +109,7 @@ fun FamilyViewModel.joinFamily(code: String, onComplete: (Boolean) -> Unit) {
                 is AppError.TooManyRequests ->
                     _errorMessage.value = UiText.StringResource(R.string.error_join_family_rate_limit)
                 else ->
-                    _errorMessage.value = UiText.StringResource(R.string.error_invalid_code, _pendingJoinCode.value ?: "")
+                    _errorMessage.value = UiText.StringResource(R.string.error_invalid_code, code)
             }
             _pendingJoinCode.value = null
             _isJoiningFamily.value = false

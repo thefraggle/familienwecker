@@ -81,7 +81,9 @@ struct SoundPickerSheetView: View {
             previewPlayer = try AVAudioPlayer(contentsOf: url)
             previewPlayer?.play()
         } catch {
+            #if DEBUG
             print("Preview error: \(error)")
+            #endif
         }
     }
 }

@@ -103,12 +103,12 @@ fun FamilyViewModel.sendFeedback(
             val ex = result.exceptionOrNull()
             val appError = ex?.let { de.familienwecker.famwake.data.appErrorFromException(it) }
             _feedbackError.value = when {
+                ex?.message?.contains("INVALID_MESSAGE") == true ->
+                    UiText.StringResource(R.string.error_feedback_empty_message)
                 appError is de.familienwecker.famwake.data.AppError.TooManyRequests ->
                     UiText.StringResource(R.string.error_feedback_rate_limit_server)
                 appError is de.familienwecker.famwake.data.AppError.InvalidEmail ->
                     appError.toUiText()
-                ex?.message?.contains("INVALID_MESSAGE") == true ->
-                    UiText.StringResource(R.string.error_feedback_empty_message)
                 else -> (appError ?: de.familienwecker.famwake.data.AppError.Unknown(null)).toUiText()
             }
         }

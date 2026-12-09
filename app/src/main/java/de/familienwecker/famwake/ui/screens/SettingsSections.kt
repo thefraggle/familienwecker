@@ -471,7 +471,15 @@ fun SettingsPermissionsSection(
                             val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
                                 putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
                             }
-                            context.startActivity(intent)
+                            try {
+                                context.startActivity(intent)
+                            } catch (_: android.content.ActivityNotFoundException) {
+                                runCatching {
+                                    context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                        data = android.net.Uri.parse("package:${context.packageName}")
+                                    })
+                                }
+                            }
                         },
                         modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(notifBtnInteractionSource),
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),

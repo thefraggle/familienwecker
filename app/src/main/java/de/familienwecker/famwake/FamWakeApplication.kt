@@ -87,6 +87,7 @@ class FamWakeApplication : Application() {
         de.familienwecker.famwake.data.FirebaseRepository.configurePersistentCache()
         // S2: Debug-Logging im shared-Modul an BuildConfig koppeln
         de.familienwecker.famwake.data.FirebaseRepository.debugLogging = BuildConfig.DEBUG
+        de.familienwecker.famwake.data.MemberRepository.debugLogging = BuildConfig.DEBUG
         // Aptabase – anonyme Nutzungsanalyse (nur in produktiven Release-Builds mit gesetzter Config)
         val isTestLab = try {
             Settings.System.getString(contentResolver, "firebase.test.lab") == "true"

@@ -62,23 +62,59 @@ async function checkSingleRateLimit(key, windowMs, maxAttempts) {
   });
 }
 
+function maskEmailForLog(email) {
+  if (typeof email !== "string" || !email.includes("@")) return "***";
+  const [local, domain] = email.trim().split("@");
+  const maskedLocal = local.length <= 1 ? "*" : `${local[0]}***`;
+  return `${maskedLocal}@${domain}`;
+}
+
+async function withTimeout(promise, ms, label = "Operation") {
+  let timer;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new HttpsError("deadline-exceeded", `${label}_TIMEOUT`));
+    }, ms);
+  });
+  try {
+    return await Promise.race([promise, timeoutPromise]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Dual Rate-Limit auf E-Mail-Adresse, getrennt nach Typ (reset/verify/confirm).
- * Verhindert dass Verifikations-Mails das Reset-Limit beeinflussen.
+ * Prüft und inkrementiert Stunden- und Tageslimit atomar in einer gemeinsamen Transaktion.
  * max. 5 Versuche pro Stunde UND max. 10 pro Tag – je Typ unabhängig.
  */
 async function checkEmailRateLimit(email, type = "email") {
-  // Typ-spezifischer Key: reset/verify/confirm haben unabhängige Zähler
   const emailKey = email.toLowerCase().replace(/[^a-z0-9]/g, "_").slice(0, 70);
   const key = `${type}_${emailKey}`;
+  const hourRef = admin.firestore().collection("_rate_limits").doc(`${key}_h`);
+  const dayRef = admin.firestore().collection("_rate_limits").doc(`${key}_d`);
+  const now = Date.now();
+  const HOUR_MS = 60 * 60 * 1000;
+  const DAY_MS = 24 * 60 * 60 * 1000;
 
-  // Stunden-Limit
-  const hourLimited = await checkSingleRateLimit(`${key}_h`, 60 * 60 * 1000, 5);
-  if (hourLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
+  const isLimited = await admin.firestore().runTransaction(async (tx) => {
+    const [hourSnap, daySnap] = await Promise.all([tx.get(hourRef), tx.get(dayRef)]);
+    const hourData = hourSnap.exists ? hourSnap.data() : { count: 0, windowStart: now };
+    const dayData = daySnap.exists ? daySnap.data() : { count: 0, windowStart: now };
 
-  // Tages-Limit
-  const dayLimited = await checkSingleRateLimit(`${key}_d`, 24 * 60 * 60 * 1000, 10);
-  if (dayLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
+    const effHour = now - hourData.windowStart > HOUR_MS ? { count: 0, windowStart: now } : hourData;
+    const effDay = now - dayData.windowStart > DAY_MS ? { count: 0, windowStart: now } : dayData;
+
+    if (effHour.count >= 5 || effDay.count >= 10) {
+      return true;
+    }
+
+    tx.set(hourRef, { count: effHour.count + 1, windowStart: effHour.windowStart }, { merge: true });
+    tx.set(dayRef, { count: effDay.count + 1, windowStart: effDay.windowStart }, { merge: true });
+    return false;
+  });
+
+  if (isLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
 }
 
 const NOTIFY_EMAIL = process.env.NOTIFY_EMAIL || "famwake@goork.de";
@@ -95,14 +131,18 @@ async function sendEmail(to, subject, html) {
     throw new Error("RESEND_API_KEY secret is not set.");
   }
   const resend = new Resend(resendKey);
-  const { data, error } = await resend.emails.send({
-    from: SENDER.de,
-    to: [to],
-    subject: subject,
-    html: html,
-  });
+  const { data, error } = await withTimeout(
+    resend.emails.send({
+      from: SENDER.de,
+      to: [to],
+      subject: subject,
+      html: html,
+    }),
+    10000,
+    "RESEND"
+  );
   if (error) {
-    console.error(`Fehler beim Senden der E-Mail an ${to}:`, error);
+    console.error(`Fehler beim Senden der E-Mail an ${maskEmailForLog(to)}:`, error);
     throw new Error(error.message || "Failed to send email");
   }
   return data;
@@ -141,60 +181,66 @@ async function sendPushToUser(uid, payload) {
     bodyLocKey = "notif_member_left_body";
   } else if (payload.type === "bathroom_free") {
     titleLocKey = "notif_bathroom_free_title";
-    bodyLocKey = "notif_bathroom_free_body";
+    bodyLocKey = payload.senderName ? "notif_bathroom_free_body_arg" : "notif_bathroom_free_body";
   }
 
-  const message = {
-    tokens,
-    data: {
-      type: payload.type || "info",
-      title: payload.title || "",
-      body: payload.body || "",
-      senderName: payload.senderName || "",
-    },
-    android: { priority: "high" },
-    apns: {
-      headers: {
-        "apns-priority": "10"
+  // FCM sendEachForMulticast unterstützt maximal 500 Tokens pro Aufruf
+  const deleteOps = [];
+  for (let i = 0; i < tokenDocs.length; i += 500) {
+    const chunkDocs = tokenDocs.slice(i, i + 500);
+    const chunkTokens = chunkDocs.map(t => t.token);
+    const message = {
+      tokens: chunkTokens,
+      data: {
+        type: payload.type || "info",
+        title: payload.title || "",
+        body: payload.body || "",
+        senderName: payload.senderName || "",
       },
-      payload: {
-        aps: {
-          alert: titleLocKey ? {
-            "title-loc-key": titleLocKey,
-            "loc-key": bodyLocKey,
-            ...(payload.senderName ? { "loc-args": [payload.senderName] } : {})
-          } : undefined,
-          "content-available": 1
+      android: { priority: "high" },
+      apns: {
+        headers: {
+          "apns-priority": "10"
+        },
+        payload: {
+          aps: {
+            alert: titleLocKey ? {
+              "title-loc-key": titleLocKey,
+              "loc-key": bodyLocKey,
+              ...(payload.senderName ? { "loc-args": [payload.senderName] } : {})
+            } : undefined,
+            ...(payload.type === "bathroom_free" ? { sound: "default" } : {}),
+            "content-available": 1
+          }
         }
       }
-    }
-  };
+    };
 
-  const response = await admin.messaging().sendEachForMulticast(message);
-
-  // Abgelaufene Tokens direkt löschen – reduziert Firestore-Reads beim nächsten Push
-  const deleteOps = [];
-  response.responses.forEach((res, idx) => {
-    if (!res.success) {
-      const code = res.error?.code || "";
-      if (
-        code === "messaging/registration-token-not-registered" ||
-        code === "messaging/invalid-registration-token"
-      ) {
-        deleteOps.push(
-          admin.firestore()
-            .collection("users").doc(uid)
-            .collection("fcmTokens").doc(tokenDocs[idx].docId)
-            .delete()
-        );
+    const response = await admin.messaging().sendEachForMulticast(message);
+    response.responses.forEach((res, idx) => {
+      if (!res.success) {
+        const code = res.error?.code || "";
+        if (
+          code === "messaging/registration-token-not-registered" ||
+          code === "messaging/invalid-registration-token" ||
+          code === "messaging/mismatched-credential" ||
+          code === "messaging/invalid-argument"
+        ) {
+          deleteOps.push(
+            admin.firestore()
+              .collection("users").doc(uid)
+              .collection("fcmTokens").doc(chunkDocs[idx].docId)
+              .delete()
+          );
+        }
       }
-    }
-  });
-  if (deleteOps.length > 0) await Promise.all(deleteOps);
+    });
+  }
+  if (deleteOps.length > 0) await Promise.allSettled(deleteOps);
 }
 
 async function sendPushToUsers(uids, payload) {
-  await Promise.all(uids.map(uid => sendPushToUser(uid, payload)));
+  await Promise.allSettled(uids.map(uid => sendPushToUser(uid, payload)));
 }
 
 /**
@@ -215,6 +261,8 @@ module.exports = {
   admin,
   db,
   escapeHtml,
+  maskEmailForLog,
+  withTimeout,
   resolveLanguage,
   checkSingleRateLimit,
   checkEmailRateLimit,

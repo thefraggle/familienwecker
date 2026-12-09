@@ -25,7 +25,9 @@ class MessagingService {
         
         Messaging.messaging().token { token, error in
             if let error = error {
+                #if DEBUG
                 print("FCM Token anfordern fehlgeschlagen: \(error.localizedDescription)")
+                #endif
             } else if let token = token {
                 if pushEnabled {
                     // Debounce: gleicher Token innerhalb 30s nicht erneut speichern
@@ -35,12 +37,16 @@ class MessagingService {
                        Date().timeIntervalSince(lastTime) < 30 {
                         return
                     }
+                    #if DEBUG
                     print("FCM Token erhalten: speichere in Firestore")
+                    #endif
                     self.lastSavedToken = token
                     self.lastSaveTime = Date()
                     self.saveTokenToFirestore(uid: uid, token: token)
                 } else {
+                    #if DEBUG
                     print("FCM Token erhalten, aber Push deaktiviert – lösche aus Firestore")
+                    #endif
                     self.deleteTokenFromFirestore(uid: uid, token: token)
                 }
             }
@@ -81,9 +87,13 @@ class MessagingService {
             let docId = sha256(token)
             do {
                 try await Firestore.firestore().collection("users").document(uid).collection("fcmTokens").document(docId).delete()
+                #if DEBUG
                 print("FCM Token vor Logout erfolgreich aus Firestore gelöscht")
+                #endif
             } catch {
+                #if DEBUG
                 print("FCM Token Firestore-Löschung fehlgeschlagen: \(error.localizedDescription)")
+                #endif
             }
         }
         try? await Messaging.messaging().deleteToken()
@@ -93,9 +103,13 @@ class MessagingService {
         let docId = sha256(token)
         Firestore.firestore().collection("users").document(uid).collection("fcmTokens").document(docId).delete { error in
             if let error = error {
+                #if DEBUG
                 print("FCM Token löschen fehlgeschlagen: \(error.localizedDescription)")
+                #endif
             } else {
+                #if DEBUG
                 print("FCM Token aus Firestore gelöscht")
+                #endif
             }
         }
     }
@@ -110,7 +124,9 @@ class MessagingService {
         
         Firestore.firestore().collection("users").document(uid).collection("fcmTokens").document(docId).setData(tokenData, merge: true) { error in
             if let error = error {
+                #if DEBUG
                 print("FCM Token speichern fehlgeschlagen: \(error.localizedDescription)")
+                #endif
             }
         }
     }

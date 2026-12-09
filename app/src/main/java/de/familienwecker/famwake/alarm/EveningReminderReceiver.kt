@@ -18,16 +18,18 @@ import de.familienwecker.famwake.R
 class EveningReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
-        // Zunächst für den nächsten Tag (20:30) neu einplanen
-        EveningReminderScheduler.schedule(context)
-
         val app = context.applicationContext as? FamWakeApplication ?: return
         val appSettings = app.appSettings
 
-        // Prüfen, ob der Switch aktiv und Onboarding abgeschlossen ist
-        if (!appSettings.isEveningReminderEnabled.value || !appSettings.onboardingCompleted.value) {
+        // Prüfen, ob der Switch aktiv, Onboarding abgeschlossen und eine Familie vorhanden ist
+        if (!appSettings.isEveningReminderEnabled.value ||
+            !appSettings.onboardingCompleted.value ||
+            appSettings.familyId.value.isNullOrBlank()) {
             return
         }
+
+        // Erst bei aktivem Reminder für den nächsten Tag (20:30) neu einplanen
+        EveningReminderScheduler.schedule(context)
 
         // Urlaubsmodus: 20:30-Check stummschalten, solange der Folgetag (morgen) im Urlaub liegt.
         // Erst am Vorabend des ersten Tags nach dem Urlaub (tomorrow > vacationUntil) wieder erinnern.

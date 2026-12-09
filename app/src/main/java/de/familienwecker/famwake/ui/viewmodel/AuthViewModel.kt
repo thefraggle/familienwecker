@@ -209,12 +209,16 @@ class AuthViewModel(
             val result = authRepository.register(email, pass)
             result.onSuccess {
                 val sendResult = authRepository.sendVerificationEmail(email, language)
-                if (sendResult.isFailure && de.familienwecker.famwake.BuildConfig.DEBUG) {
-                    android.util.Log.e("AuthViewModel", "Failed to send verification email: ${sendResult.exceptionOrNull()}")
-                }
-                // Tracking: Registrierung erfolgreich
                 Aptabase.instance.trackEvent("auth_register")
-                _authState.value = AuthState.AwaitingEmailVerification
+                if (sendResult.isFailure) {
+                    val err = sendResult.exceptionOrNull()
+                    if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                        android.util.Log.e("AuthViewModel", "Failed to send verification email: $err")
+                    }
+                    _authState.value = AuthState.Error(appErrorFromException((err as? Exception) ?: Exception(err?.message)).toUiText())
+                } else {
+                    _authState.value = AuthState.AwaitingEmailVerification
+                }
             }.onFailure { error ->
                 _authState.value = AuthState.Error(appErrorFromException((error as? Exception) ?: Exception(error.message)).toUiText())
             }
@@ -364,13 +368,17 @@ class AuthViewModel(
         val language = appSettings.language.value
         viewModelScope.launch {
             val result = authRepository.sendPasswordResetEmail(email, language)
-            // OWASP Best Practice: Immer Erfolg zurückgeben, unabhängig davon ob die
-            // E-Mail-Adresse registriert ist. Verhindert User Enumeration Attacks.
-            // Firebase-seitig: "Email Enumeration Protection" in der Console aktivieren.
-            if (result.isFailure && BuildConfig.DEBUG) {
-                android.util.Log.d("AuthViewModel", "Password reset silenced: ${result.exceptionOrNull()?.message}")
+            result.onSuccess {
+                _authState.value = AuthState.PasswordResetSuccess
+            }.onFailure { error ->
+                val mapped = appErrorFromException((error as? Exception) ?: Exception(error.message))
+                // USER_NOT_FOUND wird serverseitig bereits als Erfolg maskiert; Client-Fehler (Network/RateLimit) anzeigen
+                if (mapped is AppError.UserNotFound) {
+                    _authState.value = AuthState.PasswordResetSuccess
+                } else {
+                    _authState.value = AuthState.Error(mapped.toUiText())
+                }
             }
-            _authState.value = AuthState.PasswordResetSuccess
         }
     }
 

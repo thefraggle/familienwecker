@@ -530,7 +530,9 @@ extension FamilyViewModel {
         )
         UNUserNotificationCenter.current().add(request) { error in
             if let error {
+                #if DEBUG
                 print("Snooze-Shift Notification Fehler: \(error.localizedDescription)")
+                #endif
             }
         }
     }

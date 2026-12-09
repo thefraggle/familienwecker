@@ -3,7 +3,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const functions = require("firebase-functions/v1");
 const { Resend } = require("resend");
-const { admin, escapeHtml, checkSingleRateLimit, runFailClosedRateLimit, primaryAdminUidSecret, NOTIFY_EMAIL, BRAND_BLUE, sendEmail } = require("./shared");
+const { admin, escapeHtml, checkSingleRateLimit, runFailClosedRateLimit, withTimeout, primaryAdminUidSecret, NOTIFY_EMAIL, BRAND_BLUE, sendEmail } = require("./shared");
 const { SENDER } = require("./i18n");
 
 // ─── Feedback-E-Mail via Resend ──────────────────────────────────────────────
@@ -85,17 +85,21 @@ exports.sendFeedbackEmail = onCall(
 
     try {
       const resend = new Resend(resendKey);
-      const { error } = await resend.emails.send({
-        from: SENDER.de,
-        to: [NOTIFY_EMAIL],
-        subject,
-        html,
-        ...(replyTo ? { reply_to: replyTo } : {}),
-      });
+      const { error } = await withTimeout(
+        resend.emails.send({
+          from: SENDER.de,
+          to: [NOTIFY_EMAIL],
+          subject,
+          html,
+          ...(replyTo ? { reply_to: replyTo } : {}),
+        }),
+        10000,
+        "RESEND"
+      );
 
       if (error) {
         console.error("Resend Feedback Error:", error);
-        throw new HttpsError("internal", "Failed to send feedback email.");
+        throw new HttpsError("internal", "EMAIL_SEND_FAILED");
       }
 
       // Feedback auch in Firestore für Archiv speichern
@@ -114,7 +118,7 @@ exports.sendFeedbackEmail = onCall(
     } catch (err) {
       if (err instanceof HttpsError) throw err;
       console.error("Error in sendFeedbackEmail:", err);
-      throw new HttpsError("internal", err.message || "INTERNAL_ERROR");
+      throw new HttpsError("internal", "INTERNAL_ERROR");
     }
   }
 );
@@ -132,8 +136,8 @@ async function getStatsReport() {
   } while (pageToken);
 
   const [familiesSnapshot, allMembersSnapshot] = await Promise.all([
-    admin.firestore().collection("families").get(),
-    admin.firestore().collectionGroup("members").get(),
+    admin.firestore().collection("families").select("createdAt", "userIds", "name", "isAlarmEnabled", "lastUpdatedAt").get(),
+    admin.firestore().collectionGroup("members").select().get(),
   ]);
 
   const memberCountByFamily = new Map();
@@ -307,10 +311,12 @@ exports.verifyIntegrityToken = onCall(
       throw new HttpsError("unauthenticated", "LOGIN_REQUIRED");
     }
 
-    const isLimited = await checkSingleRateLimit(`integrity_${request.auth.uid}`, 60 * 60 * 1000, 15);
-    if (isLimited) {
-      throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
-    }
+    await runFailClosedRateLimit(async () => {
+      const isLimited = await checkSingleRateLimit(`integrity_${request.auth.uid}`, 60 * 60 * 1000, 15);
+      if (isLimited) {
+        throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
+      }
+    });
 
     const token = request.data?.token;
     const nonce = request.data?.nonce;
@@ -331,11 +337,15 @@ exports.verifyIntegrityToken = onCall(
       const packageName = "de.familienwecker.famwake";
       const url = `https://playintegrity.googleapis.com/v1/${packageName}:decodeIntegrityToken`;
 
-      const response = await client.request({
-        url,
-        method: "POST",
-        data: { integrity_token: token },
-      });
+      const response = await withTimeout(
+        client.request({
+          url,
+          method: "POST",
+          data: { integrity_token: token },
+        }),
+        10000,
+        "PLAY_INTEGRITY"
+      );
 
       const payload = response.data?.tokenPayloadExternal;
       const reqDetails = payload?.requestDetails;

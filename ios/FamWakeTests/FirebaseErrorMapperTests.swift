@@ -61,4 +61,24 @@ final class FirebaseErrorMapperTests: XCTestCase {
         XCTAssertTrue(result.contains(L.errorGeneric))
         XCTAssertTrue(result.contains("Something weird happened"))
     }
+
+    func testMap_urlErrorDomain_returnsNetworkRegardlessOfLocaleText() {
+        let err = NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet, userInfo: [
+            NSLocalizedDescriptionKey: "Es besteht scheinbar keine Verbindung zum Internet."
+        ])
+        XCTAssertEqual(FirebaseErrorMapper.map(err), L.errorNetwork)
+    }
+
+    func testMap_functionsResourceExhausted_returnsTooManyRequests() {
+        let err = NSError(domain: "FIRFunctionsErrorDomain", code: 8, userInfo: [
+            NSLocalizedDescriptionKey: "TOO_MANY_REQUESTS"
+        ])
+        XCTAssertEqual(FirebaseErrorMapper.map(err), L.errorTooManyRequests)
+    }
+
+    func testMap_isCancellation_identifiesCancellationErrors() {
+        XCTAssertTrue(FirebaseErrorMapper.isCancellation(CancellationError()))
+        let urlCancelled = NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled, userInfo: nil)
+        XCTAssertTrue(FirebaseErrorMapper.isCancellation(urlCancelled))
+    }
 }

@@ -445,10 +445,8 @@ exports.onMemberScheduleChanged = onDocumentWritten(
 
     if (!scheduleChanged && !statusChanged) return;
 
-    // Ungeclaimte Member bei reinem Reorder skippen: der Push wird durch einen
-    // geclaimten Member-Trigger desselben Batch-Writes abgedeckt.
-    // Status-Änderungen (z.B. Pause) auf ungeclaimten Membern verarbeiten wir weiterhin.
-    if (!after.claimedByUserId && scheduleChanged && !statusChanged) return;
+    // Auch Änderungen an ungeclaimten Kinderprofilen verschieben die Rückwärts-Planung der Familie.
+    // Die 5s-Push-Lock-Transaktion bündelt Batch-Reorder-Events ohnehin auf eine Notification.
 
     const familyId = event.params.familyId;
     const now = Date.now();
@@ -579,11 +577,13 @@ exports.notifyBathroomFree = onCall(
       throw new HttpsError("invalid-argument", "MISSING_PARAMETERS");
     }
 
-    // Rate-Limiting: max. 1 Ruf alle 15 Sekunden pro UID
-    const isLimited = await checkSingleRateLimit(`bath_${uid}`, 15 * 1000, 1);
-    if (isLimited) {
-      throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
-    }
+    // Rate-Limiting (fail-closed): max. 1 Ruf alle 15 Sekunden pro UID
+    await runFailClosedRateLimit(async () => {
+      const isLimited = await checkSingleRateLimit(`bath_${uid}`, 15 * 1000, 1);
+      if (isLimited) {
+        throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
+      }
+    });
 
     // Prüfen, ob User zur Familie gehört
     const familyRef = admin.firestore().collection("families").doc(familyId);
@@ -628,9 +628,17 @@ exports.notifyBathroomFree = onCall(
       return 0;
     };
 
-    // Aktive Mitglieder nach heutiger Tagesreihenfolge sortieren (dayProfiles -> sequenceOrder, dann createdAt)
+    // Aktive Bad-nutzende Mitglieder für den heutigen Tag nach Tagesreihenfolge filtern & sortieren
     const activeMembers = members
-      .filter(m => !m.isPaused)
+      .filter(m => {
+        if (m.isPaused) return false;
+        if (m.deviceAlarmEnabled === false) return false;
+        const dp = m.dayProfiles?.[todayDow] || m.dayProfiles?.[String(todayDow)];
+        const effectiveSimple = dp?.isSimpleMode ?? m.isSimpleMode ?? false;
+        if (effectiveSimple) return false;
+        if (dp && (dp.isActive === false || dp.isPaused === true)) return false;
+        return true;
+      })
       .sort((a, b) => getEffectiveOrder(a) - getEffectiveOrder(b) || toCreatedMillis(a.createdAt) - toCreatedMillis(b.createdAt));
 
     const senderIdx = activeMembers.findIndex(m => m.id === memberId);

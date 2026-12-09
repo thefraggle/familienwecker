@@ -25,6 +25,17 @@ object BatteryUtils {
             data = "package:${context.packageName}".toUri()
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
-        context.startActivity(intent)
+        try {
+            context.startActivity(intent)
+        } catch (e: android.content.ActivityNotFoundException) {
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                android.util.Log.w("BatteryUtils", "No activity for battery optimization settings: ${e.message}")
+            }
+            runCatching {
+                context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                })
+            }
+        }
     }
 }

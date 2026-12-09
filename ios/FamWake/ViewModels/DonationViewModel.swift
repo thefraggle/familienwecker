@@ -18,7 +18,11 @@ class DonationViewModel: ObservableObject {
         Purchases.shared.getOfferings { [weak self] offerings, error in
             guard let self = self else { return }
             if let error = error {
+                #if DEBUG
                 print("[RevenueCat] Fehler beim Laden der Offerings: \(error.localizedDescription)")
+                #endif
+                self.purchaseState = .error(FirebaseErrorMapper.map(error))
+                return
             }
             self.offerings = offerings
         }

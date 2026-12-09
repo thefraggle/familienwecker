@@ -38,6 +38,11 @@ class MemberRepository(private val memberDao: MemberDao) {
     suspend fun clearCache() {
         memberDao.clearAll()
     }
+
+    companion object {
+        @kotlin.concurrent.Volatile
+        var debugLogging: Boolean = false
+    }
 }
 
 // Mapper-Extensions
@@ -47,13 +52,13 @@ private fun de.familienwecker.famwake.db.FamilyMemberEntity.toDomain(): FamilyMe
     earliestWakeUp = try {
         kotlinx.datetime.LocalTime.parse(earliestWakeUp)
     } catch (e: Exception) {
-        println("MemberRepository: invalid earliestWakeUp '$earliestWakeUp' for $id: ${e.message}")
+        if (MemberRepository.debugLogging) println("MemberRepository: invalid earliestWakeUp '$earliestWakeUp' for $id: ${e.message}")
         kotlinx.datetime.LocalTime(6, 0)
     },
     latestWakeUp = try {
         kotlinx.datetime.LocalTime.parse(latestWakeUp)
     } catch (e: Exception) {
-        println("MemberRepository: invalid latestWakeUp '$latestWakeUp' for $id: ${e.message}")
+        if (MemberRepository.debugLogging) println("MemberRepository: invalid latestWakeUp '$latestWakeUp' for $id: ${e.message}")
         kotlinx.datetime.LocalTime(7, 30)
     },
     bathroomDurationMinutes = bathroomDurationMinutes,
@@ -62,7 +67,7 @@ private fun de.familienwecker.famwake.db.FamilyMemberEntity.toDomain(): FamilyMe
         try {
             kotlinx.datetime.LocalTime.parse(it)
         } catch (e: Exception) {
-            println("MemberRepository: invalid leaveHomeTime '$it' for $id: ${e.message}")
+            if (MemberRepository.debugLogging) println("MemberRepository: invalid leaveHomeTime '$it' for $id: ${e.message}")
             null
         }
     },
@@ -81,7 +86,7 @@ private fun de.familienwecker.famwake.db.FamilyMemberEntity.toDomain(): FamilyMe
         try {
             json.decodeFromString(it)
         } catch (e: Exception) {
-            println("MemberRepository: invalid dayProfilesJson for $id: ${e.message}")
+            if (MemberRepository.debugLogging) println("MemberRepository: invalid dayProfilesJson for $id: ${e.message}")
             null
         }
     },
@@ -90,7 +95,7 @@ private fun de.familienwecker.famwake.db.FamilyMemberEntity.toDomain(): FamilyMe
         try {
             kotlinx.datetime.LocalDateTime.parse(it)
         } catch (e: Exception) {
-            println("MemberRepository: invalid snoozeUntil '$it' for $id: ${e.message}")
+            if (MemberRepository.debugLogging) println("MemberRepository: invalid snoozeUntil '$it' for $id: ${e.message}")
             null
         }
     },

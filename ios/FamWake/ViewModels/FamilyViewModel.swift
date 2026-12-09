@@ -61,6 +61,7 @@ class FamilyViewModel: ObservableObject {
     @Published var isSendingFeedback: Bool = false
     @Published var feedbackSubmitted: Bool = false
     @Published var feedbackError: String? = nil
+    var lastFeedbackSentAt: Date? = nil
     @Published var vacationUntil: String? = UserDefaults.standard.string(forKey: "vacation_until")
     @Published var bathroomFreeSending: Bool = false
     @Published var bathroomFreeSent: Bool = false
@@ -172,7 +173,7 @@ class FamilyViewModel: ObservableObject {
                 }
             } catch {
                 await MainActor.run {
-                    errorMessage = FirebaseErrorMapper.map(error)
+                    errorMessage = FirebaseErrorMapper.mapOrNil(error)
                     completion(false)
                 }
             }
@@ -195,7 +196,9 @@ class FamilyViewModel: ObservableObject {
                 }
             } catch {
                 await MainActor.run {
-                    errorMessage = FirebaseErrorMapper.map(error)
+                    if let mapped = FirebaseErrorMapper.mapOrNil(error) {
+                        errorMessage = mapped == L.errorInvalidCode ? L.errorInvalidCode(code.uppercased()) : mapped
+                    }
                     completion(false)
                 }
             }
@@ -289,9 +292,11 @@ class FamilyViewModel: ObservableObject {
                         todayStr: todayStr
                     )
                 } catch {
+                    #if DEBUG
                     print("Batch commit failed during member reset: \(error.localizedDescription)")
+                    #endif
                     await MainActor.run {
-                        self.errorMessage = FirebaseErrorMapper.map(error)
+                        self.errorMessage = FirebaseErrorMapper.mapOrNil(error)
                     }
                 }
             }
@@ -316,7 +321,9 @@ class FamilyViewModel: ObservableObject {
                     completion(true)
                 }
             } catch {
+                #if DEBUG
                 print("leaveFamily Cloud Function fehlgeschlagen: \(error.localizedDescription)")
+                #endif
                 await MainActor.run {
                     // Server sagt: User gehört nicht (mehr) zur Familie → lokal aufräumen
                     let msg = error.localizedDescription.uppercased()
@@ -328,7 +335,7 @@ class FamilyViewModel: ObservableObject {
                         self.schedule = nil
                         completion(true)
                     } else {
-                        self.errorMessage = FirebaseErrorMapper.map(error)
+                        self.errorMessage = FirebaseErrorMapper.mapOrNil(error)
                         completion(false)
                     }
                 }
@@ -415,7 +422,7 @@ class FamilyViewModel: ObservableObject {
                 }
             } catch {
                 await MainActor.run {
-                    errorMessage = FirebaseErrorMapper.map(error)
+                    errorMessage = FirebaseErrorMapper.mapOrNil(error)
                     completion(false)
                 }
             }
@@ -511,7 +518,7 @@ class FamilyViewModel: ObservableObject {
                     }
                     LocalMemberStore.shared.save(members: previousMembers, familyId: fid)
                     self.recalculateSchedule()
-                    errorMessage = FirebaseErrorMapper.map(error)
+                    errorMessage = FirebaseErrorMapper.mapOrNil(error)
                     isSyncing = false
                 }
             }
@@ -550,7 +557,7 @@ class FamilyViewModel: ObservableObject {
                 }
             } catch {
                 await MainActor.run {
-                    errorMessage = FirebaseErrorMapper.map(error)
+                    errorMessage = FirebaseErrorMapper.mapOrNil(error)
                 }
             }
         }
@@ -591,7 +598,7 @@ class FamilyViewModel: ObservableObject {
                         LocalMemberStore.shared.save(members: self.members, familyId: fid)
                         self.recalculateSchedule()
                     }
-                    self.errorMessage = FirebaseErrorMapper.map(error)
+                    self.errorMessage = FirebaseErrorMapper.mapOrNil(error)
                 }
             }
         }
@@ -656,7 +663,7 @@ class FamilyViewModel: ObservableObject {
                         self.members[idx].isAwakeToday = oldState
                     }
                     self.recalculateSchedule()
-                    self.errorMessage = FirebaseErrorMapper.map(error)
+                    self.errorMessage = FirebaseErrorMapper.mapOrNil(error)
                 }
             }
         }
@@ -816,7 +823,7 @@ class FamilyViewModel: ObservableObject {
                     if msg.contains("profile_taken") || msg.contains("already-exists") {
                         self.errorMessage = L.errorProfileTaken
                     } else {
-                        self.errorMessage = FirebaseErrorMapper.map(error)
+                        self.errorMessage = FirebaseErrorMapper.mapOrNil(error)
                     }
                 }
                 completion(false)
@@ -905,7 +912,7 @@ class FamilyViewModel: ObservableObject {
                 try await FamilyFirestoreService.shared.saveMembersOrderBatch(familyId: fid, members: members)
             } catch {
                 await MainActor.run {
-                    self.errorMessage = FirebaseErrorMapper.map(error)
+                    self.errorMessage = FirebaseErrorMapper.mapOrNil(error)
                 }
             }
         }
@@ -951,7 +958,9 @@ class FamilyViewModel: ObservableObject {
                         snoozeCount: newCount
                     )
                 } catch {
+                    #if DEBUG
                     print("Error syncing snooze to Firestore: \(error)")
+                    #endif
                 }
             }
         }
@@ -983,7 +992,9 @@ class FamilyViewModel: ObservableObject {
                         memberId: memberId
                     )
                 } catch {
+                    #if DEBUG
                     print("Error syncing cancelSnooze to Firestore: \(error)")
+                    #endif
                 }
             }
         }
@@ -1127,7 +1138,7 @@ class FamilyViewModel: ObservableObject {
                     self.globalBufferMinutes = previousBuffer
                     UserDefaults.standard.set(previousBuffer, forKey: "global_buffer_minutes")
                     self.recalculateSchedule()
-                    self.errorMessage = FirebaseErrorMapper.map(error)
+                    self.errorMessage = FirebaseErrorMapper.mapOrNil(error)
                 }
             }
         }
@@ -1147,7 +1158,9 @@ class FamilyViewModel: ObservableObject {
         familyListener = db.collection("families").document(id).addSnapshotListener { [weak self] snap, error in
             guard let self else { return }
             if let error = error as NSError? {
+                #if DEBUG
                 print("listenToFamily error for \(id): \(error.localizedDescription)")
+                #endif
                 if !self.isOffline && error.domain == FirestoreErrorDomain && error.code == FirestoreErrorCode.permissionDenied.rawValue {
                     // User wurde aus Familie entfernt oder Session ungültig -> lokal bereinigen
                     self.leaveFamily()
@@ -1219,7 +1232,9 @@ class FamilyViewModel: ObservableObject {
             .addSnapshotListener { [weak self] snap, error in
                 guard let self else { return }
                 if let error = error as NSError? {
+                    #if DEBUG
                     print("listenToMembers error for \(familyId): \(error.localizedDescription)")
+                    #endif
                     if !self.isOffline && error.domain == FirestoreErrorDomain && error.code == FirestoreErrorCode.permissionDenied.rawValue {
                         self.leaveFamily()
                     }
@@ -1351,7 +1366,9 @@ class FamilyViewModel: ObservableObject {
             listenToFamily(id: fid)
             return
         } catch {
+            #if DEBUG
             print("getUserContext failed, falling back to Firestore: \(error.localizedDescription)")
+            #endif
         }
         
         // Fallback: Direkter Lesezugriff wie in Android
@@ -1368,7 +1385,9 @@ class FamilyViewModel: ObservableObject {
             saveFamilyLocally(id: fid, name: name, code: code)
             listenToFamily(id: fid)
         } catch {
+            #if DEBUG
             print("Fallback also failed: \(error.localizedDescription)")
+            #endif
         }
     }
 
@@ -1491,7 +1510,9 @@ class FamilyViewModel: ObservableObject {
                     listenToFamily(id: newFamilyId)
                 }
             } catch {
+                #if DEBUG
                 print("syncPendingFamily failed (will retry on next connect): \(error.localizedDescription)")
+                #endif
             }
             await MainActor.run { isSyncing = false }
         }

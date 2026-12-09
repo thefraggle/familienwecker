@@ -34,7 +34,7 @@ extension FamilyViewModel {
                         UserDefaults.standard.removeObject(forKey: "vacation_until")
                     }
                     self.recalculateSchedule()
-                    self.errorMessage = FirebaseErrorMapper.map(error)
+                    self.errorMessage = FirebaseErrorMapper.mapOrNil(error)
                 }
             }
         }
@@ -142,7 +142,7 @@ extension FamilyViewModel {
             } catch {
                 await MainActor.run {
                     self.bathroomFreeSending = false
-                    self.errorMessage = error.localizedDescription
+                    self.errorMessage = FirebaseErrorMapper.mapOrNil(error)
                     completion(false)
                 }
             }
@@ -151,21 +151,35 @@ extension FamilyViewModel {
 
     // MARK: - Feedback
     func sendFeedback(category: String, message: String, email: String, appVersion: String, device: String) {
+        let trimmedMessage = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedMessage.isEmpty else {
+            feedbackError = L.s("feedback_error_empty")
+            return
+        }
+        guard !isOffline else {
+            feedbackError = L.errorOffline
+            return
+        }
+        if let lastSent = lastFeedbackSentAt, Date().timeIntervalSince(lastSent) < 60 {
+            feedbackError = L.errorTooManyRequests
+            return
+        }
         isSendingFeedback = true
         feedbackError = nil
         Task {
             do {
                 try await FamilyFirestoreService.shared.sendFeedback(
                     category: category,
-                    message: message,
+                    message: trimmedMessage,
                     email: email,
                     appVersion: appVersion,
                     device: device
                 )
+                lastFeedbackSentAt = Date()
                 feedbackSubmitted = true
                 Aptabase.shared.trackEvent("feedback_submitted", with: ["category": category])
             } catch {
-                feedbackError = error.localizedDescription
+                feedbackError = FirebaseErrorMapper.mapOrNil(error)
             }
             isSendingFeedback = false
         }

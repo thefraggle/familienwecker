@@ -1,7 +1,7 @@
 // cleanup.js – Scheduled Cleanup Jobs
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { Resend } = require("resend");
-const { admin, NOTIFY_EMAIL, BRAND_BLUE } = require("./shared");
+const { admin, NOTIFY_EMAIL, BRAND_BLUE, withTimeout } = require("./shared");
 const { SENDER } = require("./i18n");
 const { cleanupUserFirestoreData } = require("./admin-reports");
 
@@ -63,24 +63,32 @@ exports.cleanupUnverifiedUsers = onSchedule(
 
     // Admin-Benachrichtigung senden
     const resendKey = process.env.RESEND_API_KEY;
-    if (resendKey && staleUsers.length > 0) {
+    if (resendKey && deletedCount > 0) {
       try {
         const resend = new Resend(resendKey);
-        await resend.emails.send({
-          from: SENDER.de,
-          to: [NOTIFY_EMAIL],
-          subject: `🧹 User-Profile bereinigt: ${staleUsers.length} Accounts gelöscht`,
-          html: `
+        const { error: mailError } = await withTimeout(
+          resend.emails.send({
+            from: SENDER.de,
+            to: [NOTIFY_EMAIL],
+            subject: `🧹 User-Profile bereinigt: ${deletedCount} Accounts gelöscht`,
+            html: `
             <div style="font-family: sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
               <h2 style="color: ${BRAND_BLUE};">🧹 User-Bereinigung abgeschlossen</h2>
               <p>Der tägliche Cleanup-Job hat nicht verifizierte Benutzerkonten entfernt, die älter als 48 Stunden waren.</p>
-              <p><strong>Anzahl gelöschter Accounts:</strong> ${staleUsers.length}</p>
+              <p><strong>Anzahl gelöschter Accounts:</strong> ${deletedCount}</p>
               <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
               <p style="font-size: 11px; color: #999;">Projekt: Familienwecker App</p>
             </div>
           `,
-        });
-        console.log("Admin notification sent for user cleanup.");
+          }),
+          10000,
+          "RESEND"
+        );
+        if (mailError) {
+          console.error("Failed to send admin notification for user cleanup:", mailError);
+        } else {
+          console.log("Admin notification sent for user cleanup.");
+        }
       } catch (err) {
         console.error("Failed to send admin notification for user cleanup:", err);
       }
@@ -218,24 +226,32 @@ exports.cleanupInactiveFamilies = onSchedule(
 
     // Admin-Benachrichtigung senden
     const resendKey = process.env.RESEND_API_KEY;
-    if (resendKey && staleFamilies.length > 0) {
+    if (resendKey && successfullyDeleted > 0) {
       try {
         const resend = new Resend(resendKey);
-        await resend.emails.send({
-          from: SENDER.de,
-          to: [NOTIFY_EMAIL],
-          subject: `🧹 Familien-Bereinigung: ${staleFamilies.length} inaktive Familien gelöscht`,
-          html: `
+        const { error: mailError } = await withTimeout(
+          resend.emails.send({
+            from: SENDER.de,
+            to: [NOTIFY_EMAIL],
+            subject: `🧹 Familien-Bereinigung: ${successfullyDeleted} inaktive Familien gelöscht`,
+            html: `
             <div style="font-family: sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
               <h2 style="color: ${BRAND_BLUE};">🧹 Müll-Sammlung abgeschlossen</h2>
               <p>Der wöchentliche Cleanup-Job hat inaktive Familien entfernt, auf die seit mehr als 6 Monaten (180 Tagen) nicht mehr zugegriffen wurde.</p>
-              <p><strong>Anzahl gelöschter Familien:</strong> ${staleFamilies.length}</p>
+              <p><strong>Anzahl gelöschter Familien:</strong> ${successfullyDeleted}</p>
               <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
               <p style="font-size: 11px; color: #999;">Projekt: Familienwecker App</p>
             </div>
           `,
-        });
-        console.log("Admin notification sent for family cleanup.");
+          }),
+          10000,
+          "RESEND"
+        );
+        if (mailError) {
+          console.error("Failed to send admin notification for family cleanup:", mailError);
+        } else {
+          console.log("Admin notification sent for family cleanup.");
+        }
       } catch (err) {
         console.error("Failed to send admin notification for family cleanup:", err);
       }
@@ -264,7 +280,7 @@ exports.scheduledMemberReset = onSchedule(
       } catch {
         effectiveTz = "Europe/Berlin";
       }
-      const options = { timeZone: effectiveTz, hour12: false };
+      const options = { timeZone: effectiveTz, hourCycle: "h23" };
       const todayStr = now.toLocaleDateString("en-CA", options); // YYYY-MM-DD
       const currentTimeStr = now.toLocaleTimeString("en-GB", options).slice(0, 5); // HH:mm
       const [currH, currM] = currentTimeStr.split(":").map(Number);
@@ -341,7 +357,10 @@ exports.scheduledMemberReset = onSchedule(
       const isPastResetThreshold = hours + 2 >= 24
         ? (currentMinutes >= resetThresholdMinutes && currentMinutes < (hours * 60 + minutes))
         : (currentMinutes >= resetThresholdMinutes);
-      const needsDailyReset = isPastResetThreshold && member.lastResetDate !== todayStr;
+      // Vortags-Catchup (inkl. Spätschichten >= 22:00): liegt lastResetDate vor heute
+      // und wir befinden uns am neuen Morgen noch vor der heutigen Weckzeit, trotzdem zurücksetzen.
+      const isStaleFromPreviousDay = Boolean(member.lastResetDate && member.lastResetDate < todayStr && currentMinutes < (hours * 60 + minutes));
+      const needsDailyReset = (isPastResetThreshold || isStaleFromPreviousDay) && member.lastResetDate !== todayStr;
 
       // Abgelaufenen Snooze immer aufräumen
       const snoozeUntilMs = member.snoozeUntil

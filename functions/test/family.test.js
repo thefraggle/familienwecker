@@ -205,5 +205,35 @@ describe("Functions Family Authorization Helpers", () => {
       assert.equal(sentMessages.length, 1, "User update should send push after system update");
       assert.deepEqual(sentMessages[0].tokens, ["token-u2"]);
     });
+
+    test("unclaimed child schedule changes notify claimed parents", async (t) => {
+      const pushMetaByUid = {
+        u1: { user_action: { familyId: "fam1", timestamp: { toMillis: () => Date.now() } } }
+      };
+      const { db } = createFirestoreStub({
+        members: [{ claimedByUserId: "u1" }, { claimedByUserId: "u2" }, { claimedByUserId: null }],
+        pushMetaByUid,
+        fcmTokensByUid: { u2: ["token-u2"] }
+      });
+      const sentMessages = [];
+      t.mock.getter(admin, "firestore", () => () => db);
+      t.mock.getter(admin, "messaging", () => () => ({
+        async sendEachForMulticast(msg) {
+          sentMessages.push(msg);
+          return { responses: msg.tokens.map(() => ({ success: true })) };
+        }
+      }));
+
+      await onMemberScheduleChanged.run({
+        params: { familyId: "fam1", memberId: "child1" },
+        data: {
+          before: { data: () => ({ earliestWakeUp: "06:30", claimedByUserId: null }) },
+          after: { data: () => ({ earliestWakeUp: "07:00", claimedByUserId: null }) }
+        }
+      });
+
+      assert.equal(sentMessages.length, 1, "Unclaimed child schedule change must notify claimed other parent");
+      assert.deepEqual(sentMessages[0].tokens, ["token-u2"]);
+    });
   });
 });

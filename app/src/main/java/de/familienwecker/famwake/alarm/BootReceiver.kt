@@ -77,7 +77,7 @@ class BootReceiver : BroadcastReceiver() {
                         .build()
                     nm?.notify(backup.memberId.hashCode().and(0x7fffffff), notification)
                 } catch (e: Exception) {
-                    Log.w("BootReceiver", "Missed alarm notification failed: ${e.message}", e)
+                    if (de.familienwecker.famwake.BuildConfig.DEBUG) Log.w("BootReceiver", "Missed alarm notification failed: ${e.message}", e)
                 }
             }
 

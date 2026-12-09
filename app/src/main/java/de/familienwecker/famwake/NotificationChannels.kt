@@ -13,6 +13,7 @@ object NotificationChannels {
 
     const val SCHEDULE_CHANGE = "schedule_change"
     const val FAMILY_EVENTS   = "family_events"
+    const val BATHROOM_FREE   = "bathroom_free"
     const val EVENING_REMINDER = "evening_reminder"
 
     fun register(context: Context) {
@@ -36,6 +37,17 @@ object NotificationChannels {
                 FAMILY_EVENTS,
                 context.getString(R.string.notif_channel_family_events_name),
                 NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = context.getString(R.string.notif_channel_family_events_desc)
+            }
+        )
+
+        // Bad ist frei! – aktive Morgen-Benachrichtigung mit Standard-Priorität
+        manager.createNotificationChannel(
+            NotificationChannel(
+                BATHROOM_FREE,
+                context.getString(R.string.notif_bathroom_free_title),
+                NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
                 description = context.getString(R.string.notif_channel_family_events_desc)
             }

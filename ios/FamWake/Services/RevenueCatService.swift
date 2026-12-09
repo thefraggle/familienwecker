@@ -17,11 +17,15 @@ enum RevenueCatService {
     static func configure() {
         guard let key = apiKey, !key.isEmpty else {
             isConfigured = false
+            #if DEBUG
             print("[RevenueCat] Kein API-Key konfiguriert – RevenueCat deaktiviert.")
+            #endif
             return
         }
         Purchases.configure(withAPIKey: key)
         isConfigured = true
+        #if DEBUG
         print("[RevenueCat] SDK erfolgreich konfiguriert")
+        #endif
     }
 }

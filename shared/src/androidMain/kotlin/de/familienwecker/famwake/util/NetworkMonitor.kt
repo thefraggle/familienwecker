@@ -58,7 +58,7 @@ class AndroidNetworkMonitor(private val context: Context) : NetworkMonitor {
         try {
             connectivityManager.registerNetworkCallback(request, callback)
         } catch (e: Exception) {
-            android.util.Log.w("NetworkMonitor", "registerNetworkCallback failed: ${e.message}")
+            if (de.familienwecker.famwake.data.FirebaseRepository.debugLogging) android.util.Log.w("NetworkMonitor", "registerNetworkCallback failed: ${e.message}")
         }
     }
 
@@ -67,7 +67,7 @@ class AndroidNetworkMonitor(private val context: Context) : NetworkMonitor {
             connectivityManager.unregisterNetworkCallback(callback)
             offlineDebounceJob?.cancel()
         } catch (e: Exception) {
-            android.util.Log.w("NetworkMonitor", "unregisterNetworkCallback failed: ${e.message}")
+            if (de.familienwecker.famwake.data.FirebaseRepository.debugLogging) android.util.Log.w("NetworkMonitor", "unregisterNetworkCallback failed: ${e.message}")
         }
     }
 }

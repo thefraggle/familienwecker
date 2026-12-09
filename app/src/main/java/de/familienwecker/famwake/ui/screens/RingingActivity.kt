@@ -280,7 +280,7 @@ class RingingActivity : AppCompatActivity() {
                 try {
                     player.setVolume(currentVolume, currentVolume)
                 } catch (e: Exception) {
-                    Log.w("RingingActivity", "Failed to adjust volume: ${e.message}")
+                    if (de.familienwecker.famwake.BuildConfig.DEBUG) Log.w("RingingActivity", "Failed to adjust volume: ${e.message}")
                     break
                 }
             }
@@ -445,12 +445,12 @@ class RingingActivity : AppCompatActivity() {
                 appSettings.setLastAlarmTime(System.currentTimeMillis())
             }
         } catch (e: Exception) {
-            Log.w("RingingActivity", "Failed to update last alarm time", e)
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) Log.w("RingingActivity", "Failed to update last alarm time", e)
         }
         try {
             mediaPlayer?.stop()
         } catch (e: IllegalStateException) {
-            Log.w("RingingActivity", "Failed to stop media player: ${e.message}")
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) Log.w("RingingActivity", "Failed to stop media player: ${e.message}")
         }
         mediaPlayer?.release()
         mediaPlayer = null
@@ -468,12 +468,12 @@ class RingingActivity : AppCompatActivity() {
                 appSettings.setLastAlarmTime(System.currentTimeMillis())
             }
         } catch (e: Exception) {
-            Log.w("RingingActivity", "Failed to update last alarm time", e)
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) Log.w("RingingActivity", "Failed to update last alarm time", e)
         }
         try {
             mediaPlayer?.stop()
         } catch (e: IllegalStateException) {
-            Log.w("RingingActivity", "Failed to stop media player: ${e.message}")
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) Log.w("RingingActivity", "Failed to stop media player: ${e.message}")
         }
         mediaPlayer?.release()
         mediaPlayer = null
