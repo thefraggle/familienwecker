@@ -147,14 +147,15 @@ jobs:
           cd ios
           bundle exec fastlane release version_name:"$APP_VERSION"
 
-      # Best-effort: fails silently if no editable version exists in ASC yet.
-      # Re-run via ios-metadata.yml after creating the version manually.
+      # Creates the App Store version if needed and uploads release notes,
+      # unless another version is currently waiting for / in review.
       - name: Upload Release Notes to App Store Connect
         continue-on-error: true
         env:
           APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
           APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
           APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          APP_VERSION: ${{ steps.metadata.outputs.app_version }}
         run: |
           cd ios
-          bundle exec fastlane upload_metadata
+          bundle exec fastlane upload_metadata version_name:"$APP_VERSION"

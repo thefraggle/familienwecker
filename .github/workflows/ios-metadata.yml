@@ -1,9 +1,15 @@
 name: iOS – Upload Release Notes
 
-# Manual trigger: run after creating a new version in App Store Connect.
-# Generates multi-language release notes and uploads them via Fastlane deliver.
+# Manual trigger: creates the App Store version if needed (when none is in review),
+# generates multi-language release notes and uploads them via Fastlane deliver.
 on:
   workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'App Store version (optional, defaults to latest version in docs/CHANGELOG.md)'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -49,6 +55,7 @@ jobs:
           APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
           APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
           APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
         run: |
           cd ios
-          bundle exec fastlane upload_metadata --verbose
+          bundle exec fastlane upload_metadata version_name:"$INPUT_VERSION_NAME" --verbose
