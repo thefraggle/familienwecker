@@ -219,13 +219,13 @@ CHANGELOG_SOURCES = {
 TRANSLATION_TARGETS = {
     'de-DE': 'de', 'en-US': 'en', 'en-GB': 'en',
     'fr-FR': 'fr', 'es-ES': 'es', 'es-MX': 'es',
-    'pt-BR':   'despertador,infantil,crianças,manhã,banheiro,horário,visual,timer,tdah,autismo,hábitos,escola', 'pt-PT':   'despertador,infantil,crianças,manhã,banheiro,horário,visual,timer,tdah,autismo,hábitos,escola', 'it':      'bambini,mattina,bagno,turni,orario,condivisa,visivo,timer,adhd,autismo,abitudini,scuola,compiti',
+    'pt-BR': 'pt', 'pt-PT': 'pt', 'it': 'it',
     'nl-NL': 'nl', 'ja': 'ja', 'ko': 'ko',
-    'zh-Hans': 'zh-CN', 'ru': 'ru', 'tr':      'çalar,saat,çocuk,rutin,banyo,sırası,program,görsel,zamanlayıcı,dehb,otizm,görev,alışkanlık,okul',
+    'zh-Hans': 'zh-CN', 'ru': 'ru', 'tr': 'tr',
     'pl': 'pl', 'sv': 'sv', 'da': 'da',
-    'no':      'vekkerklokke,barnevekkerur,barn,baderom,tidsplan,visuell,timer,adhd,autisme,oppgaver,skole,familie', 'id':      'jam,kamar,mandi,giliran,jadwal,bersama,visual,timer,adhd,autisme,tugas,kebiasaan,sekolah,tidur', 'vi':      'trẻ,em,phòng,tắm,thời,gian,biểu,chung,hẹn,giờ,adhd,tự,kỷ,thói,quen,nhắc,nhở,học,tập',
-    'hi':      'hi', 'uk': 'uk',
-    'bn-BD':   'bn', 'mr-IN': 'mr',
+    'no': 'no', 'id': 'id', 'vi': 'vi',
+    'hi': 'hi', 'uk': 'uk',
+    'bn-BD': 'bn', 'mr-IN': 'mr',
 }
 
 # Hardcoded promotional texts per locale — verified and locked in.
