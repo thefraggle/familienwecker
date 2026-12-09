@@ -2,6 +2,14 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.5 – 2026-12-09
+✨ Neu & Verbessert:
+• Zuverlässigere Weck- & Nachtschicht-Planung: Zeitfenster über Mitternacht hinweg, freie Zwischentage (bis zu 7 Tage im Voraus) sowie Sommer-/Winterzeitwechsel werden auf Android und iOS einheitlich berechnet; unter Android schützt der Klingelbildschirm zuverlässig vor versehentlichem Wegwischen ohne Folge-Alarm.
+• Schnellere Offline-Bedienung & nahtloser Sync: Änderungen an Mitgliedern, Reihenfolgen, Pausen und Urlaubszeiten greifen sofort lokal ohne Wartezeit, synchronisieren im Hintergrund und schützen lokale Daten dauerhaft bei App-Updates und Geräte-Neustarts.
+• Verlässlichere Push-Mitteilungen & Abend-Erinnerungen: „Bad ist frei!“-Mitteilungen nennen auf allen Geräten den Absender mit eigenem Hinweiston, Änderungen an Kinderprofilen informieren verbundene Eltern zuverlässig und Abend-Erinnerungen setzen nach Urlaubsende automatisch wieder ein.
+• Klarere Sprache & vollständige Übersetzungen: Korrekte Sprachwahl für Bestätigungs- und Passwort-Mails (inkl. Systemsprache, Norwegisch, Chinesisch und Dialekten), fehlerfreie Einladungs- und Verifizierungstexte sowie vollständig übersetzte Bedienungshilfen in allen 26 Sprachen.
+• Barrierefreiheit, Kontraste & Bedienkomfort: Deutlich höhere Lesbarkeit (WCAG AA) bei Profil-Initialen, Schlummer-Tasten und Statushinweisen, Unterstützung für reduzierte Bewegung, größere Tippflächen, VoiceOver-Sortierung unter iOS, „Kein Profil“-Auswahl sowie Sicherheitsabfragen vor dem Verlassen oder Abmelden.
+
 ## 2.3.4 – 2026-12-09
 🔧 Stabilität & Zuverlässigkeit:
 • Verständliche Hinweise & reibungslose Tageswechsel: Fehlende Zugriffsrechte oder Statusänderungen beim Aufwachen werden nun mit klaren Hinweisen statt „Unbekannt“ angezeigt, und automatische Tageswechsel greifen zuverlässiger ohne störende Fehlermeldungen.

@@ -2,6 +2,14 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.5 – 2026-12-09
+✨ New & Improved:
+• More Reliable Wake-Up & Night-Shift Scheduling: Wake windows spanning midnight, multi-day off-day gaps (up to 7 days ahead), and daylight-saving transitions are now calculated identically on Android and iOS; on Android, system back gestures on the ringing screen no longer skip scheduling the next day's alarm.
+• Instant Offline Actions & Resilient Sync: Edits to members, wake order, pause toggles, and vacation dates apply immediately locally without waiting for the network, sync seamlessly in the background, and preserve local caches across updates and device reboots.
+• Improved Push Alerts & Evening Reminders: "Bathroom is free!" notifications include the sender's name with an audible alert on all platforms, schedule changes on child profiles reliably notify connected parents, and evening check-in reminders resume automatically after vacations.
+• Accurate Localization Across All 26 Languages: Fixed language detection for verification and password-reset emails (including system default, Norwegian, Simplified Chinese, and German dialects), repaired invite and verification placeholders, and completed full screen-reader translations across all supported languages.
+• Accessibility, Contrast & UX Parity: Higher WCAG AA contrast on profile avatars, snooze controls, and status banners, full Reduced Motion support, larger touch targets, VoiceOver schedule reordering on iOS, profile unclaiming ("No profile"), and confirmation dialogs before leaving a family or signing out.
+
 ## 2.3.4 – 2026-12-09
 🔧 Stability & Reliability:
 • Clearer Messages & Smoother Daily Resets: Missing permissions or wake-up status updates now show clear messages instead of "Unknown", and automatic daily resets run more reliably without unexpected error banners.

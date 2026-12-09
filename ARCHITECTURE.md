@@ -93,8 +93,8 @@ flowchart LR
    - Bathroom duration (e.g., 20 minutes).
    - Leave home time.
    - Whether they participate in common breakfast.
-2. **Reverse Allocation:** Schedules are calculated backwards from the departure deadline to ensure everyone leaves on time without bathroom collisions.
-3. **Puffering & Fallbacks:** Dynamic buffer reduction prevents deadlocks if family slots exceed available morning time.
+2. **Reverse Allocation & Midnight Wraparound:** Schedules are calculated backwards from the departure deadline on a continuous linear minute axis (`0..2880`), supporting night-shift schedules crossing midnight without bathroom collisions. Deterministic tie-breakers `(sequenceOrder, createdAt, id)` and shared cross-platform JSON test vectors (`test-vectors/scheduler_cases.json`) guarantee 1:1 parity between `Scheduler.kt` and `Scheduler.swift`.
+3. **Puffering, 7-Day Lookahead & Fallbacks:** Dynamic buffer reduction prevents deadlocks if family slots exceed available morning time, while device alarm target resolution looks up to 7 days ahead across inactive days and DST transitions.
 
 ---
 
@@ -102,12 +102,12 @@ flowchart LR
 
 ### Local Storage
 - **Android:**
-  - **Room Database:** Caches family and member documents for instant, offline-capable UI rendering.
-  - **Device-Protected Storage (`AlarmBackupPrefs`):** Unencrypted plain storage readable even in Direct Boot mode (before device unlock / PIN entry) persisting alarm schedules, `soundUri`, and `globalBufferMinutes` to restore exact alarms after unexpected reboots. `RingingActivity` and `FamWakeTileService` guard credential-protected reads/Firestore calls with `UserManager.isUserUnlocked`.
+  - **Room Database (Protected Schema v4):** Caches family and member documents for instant, non-blocking Local-First UI updates with optimistic rollback (no destructive migration fallback). On Direct Boot (`LOCKED_BOOT_COMPLETED`), Room initialization is deferred until `ACTION_USER_UNLOCKED` (`ensureUnlockedInitialized()`).
+  - **Device-Protected Storage (`AlarmBackupPrefs`):** Plain device-encrypted storage readable in Direct Boot mode persisting wall-clock `localTime` + `targetDate` (DST-safe), `awakeTodayDate`, `soundUri`, and `globalBufferMinutes` to restore exact alarms across time changes and unexpected reboots.
   - **DataStore:** Non-blocking asynchronous preferences via `DataStoreObservableSettings`.
 - **iOS:**
-  - **LocalMemberStore (JSON Cache):** Persists family member models locally on disk so schedules and offline edits survive cold starts and app kills.
-  - **UserDefaults & AppStorage:** Local UI settings, date-guarded awake states (`awake_today` + `awake_today_date`), and member identifiers.
+  - **LocalMemberStore (JSON Cache, Backup-Excluded):** Persists family member models locally (`isExcludedFromBackup = true`) so schedules, widget/intent reschedules (`rescheduleFromLocalCache()`), and offline edits survive cold starts without stale iCloud restore ghosts.
+  - **UserDefaults & Deterministic AlarmKit IDs:** Local UI settings, date-guarded awake states (`awake_today` + `awake_today_date`), and deterministic BFU-safe SHA256 AlarmKit UUIDs (`AlarmService.deterministicUUID(for:)`) independent of unlocked Keychain access.
   - **AlarmKit Framework:** Apple's official system-level framework for secure and reliable wake-up triggers.
 
 ### Cloud Firestore Schema
@@ -158,12 +158,12 @@ flowchart LR
 ### Security Rules (`firestore.rules`)
 - **Three-Tier Membership Verification (`isFamilyMember()`):** Fast-path check via `/users/{uid}.familyId`, fallback to family creator `createdByUserId`, or fallback to legacy `userIds` array.
 - **Strict Member Schema & `dayProfiles` Validation (`isValidMemberData()`, `isValidDayProfiles()`):** Enforces string length, key whitelisting via `hasOnly()`, `snoozeUntil is timestamp`, numeric bounds (`0..180` min durations, `0..10` snooze count), and nested schema/count validation (`size() <= 7`) on `dayProfiles` for both `create` and `update`.
-- **Field-Level & Anti-Hijack Claim Protection (`isValidFamilyUpdate()`, `isValidMemberUpdate()`):** Clients cannot modify immutable family fields (`createdByUserId`, `joinCode`, `userIds`, `createdAt`) directly, and `name`, `vacationUntil`, and `globalBufferMinutes` are strictly validated. On member documents, non-admin users cannot hijack an already claimed profile (`claimedByUserId` ownership check) or overwrite identity, `claimedBy*`, `soundUri`, or `name` fields of another user's claimed member.
+- **Field-Level & Anti-Hijack Claim Protection (`isValidFamilyUpdate()`, `isValidMemberUpdate()`):** Clients cannot modify immutable family fields (`createdByUserId`, `joinCode`, `userIds`, `createdAt`) directly, and `name`, `vacationUntil`, `timeZone`, and `globalBufferMinutes` are strictly validated. On member documents, non-admin users cannot hijack an already claimed profile (`claimedByUserId` ownership check) or overwrite identity, `claimedBy*`, `deviceAlarmEnabled`, `soundUri`, or `name` fields of another user's claimed member; clients send coordinative partial updates (`toCoordinativeUpdateMap` / `toCoordinativeUpdateData`) when reordering or adjusting shared schedules.
 - **Feedback Collection & `pushMeta` Guard:** Direct client writes to `/feedback` are disallowed (`allow create: if false`); feedback is submitted exclusively through the rate-limited `sendFeedbackEmail` Cloud Function (Admin SDK) with strict payload validation. Client writes to `/users/{uid}/pushMeta/{doc}` enforce `request.time` on `timestamp` to prevent future-timestamp spoofing.
 - **Safe Deletion:** Direct client deletion of families is disallowed. Deletion is routed through the `deleteFamily` Cloud Function to guarantee recursive cleanup of member subcollections and user profiles.
 
 ### Cloud Functions & Integrity Verification (`/functions`)
 - **Timezone-Aware `scheduledMemberReset` & Activity-Aware `cleanupInactiveFamilies`:** `createFamily` persists the creator's validated IANA `timeZone`, allowing `scheduledMemberReset` to evaluate the current date, morning reset window, and weekday per family (cached per run, fallback `Europe/Berlin`). `cleanupInactiveFamilies` checks both `lastUpdatedAt` and `systemResetAt` so families with active automated wake-up resets are never pruned prematurely.
-- **Hardened `onMemberScheduleChanged` & `sendBrandedResetEmail`:** `onMemberScheduleChanged` resolves `changedBy` within a bounded action window (`-5s` to `+15s`) before acquiring `_pushLocks/{familyId}`. `sendBrandedResetEmail` enforces an IP rate-limit fallback bucket (`reset_ip_unknown`) when `request.rawRequest?.ip` is unavailable.
+- **Hardened `onMemberScheduleChanged`, `notifyBathroomFree` & Transactional Email Rate-Limiting:** `onMemberScheduleChanged` resolves `changedBy` within a bounded action window (`-5s` to `+15s`) before acquiring `_pushLocks/{familyId}` and notifies claimed family members even for edits on unclaimed child profiles. `checkEmailRateLimit` atomically enforces hourly and daily limits in a single Firestore transaction, `sendPushToUser` chunks FCM tokens in batches of 500 with localized `notif_bathroom_free_body_arg` arguments, and `cleanupUserFirestoreData` prunes `/users/{uid}` and family membership references upon account or inactive-user deletion.
 - **Hardened `verifyIntegrityToken`:** Requires Firebase Authentication, enforces a 15/hour per-user rate limit (`_rate_limits`), validates 5-minute token timestamp freshness, matches client-provided `nonce` when supplied, requires `PLAY_RECOGNIZED` app licensing/recognition verdict, and checks the exact Android package name (`de.familienwecker.famwake`).
 - **Batch Chunking & Externalized Email Config:** `deleteFamily` and member reset batches chunk Firestore writes at 450 operations per commit. Transactional email footers and feedback routing read `OPERATOR_NAME`, `OPERATOR_ADDRESS`, and `NOTIFY_EMAIL` from `functions/.env` (`functions/.env.example` template) with neutral fallbacks for self-hosting/forks.
