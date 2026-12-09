@@ -18,6 +18,7 @@ class AppState: ObservableObject {
     @Published var ringingMemberName: String = ""
 
     private var pendingRinging: (memberId: String, memberName: String)? = nil
+    private var pendingGreeting: (memberId: String, memberName: String)? = nil
 
     var colorScheme: ColorScheme? {
         switch themePreference {
@@ -41,6 +42,10 @@ class AppState: ObservableObject {
     }
 
     func startGreeting(memberId: String, memberName: String) {
+        if route == .loading {
+            self.pendingGreeting = (memberId, memberName)
+            return
+        }
         self.ringingMemberId = memberId
         self.ringingMemberName = memberName
         self.isRinging = true
@@ -141,6 +146,10 @@ class AppState: ObservableObject {
                 // Kurze Verzögerung, damit SwiftUI das Layout-Update vollziehen kann
                 try? await Task.sleep(nanoseconds: 300_000_000)
                 startRinging(memberId: pending.memberId, memberName: pending.memberName)
+            } else if let pendingG = pendingGreeting {
+                self.pendingGreeting = nil
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                startGreeting(memberId: pendingG.memberId, memberName: pendingG.memberName)
             }
         }
     }

@@ -148,6 +148,7 @@ struct FamilySchedule {
 enum ScheduleMessage: Equatable {
     case optimal
     case noActiveSchedule
+    case noActiveMembers
     case noValidScheduleFound
     case memberConflict(String)
     case timeAdjusted(Int)

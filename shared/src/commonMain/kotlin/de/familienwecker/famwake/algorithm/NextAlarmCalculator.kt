@@ -103,9 +103,16 @@ object NextAlarmCalculator {
             return null
         }
 
-        // Alle Mitglieder für dieses Zieldatum auflösen
+        // Alle Mitglieder für dieses Zieldatum auflösen (einheitlicher Tie-Breaker)
+        val dow = targetDate.dayOfWeek.value
         val resolvedMembers = members.map { resolveEffectiveMember(it, targetDate, timeZone) }
-            .sortedBy { it.sequenceOrder }
+            .sortedWith(
+                compareBy(
+                    { it.dayProfiles?.get(dow)?.sequenceOrder ?: it.sequenceOrder },
+                    { it.createdAt ?: 0L },
+                    { it.id }
+                )
+            )
 
         val schedule = Scheduler().calculateIdealSchedule(
             members = resolvedMembers,

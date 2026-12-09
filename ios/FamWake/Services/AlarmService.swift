@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import CryptoKit
 import AVFoundation
 import AlarmKit
 import ActivityKit
@@ -45,7 +46,10 @@ struct OpenFamWakeIntent: LiveActivityIntent {
             formatter.dateFormat = "yyyy-MM-dd"
             UserDefaults.standard.set(true, forKey: "awake_today")
             UserDefaults.standard.set(formatter.string(from: Date()), forKey: "awake_today_date")
-            
+
+            // Folgewecker sofort im Hintergrund planen (auch wenn App noch nicht/nicht mehr aktiv ist)
+            await AlarmService.rescheduleFromLocalCache()
+
             DispatchQueue.main.async {
                 NotificationCenter.default.post(name: .showGreetingView, object: nil, userInfo: ["memberId": memberId, "memberName": memberName])
             }
@@ -63,16 +67,18 @@ struct ToggleGlobalAlarmIntent: AppIntent {
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
     func perform() async throws -> some IntentResult {
-        let currentEnabled = UserDefaults.standard.object(forKey: "alarm_enabled") as? Bool ?? true
+        let currentEnabled = UserDefaults.standard.object(forKey: "alarm_enabled") as? Bool ?? false
         let newEnabled = !currentEnabled
         UserDefaults.standard.set(newEnabled, forKey: "alarm_enabled")
 
         if !newEnabled {
             await AlarmService.shared.cancelAll()
         } else {
-            DispatchQueue.main.async {
-                NotificationCenter.default.post(name: Notification.Name("recalculateScheduleFromIntent"), object: nil)
-            }
+            await AlarmService.rescheduleFromLocalCache()
+        }
+
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: Notification.Name("recalculateScheduleFromIntent"), object: nil)
         }
 
         return .result()
@@ -200,28 +206,32 @@ final class AlarmService: ObservableObject {
 
     private var schedulingTasks: [String: Task<Void, Never>] = [:]
 
-    // MARK: - UUID Management (Keychain-basiert, überlebt Reinstall)
-    
-    nonisolated static func getUUID(for memberId: String) -> UUID {
-        let key = "alarm_uuid_\(memberId)"
-        // 1. Keychain prüfen (überlebt Reinstall)
-        if let uuidStr = KeychainHelper.read(key: key), let uuid = UUID(uuidString: uuidStr) {
-            return uuid
+    // MARK: - UUID Management (Deterministisch & BFU-sicher, überlebt Reinstall + Lock Screen)
+
+    nonisolated static func deterministicUUID(for memberId: String) -> UUID {
+        if let direct = UUID(uuidString: memberId) {
+            return direct
         }
-        // 2. Legacy: UserDefaults prüfen und in Keychain migrieren
-        if let uuidStr = UserDefaults.standard.string(forKey: key), let uuid = UUID(uuidString: uuidStr) {
-            KeychainHelper.save(key: key, value: uuidStr)
-            return uuid
-        }
-        return generateNewUUID(for: memberId)
+        let digest = SHA256.hash(data: Data("famwake-alarm:\(memberId)".utf8))
+        var bytes = Array(digest.prefix(16))
+        bytes[6] = (bytes[6] & 0x0F) | 0x50 // Version 5
+        bytes[8] = (bytes[8] & 0x3F) | 0x80 // RFC 4122 Variant
+        let tuple: uuid_t = (
+            bytes[0], bytes[1], bytes[2], bytes[3],
+            bytes[4], bytes[5], bytes[6], bytes[7],
+            bytes[8], bytes[9], bytes[10], bytes[11],
+            bytes[12], bytes[13], bytes[14], bytes[15]
+        )
+        return UUID(uuid: tuple)
     }
 
-    nonisolated private static func generateNewUUID(for memberId: String) -> UUID {
+    nonisolated static func getUUID(for memberId: String) -> UUID {
+        let canonical = deterministicUUID(for: memberId)
         let key = "alarm_uuid_\(memberId)"
-        let newUUID = UUID()
-        KeychainHelper.save(key: key, value: newUUID.uuidString)
-        UserDefaults.standard.set(newUUID.uuidString, forKey: key) // Backward compat
-        return newUUID
+        if KeychainHelper.read(key: key) != canonical.uuidString {
+            KeychainHelper.save(key: key, value: canonical.uuidString)
+        }
+        return canonical
     }
 
     private func getUUID(for memberId: String) -> UUID {
@@ -239,12 +249,18 @@ final class AlarmService: ObservableObject {
     }
 
     static func scheduleWakeUpDirect(wakeUpTime: Date, memberId: String, memberName: String, soundUri: String?, isSnooze: Bool) async throws {
-        // Bei neuem regulärem Alarm (nicht Snooze): snooze_count zurücksetzen,
-        // damit der Snooze-Button am nächsten Tag nicht disabled bleibt.
-        if !isSnooze {
-            SnoozeController.shared.reset()
+        // Legacy-UUID bereinigen, falls früher eine Zufalls-UUID gespeichert war
+        let key = "alarm_uuid_\(memberId)"
+        let canonical = deterministicUUID(for: memberId)
+        if let legacyStr = KeychainHelper.read(key: key), let legacyUUID = UUID(uuidString: legacyStr), legacyUUID != canonical {
+            try? await AlarmManager.shared.cancel(id: legacyUUID)
+            KeychainHelper.delete(key: key)
         }
-        
+        if let legacyUdStr = UserDefaults.standard.string(forKey: key), let legacyUdUUID = UUID(uuidString: legacyUdStr), legacyUdUUID != canonical {
+            try? await AlarmManager.shared.cancel(id: legacyUdUUID)
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+
         let status = try await AlarmManager.shared.requestAuthorization()
         if status != .authorized {
             throw NSError(domain: "AlarmKit", code: 1, userInfo: [NSLocalizedDescriptionKey: "Not authorized"])
@@ -301,7 +317,16 @@ final class AlarmService: ObservableObject {
         try await AlarmManager.shared.schedule(id: uuid, configuration: config)
     }
 
-    func scheduleWakeUp(wakeUpTime: Date, memberId: String, memberName: String, soundUri: String?, isSnooze: Bool, onPermissionDenied: (() -> Void)? = nil, onSuccess: (() -> Void)? = nil) {
+    func scheduleWakeUp(
+        wakeUpTime: Date,
+        memberId: String,
+        memberName: String,
+        soundUri: String?,
+        isSnooze: Bool,
+        onPermissionDenied: (() -> Void)? = nil,
+        onError: ((String) -> Void)? = nil,
+        onSuccess: (() -> Void)? = nil
+    ) {
         schedulingTasks[memberId]?.cancel()
         
         let task = Task {
@@ -310,22 +335,129 @@ final class AlarmService: ObservableObject {
                 try await scheduleWakeUpAsync(wakeUpTime: wakeUpTime, memberId: memberId, memberName: memberName, soundUri: soundUri, isSnooze: isSnooze)
                 if Task.isCancelled { return }
                 DispatchQueue.main.async { onSuccess?() }
+            } catch is CancellationError {
+                return
             } catch {
                 let errStr = String(describing: error)
+                #if DEBUG
                 print("AlarmKit Error: \(errStr)")
+                #endif
                 let nsError = error as NSError
-                // Nur bei echtem Berechtigungsfehler den Banner zeigen,
-                // nicht bei jedem beliebigen AlarmKit-Fehler
                 let isPermissionError = nsError.domain == "AlarmKit" && nsError.code == 1
-                DispatchQueue.main.async { 
+                DispatchQueue.main.async {
                     UserDefaults.standard.set(errStr, forKey: "last_alarm_error")
                     if isPermissionError {
                         onPermissionDenied?()
+                    } else {
+                        onError?(errStr)
                     }
                 }
             }
         }
         schedulingTasks[memberId] = task
+    }
+
+    /// Berechnet und plant den nächsten Wecker direkt aus dem lokalen Cache (BFU-/Intent-fähig bei geschlossener App).
+    static func rescheduleFromLocalCache() async {
+        let isAlarmEnabled = UserDefaults.standard.object(forKey: "alarm_enabled") as? Bool ?? false
+        guard isAlarmEnabled else {
+            await AlarmService.shared.cancelAll()
+            return
+        }
+        guard let fid = UserDefaults.standard.string(forKey: "family_id"),
+              let myId = UserDefaults.standard.string(forKey: "my_member_id"),
+              !fid.isEmpty, !myId.isEmpty else {
+            return
+        }
+        let cachedMembers = LocalMemberStore.shared.load(for: fid)
+        guard !cachedMembers.isEmpty else { return }
+
+        let cal = Calendar.current
+        let now = Date()
+        let gregorian = Calendar(identifier: .gregorian)
+        let formatter = DateFormatter()
+        formatter.calendar = gregorian
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let todayStr = formatter.string(from: now)
+
+        let isAwakeToday = UserDefaults.standard.bool(forKey: "awake_today")
+            && UserDefaults.standard.string(forKey: "awake_today_date") == todayStr
+        let vacationUntil = UserDefaults.standard.string(forKey: "vacation_until")
+        let globalBuffer = UserDefaults.standard.integer(forKey: "global_buffer_minutes")
+        let soundUri = UserDefaults.standard.string(forKey: "alarm_sound")
+        let scheduler = Scheduler()
+
+        func resolveMembers(for date: Date) -> [FamilyMember] {
+            let isoDow = ((cal.component(.weekday, from: date) + 5) % 7) + 1
+            return cachedMembers.map { m -> FamilyMember in
+                var resolved = m
+                if let profile = m.dayProfiles?[isoDow] {
+                    resolved.earliestWakeUp = profile.earliestWakeUp
+                    resolved.latestWakeUp = profile.latestWakeUp
+                    resolved.bathroomDurationMinutes = profile.bathroomDurationMinutes
+                    resolved.wantsBreakfast = profile.wantsBreakfast
+                    resolved.leaveHomeTime = profile.leaveHomeTime
+                    resolved.isSimpleMode = profile.isSimpleMode
+                    if let bDur = profile.breakfastDurationMinutes {
+                        resolved.breakfastDurationMinutes = bDur
+                    }
+                    if !profile.isActive || profile.isPaused {
+                        resolved.isPaused = true
+                    }
+                    resolved.dayProfiles = [isoDow: profile]
+                }
+                if m.deviceAlarmEnabled == false {
+                    resolved.isPaused = true
+                }
+                return resolved
+            }.sorted {
+                let dow = isoDow
+                let o1 = $0.dayProfiles?[dow]?.sequenceOrder ?? $0.sequenceOrder
+                let o2 = $1.dayProfiles?[dow]?.sequenceOrder ?? $1.sequenceOrder
+                if o1 != o2 { return o1 < o2 }
+                let c1 = $0.createdAt ?? 0
+                let c2 = $1.createdAt ?? 0
+                if c1 != c2 { return c1 < c2 }
+                return $0.id < $1.id
+            }
+        }
+
+        let startOffset = isAwakeToday ? 1 : 0
+        for offset in startOffset...7 {
+            guard let candidateDate = cal.date(byAdding: .day, value: offset, to: now) else { continue }
+            let candidateStr = formatter.string(from: candidateDate)
+            if let vac = vacationUntil, !vac.isEmpty, candidateStr <= vac {
+                continue
+            }
+            let resolved = resolveMembers(for: candidateDate)
+            let schedule = scheduler.calculateIdealSchedule(members: resolved, globalBufferMinutes: globalBuffer)
+            guard let mySched = schedule.memberSchedules.first(where: { $0.member.id == myId }) else { continue }
+
+            let startOfDay = cal.startOfDay(for: candidateDate)
+            var wakeComp = DateComponents()
+            wakeComp.hour = mySched.wakeUpTime.hour
+            wakeComp.minute = mySched.wakeUpTime.minute
+            wakeComp.second = 0
+            guard let wakeDate = cal.nextDate(
+                after: startOfDay.addingTimeInterval(-1),
+                matching: wakeComp,
+                matchingPolicy: .nextTimePreservingSmallerComponents
+            ) else { continue }
+
+            if offset == 0 && wakeDate <= now {
+                continue
+            }
+            try? await scheduleWakeUpDirect(
+                wakeUpTime: wakeDate,
+                memberId: myId,
+                memberName: mySched.member.name,
+                soundUri: soundUri,
+                isSnooze: false
+            )
+            return
+        }
+        await AlarmService.shared.cancelWakeUp(memberId: myId)
     }
 
     func cancelAll() async {
@@ -345,15 +477,19 @@ final class AlarmService: ObservableObject {
     /// Liest die UUID ohne zu generieren – gibt nil zurück wenn nicht vorhanden.
     /// Für Cancel-Pfade: verhindert, dass eine nie geplante UUID gecancelt wird.
     nonisolated static func readUUID(for memberId: String) -> UUID? {
+        return deterministicUUID(for: memberId)
+    }
+
+    func cancelWakeUp(memberId: String) async {
+        schedulingTasks[memberId]?.cancel()
+        let previousTask = schedulingTasks[memberId]
+        _ = await previousTask?.result
+        let uuid = Self.deterministicUUID(for: memberId)
+        try? await AlarmManager.shared.cancel(id: uuid)
         let key = "alarm_uuid_\(memberId)"
-        if let uuidStr = KeychainHelper.read(key: key), let uuid = UUID(uuidString: uuidStr) {
-            return uuid
+        if let legacyStr = KeychainHelper.read(key: key), let legacyUUID = UUID(uuidString: legacyStr), legacyUUID != uuid {
+            try? await AlarmManager.shared.cancel(id: legacyUUID)
         }
-        if let uuidStr = UserDefaults.standard.string(forKey: key), let uuid = UUID(uuidString: uuidStr) {
-            KeychainHelper.save(key: key, value: uuidStr)
-            return uuid
-        }
-        return nil
     }
 
     func cancelWakeUp(memberId: String) {
@@ -361,9 +497,8 @@ final class AlarmService: ObservableObject {
         let previousTask = schedulingTasks[memberId]
         schedulingTasks[memberId] = Task {
             _ = await previousTask?.result
-            if let uuid = Self.readUUID(for: memberId) {
-                try? await AlarmManager.shared.cancel(id: uuid)
-            }
+            let uuid = Self.deterministicUUID(for: memberId)
+            try? await AlarmManager.shared.cancel(id: uuid)
         }
     }
 

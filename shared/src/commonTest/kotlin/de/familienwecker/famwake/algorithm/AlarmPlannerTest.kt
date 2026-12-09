@@ -187,4 +187,76 @@ class AlarmPlannerTest {
         assertTrue(decision.notifyMissed)
         assertEquals(LocalDateTime(2026, 9, 11, 7, 0), decision.targetDateTime)
     }
+
+    @Test
+    fun planSchedules_weekendGap_skipsToMonday() {
+        // 2026-09-11 is Friday (5). Only Mon..Fri (1..5) active, Sa/So inactive.
+        // After waking up on Friday (isAwakeToday = true), next alarm must be Monday 2026-09-14.
+        val m = member(activeDays = setOf(1, 2, 3, 4, 5))
+        val now = LocalDateTime(2026, 9, 11, 7, 35)
+
+        val result = AlarmPlanner.planSchedules(
+            members = listOf(m),
+            myMemberId = "m1",
+            selectedDate = null,
+            globalBufferMinutes = 0,
+            vacationUntil = null,
+            isAwakeToday = true,
+            now = now,
+            timeZone = tz
+        )
+
+        assertEquals(LocalDate(2026, 9, 14), result.deviceSchedule.targetDate)
+        assertTrue(result.deviceSchedule.memberSchedules.any { it.member.id == "m1" })
+    }
+
+    @Test
+    fun decideAlarmAction_gracePeriodAcrossDifferentNextDayWakeTime() {
+        // Friday (2026-09-11) wake time is 07:00, Saturday (2026-09-12) wake time is 08:30.
+        // At Friday 07:02 (within 5-min grace period of 07:00), deviceSchedule already jumped to Saturday 08:30.
+        // Grace period must still be detected using Friday's 07:00 wake time!
+        val profiles = (1..7).associateWith { dow ->
+            DayProfile(
+                isActive = true,
+                earliestWakeUp = if (dow == 6) LocalTime(8, 30) else LocalTime(7, 0),
+                latestWakeUp = if (dow == 6) LocalTime(8, 30) else LocalTime(7, 0),
+                bathroomDurationMinutes = 20,
+                wantsBreakfast = false,
+                leaveHomeTime = if (dow == 6) LocalTime(9, 0) else LocalTime(7, 30)
+            )
+        }
+        val m = FamilyMember(
+            id = "m1",
+            name = "Mama",
+            earliestWakeUp = LocalTime(7, 0),
+            latestWakeUp = LocalTime(7, 0),
+            bathroomDurationMinutes = 20,
+            wantsBreakfast = false,
+            leaveHomeTime = LocalTime(7, 30),
+            dayProfiles = profiles
+        )
+        val now = LocalDateTime(2026, 9, 11, 7, 2)
+        val plan = AlarmPlanner.planSchedules(
+            members = listOf(m),
+            myMemberId = "m1",
+            selectedDate = null,
+            globalBufferMinutes = 0,
+            vacationUntil = null,
+            isAwakeToday = false,
+            now = now,
+            timeZone = tz
+        )
+
+        val decision = AlarmPlanner.decideAlarmAction(
+            schedule = plan.deviceSchedule,
+            myMemberId = "m1",
+            isAwakeToday = false,
+            vacationUntil = null,
+            snoozeUntil = null,
+            now = now,
+            timeZone = tz
+        )
+
+        assertIs<AlarmDecision.KeepGracePeriod>(decision)
+    }
 }

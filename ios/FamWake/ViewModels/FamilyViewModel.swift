@@ -110,11 +110,13 @@ class FamilyViewModel: ObservableObject {
         Task { await restoreUserContextIfNeeded() }
         
         // Regelmäßiges Recalculate (wie Android scheduleJob), um alte Wecker von der UI zu entfernen
+        // Zuerst Awake-Status und Tagesreset aktualisieren, damit Mitternachtswechsel sauber greifen
         recalcTimer = Timer.publish(every: 60, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
-                self?.recalculateSchedule()
+                self?.updateAwakeState()
                 self?.checkAndResetMembers()
+                self?.recalculateSchedule()
             }
     }
 
@@ -922,17 +924,6 @@ class FamilyViewModel: ObservableObject {
             members[idx].snoozeCount = newCount
         }
         recalculateSchedule()
-        
-        // AlarmKit: Alten Alarm canceln + neuen Snooze-Alarm planen.
-        // scheduleWakeUpDirect() (intern) cancelled die alte UUID und plant die neue.
-        let savedSoundUri = UserDefaults.standard.string(forKey: "alarm_sound_uri")
-        AlarmService.shared.scheduleWakeUp(
-            wakeUpTime: snoozeTime,
-            memberId: memberId,
-            memberName: memberName,
-            soundUri: savedSoundUri,
-            isSnooze: true
-        )
 
         // Snooze-State nach Firestore synchronisieren
         if let familyId = familyId {
@@ -958,6 +949,15 @@ class FamilyViewModel: ObservableObject {
         // Bei nativem .countdown-Snooze läuft der Countdown unter der Haupt-UUID,
         // daher beide canceln (Haupt + ggf. alte Snooze-UUID).
         AlarmService.shared.cancelWakeUp(memberId: memberId)
+
+        if let idx = members.firstIndex(where: { $0.id == memberId }) {
+            members[idx].snoozeUntil = nil
+            members[idx].snoozeCount = 0
+            if let fid = familyId {
+                LocalMemberStore.shared.save(members, for: fid)
+            }
+        }
+        recalculateSchedule()
 
         // Snooze-State in Firestore löschen
         if let familyId = familyId {
@@ -1193,7 +1193,7 @@ class FamilyViewModel: ObservableObject {
                 if parsed.isEmpty && !self.members.isEmpty {
                     return
                 }
-                var sorted = parsed.sorted { $0.sequenceOrder < $1.sequenceOrder }
+                var sorted = parsed.sorted { ($0.sequenceOrder, $0.createdAt ?? 0, $0.id) < ($1.sequenceOrder, $1.createdAt ?? 0, $1.id) }
                 // Lokalen State für eigenen Member beibehalten,
                 // um Flackern zwischen lokalem Toggle/Snooze und Firestore-Roundtrip zu verhindern
                 if let myId = self.myMemberId,

@@ -26,6 +26,14 @@ class TimeChangeReceiver : BroadcastReceiver() {
             action != Intent.ACTION_DATE_CHANGED &&
             !isExactAlarmPermissionChange) return
 
+        val unlocked = context.getSystemService(android.os.UserManager::class.java)?.isUserUnlocked ?: true
+        if (unlocked) {
+            val app = context.applicationContext as? de.familienwecker.famwake.FamWakeApplication
+            if (app?.appSettings?.isEveningReminderEnabled?.value != false) {
+                EveningReminderScheduler.schedule(context)
+            }
+        }
+
         if (!AlarmBackupPrefs.isEnabled(context)) return
 
         val backups = AlarmBackupPrefs.getAllBackups(context)
@@ -36,47 +44,62 @@ class TimeChangeReceiver : BroadcastReceiver() {
         val scheduler = AlarmScheduler(context)
 
         for (backup in backups) {
-            // Aktiver Snooze hat Vorrang, sofern noch in der Zukunft
-            if (backup.snoozeUntilMillis > System.currentTimeMillis()) {
-                val snoozeDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(backup.snoozeUntilMillis), zone)
+            try {
+                // Aktiver Snooze hat Vorrang, sofern noch in der Zukunft
+                if (backup.snoozeUntilMillis > System.currentTimeMillis()) {
+                    val snoozeDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(backup.snoozeUntilMillis), zone)
+                    scheduler.scheduleWakeUp(
+                        wakeUpTime = snoozeDateTime.toKmpLocalDateTime(),
+                        memberId = backup.memberId,
+                        memberName = backup.memberName,
+                        soundUri = backup.soundUri,
+                        isSnooze = true,
+                        snoozeCount = backup.snoozeCount
+                    )
+                    continue
+                }
+
+                // Wanduhr-Zeit bevorzugt nutzen, damit bei Zeitzonenwechseln (z. B. Flugreise)
+                // immer 07:00 Ortszeit statt der umgerechneten Heimat-UTC-Zeit verwendet wird.
+                val wallDateTime: LocalDateTime? = if (!backup.localTimeStr.isNullOrBlank() && !backup.targetDateStr.isNullOrBlank()) {
+                    runCatching {
+                        val lt = LocalTime.parse(backup.localTimeStr)
+                        val ld = java.time.LocalDate.parse(backup.targetDateStr)
+                        LocalDateTime.of(ld, lt)
+                    }.getOrNull()
+                } else null
+
+                val savedDateTime = wallDateTime ?: run {
+                    val savedMillis = backup.wakeUpMillis
+                    if (savedMillis == 0L) continue
+                    LocalDateTime.ofInstant(Instant.ofEpochMilli(savedMillis), zone)
+                }
+
+                val alarmTime: LocalTime = savedDateTime.toLocalTime()
+                val targetDateTime = if (savedDateTime.isAfter(now)) {
+                    savedDateTime
+                } else {
+                    val targetKmp = de.familienwecker.famwake.algorithm.NextAlarmCalculator.calculateNextAlarmFromSavedTime(
+                        alarmTime = kotlinx.datetime.LocalTime(alarmTime.hour, alarmTime.minute, alarmTime.second),
+                        now = now.toKmpLocalDateTime()
+                    )
+                    LocalDateTime.of(
+                        targetKmp.date.year, targetKmp.date.monthNumber, targetKmp.date.dayOfMonth,
+                        targetKmp.time.hour, targetKmp.time.minute, targetKmp.time.second
+                    )
+                }
+
                 scheduler.scheduleWakeUp(
-                    wakeUpTime = snoozeDateTime.toKmpLocalDateTime(),
+                    wakeUpTime = targetDateTime.toKmpLocalDateTime(),
                     memberId = backup.memberId,
                     memberName = backup.memberName,
-                    soundUri = backup.soundUri,
-                    isSnooze = true,
-                    snoozeCount = backup.snoozeCount
+                    soundUri = backup.soundUri
                 )
-                continue
+            } catch (e: Exception) {
+                if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                    android.util.Log.w("TimeChangeReceiver", "Alarm-Wiederherstellung für ${backup.memberId} fehlgeschlagen: ${e.message}")
+                }
             }
-
-            val savedMillis = backup.wakeUpMillis
-            if (savedMillis == 0L) continue
-
-            val savedDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(savedMillis), zone)
-            val alarmTime: LocalTime = savedDateTime.toLocalTime()
-
-            // Wenn der geplante Alarm noch in der Zukunft liegt, behalten wir das Datum bei (z.B. Wecker für übermorgen).
-            // Nur wenn er in der Vergangenheit liegt, wird auf heute bzw. morgen korrigiert.
-            val targetDateTime = if (savedDateTime.isAfter(now)) {
-                savedDateTime
-            } else {
-                val targetKmp = de.familienwecker.famwake.algorithm.NextAlarmCalculator.calculateNextAlarmFromSavedTime(
-                    alarmTime = kotlinx.datetime.LocalTime(alarmTime.hour, alarmTime.minute, alarmTime.second),
-                    now = now.toKmpLocalDateTime()
-                )
-                LocalDateTime.of(
-                    targetKmp.date.year, targetKmp.date.monthNumber, targetKmp.date.dayOfMonth,
-                    targetKmp.time.hour, targetKmp.time.minute, targetKmp.time.second
-                )
-            }
-
-            scheduler.scheduleWakeUp(
-                wakeUpTime = targetDateTime.toKmpLocalDateTime(),
-                memberId = backup.memberId,
-                memberName = backup.memberName,
-                soundUri = backup.soundUri
-            )
         }
     }
 }

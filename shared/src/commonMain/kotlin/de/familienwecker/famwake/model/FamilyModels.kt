@@ -67,7 +67,9 @@ data class FamilySchedule(
     val isValid: Boolean,
     val scheduleMessage: ScheduleMessage,
     // Zieldatum: für welchen Tag wurde dieser Plan berechnet? null = unbekannt/legacy
-    val targetDate: kotlinx.datetime.LocalDate? = null
+    val targetDate: kotlinx.datetime.LocalDate? = null,
+    // Tatsächlich berechnete heutige Weckzeit des eigenen Profils (für Grace-Period über Tageswechsel)
+    val myTodayWakeUpTime: LocalTime? = null
 )
 
 @Serializable

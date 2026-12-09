@@ -16,7 +16,7 @@ struct Scheduler {
         let memberLimitExceeded = allActiveMembers.count > 6
 
         if activeMembers.isEmpty {
-            return FamilySchedule(memberSchedules: [], breakfastTime: nil, isValid: true, scheduleMessage: .noActiveSchedule)
+            return FamilySchedule(memberSchedules: [], breakfastTime: nil, isValid: true, scheduleMessage: .noActiveMembers)
         }
 
         // 1. Versuche die exakte Reihung ohne Zeit-Verschiebung, mit vollem Puffer
@@ -87,9 +87,24 @@ struct Scheduler {
 
     // MARK: - Private
 
+    private func toMinutes(_ dc: DateComponents) -> Int {
+        (dc.hour ?? 0) * 60 + (dc.minute ?? 0)
+    }
+
+    private func fromLinearMinutes(_ minutes: Int) -> DateComponents {
+        let wrapped = ((minutes % 1440) + 1440) % 1440
+        return DateComponents(hour: wrapped / 60, minute: wrapped % 60)
+    }
+
     private func extractConflictMessage(_ schedule: FamilySchedule) -> ScheduleMessage {
         for s in schedule.memberSchedules {
-            if s.wakeUpTime < s.member.earliestWakeUp {
+            let earliestMin = toMinutes(s.member.earliestWakeUp)
+            var wakeMin = toMinutes(s.wakeUpTime)
+            let latestRaw = toMinutes(s.member.latestWakeUp)
+            if latestRaw < earliestMin && wakeMin <= latestRaw {
+                wakeMin += 1440
+            }
+            if wakeMin < earliestMin {
                 return .memberConflict(s.member.name)
             }
         }
@@ -104,127 +119,122 @@ struct Scheduler {
         includeInvalid: Bool = false
     ) -> FamilySchedule {
 
+        func memberLinearTimes(_ m: FamilyMember) -> (earliest: Int, latest: Int, leave: Int?) {
+            let earliest = toMinutes(m.earliestWakeUp)
+            let rawLatest = toMinutes(m.latestWakeUp)
+            let latest = rawLatest < earliest ? rawLatest + 1440 : rawLatest
+            let leave = m.leaveHomeTime.map { l -> Int in
+                let lm = toMinutes(l)
+                return lm < earliest ? lm + 1440 : lm
+            }
+            return (earliest, latest, leave)
+        }
+
         let breakfastEaters = orderedMembers.filter { $0.wantsBreakfast && !$0.isSimpleMode }
-        var breakfastTime: DateComponents? = nil
-        var minLeaveForBreakfastEaters = DateComponents(hour: 23, minute: 59)
+        var breakfastStartMin: Int? = nil
+        var minLeaveForBreakfastEatersMin = 2880
 
         if !breakfastEaters.isEmpty {
             for m in breakfastEaters {
-                let naturalBathEnd = m.latestWakeUp.adding(minutes: max(0, m.bathroomDurationMinutes))
-                let leave = m.leaveHomeTime ?? naturalBathEnd
-                if leave < minLeaveForBreakfastEaters {
-                    minLeaveForBreakfastEaters = leave
+                let (_, latest, leave) = memberLinearTimes(m)
+                let naturalBathEnd = latest + max(0, m.bathroomDurationMinutes)
+                let effectiveLeave = leave ?? naturalBathEnd
+                if effectiveLeave < minLeaveForBreakfastEatersMin {
+                    minLeaveForBreakfastEatersMin = effectiveLeave
                 }
             }
-            
-            // Safety-Guard: Verhindert Mitternachts-Überlauf (negative Zeit bzw. Sprung zurück zum Vortag).
-            // Unterstützt auch frühe Schichten (z. B. vor 04:00 Uhr).
-            let startTime = minLeaveForBreakfastEaters
-            let calculatedBreakfast = startTime.subtracting(minutes: breakfastDurationMinutes)
-            
-            // Wraparound Check (über Mitternacht zurück)
-            if startTime < calculatedBreakfast {
-                breakfastTime = DateComponents(hour: 0, minute: 0)
-            } else {
-                breakfastTime = calculatedBreakfast
-            }
+            breakfastStartMin = max(0, minLeaveForBreakfastEatersMin - breakfastDurationMinutes)
         }
 
-        var schedules: [MemberSchedule] = []
-        var currentLatestBathroomEnd = DateComponents(hour: 23, minute: 59)
+        struct LinearSchedule {
+            let member: FamilyMember
+            var wakeUpMin: Int
+            var bathroomStartMin: Int
+            var bathroomEndMin: Int
+            let bufferAfter: Int
+            let earliestMin: Int
+            let latestMin: Int
+            let leaveMin: Int?
+        }
+
+        var linearSchedules: [LinearSchedule] = []
+        var currentLatestBathroomEndMin = 2880
         var isValid = true
 
         for index in stride(from: orderedMembers.count - 1, through: 0, by: -1) {
             let member = orderedMembers[index]
+            let (earliestMin, latestMin, leaveMin) = memberLinearTimes(member)
+
             if member.isSimpleMode {
-                let wakeUpTime = member.latestWakeUp
-                schedules.append(MemberSchedule(
+                linearSchedules.append(LinearSchedule(
                     member: member,
-                    wakeUpTime: wakeUpTime,
-                    bathroomStart: wakeUpTime,
-                    bathroomEnd: wakeUpTime,
-                    bufferAfter: 0
+                    wakeUpMin: latestMin,
+                    bathroomStartMin: latestMin,
+                    bathroomEndMin: latestMin,
+                    bufferAfter: 0,
+                    earliestMin: earliestMin,
+                    latestMin: latestMin,
+                    leaveMin: leaveMin
                 ))
                 continue
             }
 
-            let rawAllowedLatest = member.latestWakeUp.adding(minutes: shiftMinutes)
-            let allowedLatest = rawAllowedLatest < member.latestWakeUp ? DateComponents(hour: 23, minute: 59) : rawAllowedLatest
-            let rawAllowedEarliest = member.earliestWakeUp.subtracting(minutes: shiftMinutes)
-            let allowedEarliest = member.earliestWakeUp < rawAllowedEarliest ? DateComponents(hour: 0, minute: 0) : rawAllowedEarliest
+            let allowedLatestMin = min(2880, latestMin + shiftMinutes)
+            let allowedEarliestMin = max(0, earliestMin - shiftMinutes)
 
-            // Fixierte Weckzeit (z.B. durch Snooze oder 0-Minuten-Fenster): earliestWakeUp == latestWakeUp
             let isFixed = member.earliestWakeUp == member.latestWakeUp
             let isMemberSnoozed = member.snoozeUntil != nil
 
             let bathDuration = max(0, member.bathroomDurationMinutes)
-            let rawMaxBathroomEnd = allowedLatest.adding(minutes: bathDuration)
-            var maxBathroomEnd = rawMaxBathroomEnd < allowedLatest ? DateComponents(hour: 23, minute: 59) : rawMaxBathroomEnd
+            var maxBathroomEndMin = min(currentLatestBathroomEndMin, allowedLatestMin + bathDuration)
 
-            if currentLatestBathroomEnd < maxBathroomEnd {
-                maxBathroomEnd = currentLatestBathroomEnd
-            }
-
-            if member.wantsBreakfast, let bt = breakfastTime {
+            if member.wantsBreakfast, let bStart = breakfastStartMin {
                 let effectiveDuration = member.breakfastDurationMinutes ?? breakfastDurationMinutes
-                let memberBreakfastStart: DateComponents
+                let memberBreakfastStart: Int
                 if effectiveDuration == breakfastDurationMinutes {
-                    memberBreakfastStart = bt
+                    memberBreakfastStart = bStart
                 } else {
-                    let mStart = !breakfastEaters.isEmpty ? minLeaveForBreakfastEaters : DateComponents(hour: 8, minute: 0)
-                    let calculated = mStart.subtracting(minutes: effectiveDuration)
-                    memberBreakfastStart = mStart < calculated ? DateComponents(hour: 0, minute: 0) : calculated
+                    let mStart = !breakfastEaters.isEmpty ? minLeaveForBreakfastEatersMin : 8 * 60
+                    memberBreakfastStart = max(0, mStart - effectiveDuration)
                 }
-
-                if maxBathroomEnd.totalMinutes >= memberBreakfastStart.totalMinutes {
-                    maxBathroomEnd = memberBreakfastStart
+                if memberBreakfastStart <= maxBathroomEndMin {
+                    maxBathroomEndMin = memberBreakfastStart
                 }
             }
 
-            if let leave = member.leaveHomeTime, leave < maxBathroomEnd {
-                maxBathroomEnd = leave
+            if let leaveMin = leaveMin, leaveMin < maxBathroomEndMin {
+                maxBathroomEndMin = leaveMin
             }
 
-            // Bei fixierter Weckzeit: exakt diese Zeit verwenden
-            let wakeUpTime: DateComponents
-            let bathroomEnd: DateComponents
+            let wakeUpMin: Int
+            let bathroomEndMin: Int
             if isFixed {
-                wakeUpTime = member.latestWakeUp
-                let rawEnd = wakeUpTime.adding(minutes: bathDuration)
-                bathroomEnd = rawEnd < wakeUpTime ? DateComponents(hour: 23, minute: 59) : rawEnd
-                if !isMemberSnoozed && maxBathroomEnd < bathroomEnd {
+                wakeUpMin = latestMin
+                bathroomEndMin = wakeUpMin + bathDuration
+                if !isMemberSnoozed && bathroomEndMin > maxBathroomEndMin {
                     if !includeInvalid {
                         return FamilySchedule(memberSchedules: [], breakfastTime: nil, isValid: false, scheduleMessage: .noValidScheduleFound)
                     }
                     isValid = false
                 }
             } else {
-                let rawWake = maxBathroomEnd.subtracting(minutes: bathDuration)
-                wakeUpTime = maxBathroomEnd < rawWake ? DateComponents(hour: 0, minute: 0) : rawWake
-                bathroomEnd = maxBathroomEnd
+                wakeUpMin = max(0, maxBathroomEndMin - bathDuration)
+                bathroomEndMin = maxBathroomEndMin
             }
 
-            if !isFixed && wakeUpTime < allowedEarliest {
+            if !isFixed && wakeUpMin < allowedEarliestMin {
                 if !includeInvalid {
                     return FamilySchedule(memberSchedules: [], breakfastTime: nil, isValid: false, scheduleMessage: .noValidScheduleFound)
                 }
                 isValid = false
             }
 
-            // Der Puffer nach diesem Mitglied bestimmt den Abstand zum Nachfolgenden.
-            // Wenn es kein nachfolgendes Mitglied gibt (letztes Element), ist der Puffer 0.
             var effectiveBuffer = 0
             if index < orderedMembers.count - 1 {
-                // dayProfiles enthält nach resolveEffectiveMember() nur 1 Entry (den aktuellen Wochentag),
-                // daher ist .first hier korrekt und liefert immer das richtige Tagesprofil.
                 let activeProfile = member.dayProfiles?.sorted(by: { $0.key < $1.key }).first?.value
                 effectiveBuffer = activeProfile?.bufferMinutes ?? globalBufferMinutes
             }
 
-            // Für den nächsten Schritt (das vorhergehende Bad-Mitglied) ziehen wir den Puffer
-            // des vorhergehenden Bad-Mitglieds von unserer Wakeup-Zeit ab.
-            // Falls direkte Vorgänger im Simple Mode sind, suchen wir rückwärts nach dem
-            // nächsten tatsächlichen Bad-Nutzer, damit dessen Puffer nicht verloren geht.
             var prevBuffer = 0
             if index > 0 {
                 for p in stride(from: index - 1, through: 0, by: -1) {
@@ -237,45 +247,40 @@ struct Scheduler {
                 }
             }
 
-            schedules.append(MemberSchedule(
+            linearSchedules.append(LinearSchedule(
                 member: member,
-                wakeUpTime: wakeUpTime,
-                bathroomStart: wakeUpTime,
-                bathroomEnd: bathroomEnd,
-                bufferAfter: effectiveBuffer
+                wakeUpMin: wakeUpMin,
+                bathroomStartMin: wakeUpMin,
+                bathroomEndMin: bathroomEndMin,
+                bufferAfter: effectiveBuffer,
+                earliestMin: earliestMin,
+                latestMin: latestMin,
+                leaveMin: leaveMin
             ))
-            
-            let rawPrevEnd = wakeUpTime.subtracting(minutes: prevBuffer)
-            currentLatestBathroomEnd = wakeUpTime < rawPrevEnd ? DateComponents(hour: 0, minute: 0) : rawPrevEnd
+
+            currentLatestBathroomEndMin = max(0, wakeUpMin - prevBuffer)
         }
 
-        // Prüfe ob ein Snooze aktiv ist – nur bei echtem Snooze werden temporäre Verschiebungen toleriert
         let hasSnoozeActive = orderedMembers.contains { !$0.isSimpleMode && $0.snoozeUntil != nil }
 
-        // Vorwärts-Korrektur-Pass: Wenn ein fixierter Member (z.B. Snooze) seine Badzeit
-        // in den Slot des Nachfolgers schiebt, werden nachfolgende Bad-nutzende Members verschoben.
-        var forwardSchedules = Array(schedules.reversed())
+        // Vorwärts-Korrektur-Pass
+        var forwardLinear = Array(linearSchedules.reversed())
         var lastBathIndex = -1
-        for i in 0..<forwardSchedules.count {
-            let next = forwardSchedules[i]
+        for i in 0..<forwardLinear.count {
+            var next = forwardLinear[i]
             if next.member.isSimpleMode { continue }
 
             if lastBathIndex >= 0 {
-                let current = forwardSchedules[lastBathIndex]
-                let buffer = current.bufferAfter
-                let rawRequiredStart = current.bathroomEnd.adding(minutes: buffer)
-                let requiredNextStart = rawRequiredStart < current.bathroomEnd ? DateComponents(hour: 23, minute: 59) : rawRequiredStart
-
-                if next.wakeUpTime < requiredNextStart {
+                let current = forwardLinear[lastBathIndex]
+                let requiredNextStart = current.bathroomEndMin + current.bufferAfter
+                if next.wakeUpMin < requiredNextStart {
                     let shiftedWakeUp = requiredNextStart
                     let nextBathDuration = max(0, next.member.bathroomDurationMinutes)
-                    let rawShiftedEnd = shiftedWakeUp.adding(minutes: nextBathDuration)
-                    let shiftedBathroomEnd = rawShiftedEnd < shiftedWakeUp ? DateComponents(hour: 23, minute: 59) : rawShiftedEnd
+                    let shiftedBathroomEnd = shiftedWakeUp + nextBathDuration
 
                     if !hasSnoozeActive {
-                        let rawNextAllowedLatest = next.member.latestWakeUp.adding(minutes: shiftMinutes)
-                        let nextAllowedLatest = rawNextAllowedLatest < next.member.latestWakeUp ? DateComponents(hour: 23, minute: 59) : rawNextAllowedLatest
-                        if nextAllowedLatest < shiftedWakeUp || (next.member.leaveHomeTime != nil && next.member.leaveHomeTime! < shiftedBathroomEnd) {
+                        let nextAllowedLatest = min(2880, next.latestMin + shiftMinutes)
+                        if shiftedWakeUp > nextAllowedLatest || (next.leaveMin != nil && shiftedBathroomEnd > next.leaveMin!) {
                             isValid = false
                             if !includeInvalid {
                                 return FamilySchedule(memberSchedules: [], breakfastTime: nil, isValid: false, scheduleMessage: .noValidScheduleFound)
@@ -283,32 +288,27 @@ struct Scheduler {
                         }
                     }
 
-                    forwardSchedules[i] = MemberSchedule(
-                        member: next.member,
-                        wakeUpTime: shiftedWakeUp,
-                        bathroomStart: shiftedWakeUp,
-                        bathroomEnd: shiftedBathroomEnd,
-                        bufferAfter: next.bufferAfter
-                    )
+                    next.wakeUpMin = shiftedWakeUp
+                    next.bathroomStartMin = shiftedWakeUp
+                    next.bathroomEndMin = shiftedBathroomEnd
+                    forwardLinear[i] = next
                 }
             }
             lastBathIndex = i
         }
 
-        // Post-Validation Frühstück (bei Snooze tolerieren, da temporär)
-        if let bt = breakfastTime, isValid, !hasSnoozeActive {
-            for s in forwardSchedules {
+        // Post-Validation Frühstück
+        if let bStart = breakfastStartMin, isValid, !hasSnoozeActive {
+            for s in forwardLinear {
                 if s.member.wantsBreakfast && !s.member.isSimpleMode {
-                    let cutoff: DateComponents
+                    let cutoff: Int
                     if let dur = s.member.breakfastDurationMinutes, dur != breakfastDurationMinutes {
-                        let mStart = !breakfastEaters.isEmpty ? minLeaveForBreakfastEaters : DateComponents(hour: 8, minute: 0)
-                        let calculated = mStart.subtracting(minutes: dur)
-                        cutoff = mStart < calculated ? DateComponents(hour: 0, minute: 0) : calculated
+                        let mStart = !breakfastEaters.isEmpty ? minLeaveForBreakfastEatersMin : 8 * 60
+                        cutoff = max(0, mStart - dur)
                     } else {
-                        cutoff = bt
+                        cutoff = bStart
                     }
-
-                    if cutoff < s.bathroomEnd {
+                    if s.bathroomEndMin > cutoff {
                         isValid = false
                         if !includeInvalid {
                             return FamilySchedule(memberSchedules: [], breakfastTime: nil, isValid: false, scheduleMessage: .noValidScheduleFound)
@@ -318,15 +318,23 @@ struct Scheduler {
             }
         }
 
-        // Bei Snooze-bedingter Verschiebung: Plan als gültig markieren, da die
-        // Verschiebung temporär ist und kein User-Eingriff erforderlich ist.
         if hasSnoozeActive && !isValid {
             isValid = true
         }
 
+        let forwardSchedules = forwardLinear.map {
+            MemberSchedule(
+                member: $0.member,
+                wakeUpTime: fromLinearMinutes($0.wakeUpMin),
+                bathroomStart: fromLinearMinutes($0.bathroomStartMin),
+                bathroomEnd: fromLinearMinutes($0.bathroomEndMin),
+                bufferAfter: $0.bufferAfter
+            )
+        }
+
         return FamilySchedule(
             memberSchedules: forwardSchedules,
-            breakfastTime: breakfastTime,
+            breakfastTime: breakfastStartMin.map { fromLinearMinutes($0) },
             isValid: isValid,
             scheduleMessage: isValid ? .optimal : .noValidScheduleFound
         )

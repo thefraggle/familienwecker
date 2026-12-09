@@ -100,15 +100,18 @@ struct AppRouter: View {
             familyViewModel.checkSnoozeStatus()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            familyViewModel.updateAwakeState()
+            familyViewModel.checkAndResetMembers()
             familyViewModel.recalculateSchedule()
         }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name.NSSystemTimeZoneDidChange)) { _ in
+            familyViewModel.updateAwakeState()
+            familyViewModel.checkAndResetMembers()
             familyViewModel.recalculateSchedule()
         }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("recalculateScheduleFromIntent"))) { _ in
-            let isEnabled = UserDefaults.standard.object(forKey: "alarm_enabled") as? Bool ?? true
-            familyViewModel.isAlarmEnabled = isEnabled
-            familyViewModel.recalculateSchedule()
+            let isEnabled = UserDefaults.standard.object(forKey: "alarm_enabled") as? Bool ?? false
+            familyViewModel.setAlarmEnabled(isEnabled)
         }
         .fullScreenCover(isPresented: $appState.isRinging) {
             RingingView(

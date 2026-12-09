@@ -80,10 +80,25 @@ class Scheduler {
         )
     }
 
+    private fun toMinutes(time: LocalTime): Int = time.hour * 60 + time.minute
+
+    private fun fromLinearMinutes(minutes: Int): LocalTime {
+        val wrapped = ((minutes % 1440) + 1440) % 1440
+        return LocalTime(wrapped / 60, wrapped % 60)
+    }
+
     private fun extractConflictMessage(schedule: FamilySchedule): ScheduleMessage {
         // Findet das erste Mitglied, das den Check gerissen hat (wakeUpTime < earliestWakeUp)
         for (s in schedule.memberSchedules) {
-            if (s.wakeUpTime.isBefore(s.member.earliestWakeUp)) {
+            val earliestMin = toMinutes(s.member.earliestWakeUp)
+            var wakeMin = toMinutes(s.wakeUpTime)
+            val latestRaw = toMinutes(s.member.latestWakeUp)
+            // Bei Nachtschicht-Wrap (latest < earliest, z.B. 22:00..01:00) Zeiten < earliest ggf. dem Folgetag zuordnen,
+            // aber nur wenn nicht offensichtlich auf 00:00 geclampt wurde.
+            if (latestRaw < earliestMin && wakeMin <= latestRaw) {
+                wakeMin += 1440
+            }
+            if (wakeMin < earliestMin) {
                 return ScheduleMessage.MemberConflict(s.member.name)
             }
         }
@@ -97,130 +112,126 @@ class Scheduler {
         globalBufferMinutes: Long = 0,
         includeInvalid: Boolean = false
     ): FamilySchedule {
+        // Lineare Minuten ab 00:00 des Wecktags (0..2880), um Mitternachts-Überläufe bei Nachtschichten sauber abzubilden
+        fun memberLinearTimes(m: FamilyMember): Triple<Int, Int, Int?> {
+            val earliest = toMinutes(m.earliestWakeUp)
+            val rawLatest = toMinutes(m.latestWakeUp)
+            val latest = if (rawLatest < earliest) rawLatest + 1440 else rawLatest
+            val leave = m.leaveHomeTime?.let {
+                val lm = toMinutes(it)
+                if (lm < earliest) lm + 1440 else lm
+            }
+            return Triple(earliest, latest, leave)
+        }
+
         val breakfastEaters = orderedMembers.filter { it.wantsBreakfast && !it.isSimpleMode }
-        var breakfastTime: LocalTime? = null
-        var minLeaveForBreakfastEaters = LocalTime(23, 59)
+        var breakfastStartMin: Int? = null
+        var minLeaveForBreakfastEatersMin = 2880
 
         if (breakfastEaters.isNotEmpty()) {
             for (m in breakfastEaters) {
-                val naturalBathEnd = m.latestWakeUp.plusMinutes(m.bathroomDurationMinutes.coerceAtLeast(0))
-                val leave = m.leaveHomeTime ?: naturalBathEnd
-                if (leave.isBefore(minLeaveForBreakfastEaters)) {
-                    minLeaveForBreakfastEaters = leave
+                val (_, latest, leave) = memberLinearTimes(m)
+                val naturalBathEnd = latest + m.bathroomDurationMinutes.coerceAtLeast(0).toInt()
+                val effectiveLeave = leave ?: naturalBathEnd
+                if (effectiveLeave < minLeaveForBreakfastEatersMin) {
+                    minLeaveForBreakfastEatersMin = effectiveLeave
                 }
             }
-            // Safety-Guard: Verhindert Mitternachts-Überlauf (negative Zeit bzw. Sprung zurück zum Vortag).
-            // Unterstützt auch frühe Schichten (z. B. vor 04:00 Uhr).
-            val startTime = minLeaveForBreakfastEaters
-            val calculatedBreakfast = startTime.minusMinutes(breakfastDurationMinutes)
-            breakfastTime = if (calculatedBreakfast.isAfter(startTime)) {
-                // minusMinutes-Wraparound über Mitternacht aufgetreten → auf 00:00 clampen
-                LocalTime(0, 0)
-            } else {
-                calculatedBreakfast
-            }
+            // Clamp auf >= 0 (verhindert Unterlauf in den Vortag bei sehr frühen Schichten)
+            breakfastStartMin = maxOf(0, minLeaveForBreakfastEatersMin - breakfastDurationMinutes.toInt())
         }
 
-        val schedules = mutableListOf<ScheduleResult>()
-        var currentLatestBathroomEndTime = LocalTime(23, 59)
+        data class LinearSchedule(
+            val member: FamilyMember,
+            var wakeUpMin: Int,
+            var bathroomStartMin: Int,
+            var bathroomEndMin: Int,
+            val bufferAfter: Long,
+            val earliestMin: Int,
+            val latestMin: Int,
+            val leaveMin: Int?
+        )
+
+        val linearSchedules = mutableListOf<LinearSchedule>()
+        var currentLatestBathroomEndMin = 2880
         var isValid = true
 
         for (index in orderedMembers.indices.reversed()) {
             val member = orderedMembers[index]
+            val (earliestMin, latestMin, leaveMin) = memberLinearTimes(member)
+
             if (member.isSimpleMode) {
-                val wakeUpTime = member.latestWakeUp
-                schedules.add(
-                    ScheduleResult(
+                linearSchedules.add(
+                    LinearSchedule(
                         member = member,
-                        wakeUpTime = wakeUpTime,
-                        bathroomStartTime = wakeUpTime,
-                        bathroomEndTime = wakeUpTime,
-                        bufferAfter = 0L
+                        wakeUpMin = latestMin,
+                        bathroomStartMin = latestMin,
+                        bathroomEndMin = latestMin,
+                        bufferAfter = 0L,
+                        earliestMin = earliestMin,
+                        latestMin = latestMin,
+                        leaveMin = leaveMin
                     )
                 )
                 continue
             }
 
-            val rawAllowedLatest = member.latestWakeUp.plusMinutes(shiftToleranceMinutes.toLong())
-            val allowedLatestWakeUp = if (rawAllowedLatest.isBefore(member.latestWakeUp)) LocalTime(23, 59) else rawAllowedLatest
-            val rawAllowedEarliest = member.earliestWakeUp.minusMinutes(shiftToleranceMinutes.toLong())
-            val allowedEarliestWakeUp = if (rawAllowedEarliest.isAfter(member.earliestWakeUp)) LocalTime(0, 0) else rawAllowedEarliest
+            val allowedLatestMin = minOf(2880, latestMin + shiftToleranceMinutes)
+            val allowedEarliestMin = maxOf(0, earliestMin - shiftToleranceMinutes)
 
             // Fixierte Weckzeit (z.B. durch Snooze oder 0-Minuten-Fenster): earliestWakeUp == latestWakeUp
-            // → Weckzeit direkt verwenden, Constraint an Vorgänger weitergeben
             val isFixed = member.earliestWakeUp == member.latestWakeUp
             val isMemberSnoozed = member.snoozeUntil != null
 
-            val bathDuration = member.bathroomDurationMinutes.coerceAtLeast(0)
-            val rawMaxBathroomEnd = allowedLatestWakeUp.plusMinutes(bathDuration)
-            var maxAllowedBathroomEnd = if (rawMaxBathroomEnd.isBefore(allowedLatestWakeUp)) LocalTime(23, 59) else rawMaxBathroomEnd
+            val bathDuration = member.bathroomDurationMinutes.coerceAtLeast(0).toInt()
+            var maxAllowedBathroomEndMin = minOf(currentLatestBathroomEndMin, allowedLatestMin + bathDuration)
 
-            if (currentLatestBathroomEndTime.isBefore(maxAllowedBathroomEnd)) {
-                maxAllowedBathroomEnd = currentLatestBathroomEndTime
-            }
-
-            if (member.wantsBreakfast && breakfastTime != null) {
-                // Individuelle Frühstücksdauer berücksichtigen (Fallback: globaler/übergebener Wert)
-                val effectiveDuration = member.breakfastDurationMinutes ?: breakfastDurationMinutes
-                val memberBreakfastStart = if (effectiveDuration == breakfastDurationMinutes) {
-                    breakfastTime
+            if (member.wantsBreakfast && breakfastStartMin != null) {
+                val effectiveDuration = (member.breakfastDurationMinutes ?: breakfastDurationMinutes).toInt()
+                val memberBreakfastStart = if (effectiveDuration == breakfastDurationMinutes.toInt()) {
+                    breakfastStartMin
                 } else {
-                    val mStart = if (breakfastEaters.isNotEmpty()) minLeaveForBreakfastEaters else LocalTime(8, 0)
-                    val calculated = mStart.minusMinutes(effectiveDuration)
-                    if (calculated.isAfter(mStart)) LocalTime(0, 0) else calculated
+                    val mStart = if (breakfastEaters.isNotEmpty()) minLeaveForBreakfastEatersMin else 8 * 60
+                    maxOf(0, mStart - effectiveDuration)
                 }
-
-                if (!memberBreakfastStart.isAfter(maxAllowedBathroomEnd)) {
-                    maxAllowedBathroomEnd = memberBreakfastStart
+                if (memberBreakfastStart <= maxAllowedBathroomEndMin) {
+                    maxAllowedBathroomEndMin = memberBreakfastStart
                 }
             }
 
-            val leaveTime = member.leaveHomeTime
-            if (leaveTime != null && leaveTime.isBefore(maxAllowedBathroomEnd)) {
-                maxAllowedBathroomEnd = leaveTime
+            if (leaveMin != null && leaveMin < maxAllowedBathroomEndMin) {
+                maxAllowedBathroomEndMin = leaveMin
             }
 
-            // Bei fixierter Weckzeit: exakt diese Zeit verwenden, Badende daraus berechnen
-            val wakeUpTime: LocalTime
-            val bathroomEnd: LocalTime
+            val wakeUpMin: Int
+            val bathroomEndMin: Int
             if (isFixed) {
-                wakeUpTime = member.latestWakeUp
-                val rawEnd = wakeUpTime.plusMinutes(bathDuration)
-                bathroomEnd = if (rawEnd.isBefore(wakeUpTime)) LocalTime(23, 59) else rawEnd
-                // Wenn ein fixierter Member (kein Snooze!) seinen Bad-Slot nach maxAllowedBathroomEnd beendet → Konflikt
-                if (!isMemberSnoozed && bathroomEnd.isAfter(maxAllowedBathroomEnd)) {
+                wakeUpMin = latestMin
+                bathroomEndMin = wakeUpMin + bathDuration
+                if (!isMemberSnoozed && bathroomEndMin > maxAllowedBathroomEndMin) {
                     if (!includeInvalid) {
                         return FamilySchedule(emptyList(), null, false, ScheduleMessage.NoValidScheduleFound)
                     }
                     isValid = false
                 }
             } else {
-                val rawWake = maxAllowedBathroomEnd.minusMinutes(bathDuration)
-                wakeUpTime = if (rawWake.isAfter(maxAllowedBathroomEnd)) LocalTime(0, 0) else rawWake
-                bathroomEnd = maxAllowedBathroomEnd
+                wakeUpMin = maxOf(0, maxAllowedBathroomEndMin - bathDuration)
+                bathroomEndMin = maxAllowedBathroomEndMin
             }
 
-            if (!isFixed && wakeUpTime.isBefore(allowedEarliestWakeUp)) {
+            if (!isFixed && wakeUpMin < allowedEarliestMin) {
                 if (!includeInvalid) {
                     return FamilySchedule(emptyList(), null, false, ScheduleMessage.NoValidScheduleFound)
                 }
                 isValid = false
             }
 
-            // Der Puffer nach diesem Mitglied bestimmt den Abstand zum Nachfolgenden.
-            // Wenn es kein nachfolgendes Mitglied gibt (letztes Element), ist der Puffer 0.
-            // dayProfiles enthält nach resolveEffectiveMember() nur 1 Entry (den aktuellen Wochentag),
-            // daher ist firstOrNull() hier korrekt und liefert immer das richtige Tagesprofil.
             val effectiveBuffer = if (index < orderedMembers.lastIndex) {
                 member.dayProfiles?.values?.firstOrNull()?.bufferMinutes ?: globalBufferMinutes
             } else {
                 0L
             }
 
-            // Für den nächsten Schritt (das vorhergehende Bad-Mitglied) ziehen wir den Puffer
-            // des vorhergehenden Bad-Mitglieds von unserer Wakeup-Zeit ab.
-            // Falls direkte Vorgänger im Simple Mode sind, suchen wir rückwärts nach dem
-            // nächsten tatsächlichen Bad-Nutzer, damit dessen Puffer nicht verloren geht.
             val prevBuffer = if (index > 0) {
                 var buffer = 0L
                 for (p in (index - 1) downTo 0) {
@@ -235,49 +246,41 @@ class Scheduler {
                 0L
             }
 
-            schedules.add(
-                ScheduleResult(
+            linearSchedules.add(
+                LinearSchedule(
                     member = member,
-                    wakeUpTime = wakeUpTime,
-                    bathroomStartTime = wakeUpTime,
-                    bathroomEndTime = bathroomEnd,
-                    bufferAfter = effectiveBuffer
+                    wakeUpMin = wakeUpMin,
+                    bathroomStartMin = wakeUpMin,
+                    bathroomEndMin = bathroomEndMin,
+                    bufferAfter = effectiveBuffer,
+                    earliestMin = earliestMin,
+                    latestMin = latestMin,
+                    leaveMin = leaveMin
                 )
             )
-            val rawPrevEnd = wakeUpTime.minusMinutes(prevBuffer)
-            currentLatestBathroomEndTime = if (rawPrevEnd.isAfter(wakeUpTime)) LocalTime(0, 0) else rawPrevEnd
+            currentLatestBathroomEndMin = maxOf(0, wakeUpMin - prevBuffer.toInt())
         }
 
-        // Prüfe ob ein Snooze aktiv ist – nur bei echtem Snooze werden temporäre Verschiebungen toleriert
         val hasSnoozeActive = orderedMembers.any { !it.isSimpleMode && it.snoozeUntil != null }
 
-        // Vorwärts-Korrektur-Pass: Wenn ein fixierter Member (z.B. Snooze) seine Badzeit
-        // in den Slot des Nachfolgers schiebt, müssen nachfolgende Bad-nutzende Members nach hinten
-        // verschoben werden. schedules ist hier noch reversed (letzter Member zuerst).
-        val forwardSchedules = schedules.reversed().toMutableList()
+        // Vorwärts-Korrektur-Pass
+        val forwardLinear = linearSchedules.reversed().toMutableList()
         var lastBathIndex = -1
-        for (i in forwardSchedules.indices) {
-            val next = forwardSchedules[i]
+        for (i in forwardLinear.indices) {
+            val next = forwardLinear[i]
             if (next.member.isSimpleMode) continue
 
             if (lastBathIndex >= 0) {
-                val current = forwardSchedules[lastBathIndex]
-                val buffer = current.bufferAfter
-                val rawRequiredStart = current.bathroomEndTime.plusMinutes(buffer)
-                val requiredNextStart = if (rawRequiredStart.isBefore(current.bathroomEndTime)) LocalTime(23, 59) else rawRequiredStart
-
-                // Wenn der nachfolgende Member vor dem Ende des aktuellen (+ Puffer) startet → verschieben
-                if (next.wakeUpTime.isBefore(requiredNextStart)) {
+                val current = forwardLinear[lastBathIndex]
+                val requiredNextStart = current.bathroomEndMin + current.bufferAfter.toInt()
+                if (next.wakeUpMin < requiredNextStart) {
                     val shiftedWakeUp = requiredNextStart
-                    val nextBathDuration = next.member.bathroomDurationMinutes.coerceAtLeast(0)
-                    val rawShiftedEnd = shiftedWakeUp.plusMinutes(nextBathDuration)
-                    val shiftedBathroomEnd = if (rawShiftedEnd.isBefore(shiftedWakeUp)) LocalTime(23, 59) else rawShiftedEnd
+                    val nextBathDuration = next.member.bathroomDurationMinutes.coerceAtLeast(0).toInt()
+                    val shiftedBathroomEnd = shiftedWakeUp + nextBathDuration
 
                     if (!hasSnoozeActive) {
-                        val rawNextAllowedLatest = next.member.latestWakeUp.plusMinutes(shiftToleranceMinutes.toLong())
-                        val nextAllowedLatest = if (rawNextAllowedLatest.isBefore(next.member.latestWakeUp)) LocalTime(23, 59) else rawNextAllowedLatest
-                        val nextLeave = next.member.leaveHomeTime
-                        if (shiftedWakeUp.isAfter(nextAllowedLatest) || (nextLeave != null && shiftedBathroomEnd.isAfter(nextLeave))) {
+                        val nextAllowedLatest = minOf(2880, next.latestMin + shiftToleranceMinutes)
+                        if (shiftedWakeUp > nextAllowedLatest || (next.leaveMin != null && shiftedBathroomEnd > next.leaveMin)) {
                             isValid = false
                             if (!includeInvalid) {
                                 return FamilySchedule(emptyList(), null, false, ScheduleMessage.NoValidScheduleFound)
@@ -285,28 +288,25 @@ class Scheduler {
                         }
                     }
 
-                    forwardSchedules[i] = next.copy(
-                        wakeUpTime = shiftedWakeUp,
-                        bathroomStartTime = shiftedWakeUp,
-                        bathroomEndTime = shiftedBathroomEnd
-                    )
+                    next.wakeUpMin = shiftedWakeUp
+                    next.bathroomStartMin = shiftedWakeUp
+                    next.bathroomEndMin = shiftedBathroomEnd
                 }
             }
             lastBathIndex = i
         }
 
-        // Post-Validation (auf korrigierte Schedules) – bei Snooze tolerieren, da temporär
-        if (breakfastTime != null && isValid && !hasSnoozeActive) {
-            for (s in forwardSchedules) {
+        // Post-Validation Frühstück
+        if (breakfastStartMin != null && isValid && !hasSnoozeActive) {
+            for (s in forwardLinear) {
                 if (s.member.wantsBreakfast && !s.member.isSimpleMode) {
                     val cutoff = if (s.member.breakfastDurationMinutes != null && s.member.breakfastDurationMinutes != breakfastDurationMinutes) {
-                        val mStart = if (breakfastEaters.isNotEmpty()) minLeaveForBreakfastEaters else LocalTime(8, 0)
-                        val calculated = mStart.minusMinutes(s.member.breakfastDurationMinutes)
-                        if (calculated.isAfter(mStart)) LocalTime(0, 0) else calculated
+                        val mStart = if (breakfastEaters.isNotEmpty()) minLeaveForBreakfastEatersMin else 8 * 60
+                        maxOf(0, mStart - s.member.breakfastDurationMinutes.toInt())
                     } else {
-                        breakfastTime
+                        breakfastStartMin
                     }
-                    if (s.bathroomEndTime.isAfter(cutoff)) {
+                    if (s.bathroomEndMin > cutoff) {
                         isValid = false
                         if (!includeInvalid) return FamilySchedule(emptyList(), null, false, ScheduleMessage.NoValidScheduleFound)
                     }
@@ -314,15 +314,23 @@ class Scheduler {
             }
         }
 
-        // Bei Snooze-bedingter Verschiebung: Plan als gültig markieren, da die
-        // Verschiebung temporär ist und kein User-Eingriff erforderlich ist.
         if (hasSnoozeActive && !isValid) {
             isValid = true
         }
 
+        val forwardSchedules = forwardLinear.map {
+            ScheduleResult(
+                member = it.member,
+                wakeUpTime = fromLinearMinutes(it.wakeUpMin),
+                bathroomStartTime = fromLinearMinutes(it.bathroomStartMin),
+                bathroomEndTime = fromLinearMinutes(it.bathroomEndMin),
+                bufferAfter = it.bufferAfter
+            )
+        }
+
         return FamilySchedule(
             memberSchedules = forwardSchedules,
-            breakfastTime = breakfastTime,
+            breakfastTime = breakfastStartMin?.let(::fromLinearMinutes),
             isValid = isValid,
             scheduleMessage = if (isValid) ScheduleMessage.OptimalPlan else ScheduleMessage.NoValidScheduleFound
         )

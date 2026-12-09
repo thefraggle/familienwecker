@@ -11,11 +11,14 @@ import de.familienwecker.famwake.R
 import de.familienwecker.famwake.alarm.AlarmBackupPrefs
 import de.familienwecker.famwake.alarm.AlarmScheduler
 import de.familienwecker.famwake.model.toKmpLocalDateTime
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toLocalDateTime
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -62,35 +65,108 @@ class FamWakeTileService : TileService() {
             }
         } else {
             AlarmBackupPrefs.setEnabled(this, true)
-            // Wenn Wecker wieder aktiviert wird: Backup-Alarm direkt reaktivieren
-            val savedMillis = AlarmBackupPrefs.getWakeUpMillis(this)
-            val memberName = AlarmBackupPrefs.getMemberName(this) ?: ""
-            val soundUri = AlarmBackupPrefs.getSoundUri(this)
-            if (memberId != null && savedMillis > 0L) {
-                val zone = ZoneId.systemDefault()
-                val savedDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(savedMillis), zone)
-                val alarmTime = savedDateTime.toLocalTime()
-                val now = LocalDateTime.now(zone)
-                val targetKmpDateTime = de.familienwecker.famwake.algorithm.NextAlarmCalculator.calculateNextAlarmFromSavedTime(
-                    alarmTime = kotlinx.datetime.LocalTime(alarmTime.hour, alarmTime.minute, alarmTime.second),
-                    now = now.toKmpLocalDateTime()
-                )
-                scheduler.scheduleWakeUp(
-                    wakeUpTime = targetKmpDateTime,
-                    memberId = memberId,
-                    memberName = memberName,
-                    soundUri = soundUri
-                )
+            // Room + AlarmPlanner nutzen, damit auch nach vorherigem App-Off (Backup == 0L)
+            // oder zwischenzeitlichen Planänderungen der exakte nächste Wecker geplant wird.
+            if (memberId != null) {
+                val appContext = applicationContext
+                serviceScope.launch(Dispatchers.IO) {
+                    try {
+                        val members = app.memberRepository.members.first()
+                        var scheduledOk = false
+                        if (members.isNotEmpty()) {
+                            val tz = kotlinx.datetime.TimeZone.currentSystemDefault()
+                            val nowKmp = kotlinx.datetime.Clock.System.now().toLocalDateTime(tz)
+                            val globalBuffer = AlarmBackupPrefs.getGlobalBufferMinutes(appContext)
+                            val isAwake = app.appSettings.isAwakeTodayEffective()
+                            val plan = de.familienwecker.famwake.algorithm.AlarmPlanner.planSchedules(
+                                members = members,
+                                myMemberId = memberId,
+                                selectedDate = null,
+                                globalBufferMinutes = globalBuffer,
+                                vacationUntil = app.appSettings.vacationUntil.value,
+                                isAwakeToday = isAwake,
+                                now = nowKmp,
+                                timeZone = tz
+                            )
+                            val decision = de.familienwecker.famwake.algorithm.AlarmPlanner.decideAlarmAction(
+                                schedule = plan.deviceSchedule,
+                                myMemberId = memberId,
+                                isAwakeToday = isAwake,
+                                vacationUntil = app.appSettings.vacationUntil.value,
+                                snoozeUntil = null,
+                                now = nowKmp,
+                                timeZone = tz
+                            )
+                            when (decision) {
+                                is de.familienwecker.famwake.algorithm.AlarmDecision.ScheduleRegular -> {
+                                    scheduledOk = scheduler.scheduleWakeUp(
+                                        wakeUpTime = decision.wakeUpTime,
+                                        memberId = decision.memberId,
+                                        memberName = decision.memberName,
+                                        soundUri = app.appSettings.alarmSoundUri.value
+                                    )
+                                }
+                                is de.familienwecker.famwake.algorithm.AlarmDecision.KeepGracePeriod,
+                                is de.familienwecker.famwake.algorithm.AlarmDecision.CancelAll -> {
+                                    scheduledOk = true
+                                }
+                                is de.familienwecker.famwake.algorithm.AlarmDecision.ScheduleSnooze -> {
+                                    scheduledOk = scheduler.scheduleWakeUp(
+                                        wakeUpTime = decision.wakeUpTime,
+                                        memberId = decision.memberId,
+                                        memberName = decision.memberName,
+                                        soundUri = app.appSettings.alarmSoundUri.value,
+                                        isSnooze = true
+                                    )
+                                }
+                            }
+                        } else {
+                            // Fallback auf Backup, falls Room noch leer
+                            val savedMillis = AlarmBackupPrefs.getWakeUpMillis(appContext)
+                            val memberName = AlarmBackupPrefs.getMemberName(appContext) ?: ""
+                            val soundUri = AlarmBackupPrefs.getSoundUri(appContext)
+                            if (savedMillis > 0L) {
+                                val zone = ZoneId.systemDefault()
+                                val savedDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(savedMillis), zone)
+                                val alarmTime = savedDateTime.toLocalTime()
+                                val now = LocalDateTime.now(zone)
+                                val targetKmpDateTime = de.familienwecker.famwake.algorithm.NextAlarmCalculator.calculateNextAlarmFromSavedTime(
+                                    alarmTime = kotlinx.datetime.LocalTime(alarmTime.hour, alarmTime.minute, alarmTime.second),
+                                    now = now.toKmpLocalDateTime()
+                                )
+                                scheduledOk = scheduler.scheduleWakeUp(
+                                    wakeUpTime = targetKmpDateTime,
+                                    memberId = memberId,
+                                    memberName = memberName,
+                                    soundUri = soundUri
+                                )
+                            } else {
+                                scheduledOk = true
+                            }
+                        }
+                        if (!scheduledOk) {
+                            app.appSettings.setAlarmEnabled(false)
+                            AlarmBackupPrefs.setEnabled(appContext, false)
+                            kotlinx.coroutines.withContext(Dispatchers.Main) { updateTileState() }
+                        }
+                    } catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { /* Best-effort tile schedule */ }
+                }
             }
         }
 
-        // Firestore Update im Hintergrund (sofern online und familyId vorhanden)
+        // Firestore Update im Hintergrund (sofern online, familyId vorhanden und nicht local-only)
         val familyId = app.appSettings.familyId.value
-        if (familyId != null && memberId != null) {
+        val currentUid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+        if (familyId != null && memberId != null && !app.appSettings.isLocalOnlyFamily.value) {
             serviceScope.launch(Dispatchers.IO) {
                 try {
+                    if (currentUid != null) {
+                        app.firebaseRepository.setUserActionMeta(currentUid, familyId)
+                    }
                     app.firebaseRepository.updateDeviceAlarmEnabled(familyId, memberId, newEnabled)
-                } catch (_: Exception) { /* Best-effort sync */ }
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { /* Best-effort sync */ }
             }
         }
 

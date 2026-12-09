@@ -9,7 +9,9 @@ data class MemberAlarmBackup(
     val soundUri: String?,
     val wakeUpMillis: Long,
     val snoozeUntilMillis: Long = 0L,
-    val snoozeCount: Int = 0
+    val snoozeCount: Int = 0,
+    val localTimeStr: String? = null,
+    val targetDateStr: String? = null
 )
 
 /**
@@ -42,11 +44,14 @@ object AlarmBackupPrefs {
     private const val KEY_SNOOZE_UNTIL = "alarm_snooze_until"
     private const val KEY_SNOOZE_COUNT = "alarm_snooze_count"
     private const val KEY_GLOBAL_BUFFER_MINUTES = "global_buffer_minutes"
+    private const val KEY_AWAKE_TODAY_DATE = "alarm_awake_today_date"
 
     // Member-spezifische Key-Generatoren
     private fun keyMemberName(id: String) = "alarm_name_$id"
     private fun keySoundUri(id: String) = "alarm_sound_$id"
     private fun keyWakeMillis(id: String) = "alarm_millis_$id"
+    private fun keyLocalTime(id: String) = "alarm_localtime_$id"
+    private fun keyTargetDate(id: String) = "alarm_targetdate_$id"
     private fun keySnoozeUntil(id: String) = "alarm_snooze_until_$id"
     private fun keySnoozeCount(id: String) = "alarm_snooze_count_$id"
 
@@ -67,11 +72,20 @@ object AlarmBackupPrefs {
             val currentMembers = p.getStringSet(KEY_ACTIVE_MEMBERS, emptySet())?.toMutableSet() ?: mutableSetOf()
             currentMembers.add(memberId)
 
+            val ldt = java.time.LocalDateTime.ofInstant(
+                java.time.Instant.ofEpochMilli(wakeUpMillis),
+                java.time.ZoneId.systemDefault()
+            )
+            val localTimeStr = String.format(java.util.Locale.US, "%02d:%02d", ldt.hour, ldt.minute)
+            val targetDateStr = ldt.toLocalDate().toString()
+
             p.edit().apply {
                 putStringSet(KEY_ACTIVE_MEMBERS, currentMembers)
                 putString(keyMemberName(memberId), memberName)
                 putString(keySoundUri(memberId), soundUri)
                 putLong(keyWakeMillis(memberId), wakeUpMillis)
+                putString(keyLocalTime(memberId), localTimeStr)
+                putString(keyTargetDate(memberId), targetDateStr)
                 // Legacy-Keys synchron halten
                 putString(KEY_MEMBER_ID, memberId)
                 putString(KEY_MEMBER_NAME, memberName)
@@ -99,6 +113,8 @@ object AlarmBackupPrefs {
                 remove(keyMemberName(memberId))
                 remove(keySoundUri(memberId))
                 remove(keyWakeMillis(memberId))
+                remove(keyLocalTime(memberId))
+                remove(keyTargetDate(memberId))
                 remove(keySnoozeUntil(memberId))
                 remove(keySnoozeCount(memberId))
                 putStringSet(KEY_ACTIVE_MEMBERS, currentMembers)
@@ -168,10 +184,34 @@ object AlarmBackupPrefs {
                     soundUri = sound,
                     wakeUpMillis = millis,
                     snoozeUntilMillis = snoozeUntil,
-                    snoozeCount = snoozeCount
+                    snoozeCount = snoozeCount,
+                    localTimeStr = p.getString(keyLocalTime(id), null),
+                    targetDateStr = p.getString(keyTargetDate(id), null)
                 )
             } else null
         }
+    }
+
+    fun setAwakeTodayDate(context: Context, dateStr: String?) {
+        try {
+            prefs(context).edit().apply {
+                if (dateStr == null) remove(KEY_AWAKE_TODAY_DATE) else putString(KEY_AWAKE_TODAY_DATE, dateStr)
+                apply()
+            }
+        } catch (_: Exception) {}
+    }
+
+    fun getAwakeTodayDate(context: Context): String? =
+        try {
+            prefs(context).getString(KEY_AWAKE_TODAY_DATE, null)
+        } catch (_: Exception) {
+            null
+        }
+
+    fun clearAll(context: Context) {
+        try {
+            prefs(context).edit().clear().apply()
+        } catch (_: Exception) {}
     }
 
     fun setEnabled(context: Context, enabled: Boolean) {
@@ -182,7 +222,9 @@ object AlarmBackupPrefs {
                 apply()
             }
         } catch (e: Exception) {
-            android.util.Log.e("AlarmBackupPrefs", "Fehler beim Setzen von enabled=$enabled: ${e.message}")
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                android.util.Log.e("AlarmBackupPrefs", "Fehler beim Setzen von enabled=$enabled: ${e.message}")
+            }
         }
     }
 

@@ -29,19 +29,19 @@ final class SchedulerTests: XCTestCase {
         )
     }
 
-    func testEmptyMembers_returnsNoActiveSchedule() {
+    func testEmptyMembers_returnsNoActiveMembers() {
         let result = scheduler.calculateIdealSchedule(members: [])
         XCTAssertTrue(result.memberSchedules.isEmpty)
-        XCTAssertEqual(result.scheduleMessage, .noActiveSchedule)
+        XCTAssertEqual(result.scheduleMessage, .noActiveMembers)
     }
 
-    func testAllPaused_returnsNoActiveSchedule() {
+    func testAllPaused_returnsNoActiveMembers() {
         let members = [
             makeMember(id: "m1", isPaused: true),
             makeMember(id: "m2", isPaused: true)
         ]
         let result = scheduler.calculateIdealSchedule(members: members)
-        XCTAssertEqual(result.scheduleMessage, .noActiveSchedule)
+        XCTAssertEqual(result.scheduleMessage, .noActiveMembers)
     }
 
     func testSingleMember_producesOptimalSchedule() {
@@ -243,6 +243,114 @@ final class SchedulerTests: XCTestCase {
 
         XCTAssertEqual(result.breakfastTime?.hour, 7)
         XCTAssertEqual(result.breakfastTime?.minute, 25)
+    }
+
+    func testNightShiftMidnightWrap_preservesWakeUpAndIsValid() {
+        let m = makeMember(
+            id: "m1",
+            name: "NightOwl",
+            earliest: (22, 0),
+            latest: (23, 0),
+            duration: 30,
+            breakfast: false,
+            leave: (0, 15)
+        )
+        let result = scheduler.calculateIdealSchedule(members: [m])
+        XCTAssertTrue(result.isValid)
+        XCTAssertEqual(result.scheduleMessage, .optimal)
+        XCTAssertEqual(result.memberSchedules.first?.wakeUpTime.hour, 23)
+        XCTAssertEqual(result.memberSchedules.first?.wakeUpTime.minute, 0)
+        XCTAssertEqual(result.memberSchedules.first?.bathroomEnd.hour, 23)
+        XCTAssertEqual(result.memberSchedules.first?.bathroomEnd.minute, 30)
+    }
+
+    func testCrossPlatformSchedulerVectors() throws {
+        let testFile = URL(fileURLWithPath: #filePath)
+        let repoRoot = testFile.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let vectorsURL = repoRoot.appendingPathComponent("test-vectors/scheduler_cases.json")
+        guard FileManager.default.fileExists(atPath: vectorsURL.path) else {
+            return
+        }
+        let data = try Data(contentsOf: vectorsURL)
+        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let cases = json?["cases"] as? [[String: Any]] ?? []
+        XCTAssertFalse(cases.isEmpty)
+
+        func parseTime(_ str: String) -> DateComponents {
+            let parts = str.split(separator: ":").compactMap { Int($0) }
+            return DateComponents(hour: parts[0], minute: parts[1])
+        }
+
+        func fmt(_ dc: DateComponents) -> String {
+            String(format: "%02d:%02d", dc.hour ?? 0, dc.minute ?? 0)
+        }
+
+        func msgName(_ msg: ScheduleMessage) -> String {
+            switch msg {
+            case .optimal: return "OptimalPlan"
+            case .noActiveMembers: return "NoActiveMembers"
+            case .noActiveSchedule: return "NoActiveSchedule"
+            case .memberConflict: return "MemberConflict"
+            case .noValidScheduleFound: return "NoValidScheduleFound"
+            case .bufferReduced: return "BufferReduced"
+            case .timeAdjusted: return "TimeAdjusted"
+            case .breakfastReduced: return "BreakfastReduced"
+            case .breakfastAndTimeAdjusted: return "BreakfastAndTimeAdjusted"
+            case .memberLimitExceeded: return "MemberLimitExceeded"
+            }
+        }
+
+        for c in cases {
+            let name = c["name"] as? String ?? ""
+            let breakfastDur = c["breakfastDurationMinutes"] as? Int ?? 30
+            let bufferMin = c["globalBufferMinutes"] as? Int ?? 0
+            let membersArr = c["members"] as? [[String: Any]] ?? []
+            let members: [FamilyMember] = membersArr.map { m in
+                let earliest = parseTime(m["earliestWakeUp"] as? String ?? "06:00")
+                let latest = parseTime(m["latestWakeUp"] as? String ?? "07:30")
+                let leave = (m["leaveHomeTime"] as? String).map(parseTime)
+                var member = FamilyMember(
+                    id: m["id"] as? String ?? "",
+                    name: m["name"] as? String ?? "",
+                    earliestWakeUp: earliest,
+                    latestWakeUp: latest,
+                    bathroomDurationMinutes: m["bathroomDurationMinutes"] as? Int ?? 20,
+                    wantsBreakfast: m["wantsBreakfast"] as? Bool ?? false,
+                    leaveHomeTime: leave,
+                    isPaused: m["isPaused"] as? Bool ?? false,
+                    isSimpleMode: m["isSimpleMode"] as? Bool ?? false
+                )
+                if m["hasSnooze"] as? Bool == true {
+                    member.snoozeUntil = Date()
+                }
+                return member
+            }
+
+            let result = scheduler.calculateIdealSchedule(
+                members: members,
+                breakfastDurationMinutes: breakfastDur,
+                globalBufferMinutes: bufferMin
+            )
+            let expected = c["expected"] as? [String: Any] ?? [:]
+            XCTAssertEqual(result.isValid, expected["isValid"] as? Bool, "[\(name)] isValid")
+            XCTAssertEqual(msgName(result.scheduleMessage), expected["scheduleMessage"] as? String, "[\(name)] message")
+            let expBreakfast = expected["breakfastTime"] as? String
+            XCTAssertEqual(result.breakfastTime.map(fmt), expBreakfast, "[\(name)] breakfastTime")
+
+            let expSchedules = expected["memberSchedules"] as? [[String: Any]] ?? []
+            XCTAssertEqual(result.memberSchedules.count, expSchedules.count, "[\(name)] count")
+            for exp in expSchedules {
+                let mid = exp["memberId"] as? String ?? ""
+                let actual = result.memberSchedules.first { $0.member.id == mid }
+                XCTAssertNotNil(actual, "[\(name)] missing \(mid)")
+                if let actual {
+                    XCTAssertEqual(fmt(actual.wakeUpTime), exp["wakeUpTime"] as? String, "[\(name)] wakeUp \(mid)")
+                    XCTAssertEqual(fmt(actual.bathroomStart), exp["bathroomStartTime"] as? String, "[\(name)] bathStart \(mid)")
+                    XCTAssertEqual(fmt(actual.bathroomEnd), exp["bathroomEndTime"] as? String, "[\(name)] bathEnd \(mid)")
+                    XCTAssertEqual(actual.bufferAfter, exp["bufferAfter"] as? Int ?? 0, "[\(name)] buffer \(mid)")
+                }
+            }
+        }
     }
 }
 

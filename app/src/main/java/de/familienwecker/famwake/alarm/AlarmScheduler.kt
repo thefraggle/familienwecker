@@ -73,7 +73,20 @@ class AlarmScheduler(private val context: Context) : AlarmPlatformScheduler {
 
         val timeInMillis = wakeUpTime.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
         val alarmClockInfo = AlarmManager.AlarmClockInfo(timeInMillis, showIntent)
-        alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
+        try {
+            alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
+        } catch (e: SecurityException) {
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                android.util.Log.w("AlarmScheduler", "SecurityException bei setAlarmClock: ${e.message}")
+            }
+            onPermissionDenied?.invoke()
+            return false
+        } catch (e: IllegalStateException) {
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                android.util.Log.w("AlarmScheduler", "IllegalStateException bei setAlarmClock: ${e.message}")
+            }
+            return false
+        }
 
         // Backup in plain SharedPreferences – lesbar auch vor erstem Unlock nach Reboot
         if (persistBackup) {
@@ -117,7 +130,13 @@ class AlarmScheduler(private val context: Context) : AlarmPlatformScheduler {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        alarmManager.cancel(pendingIntent)
+        try {
+            alarmManager.cancel(pendingIntent)
+        } catch (e: Exception) {
+            if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                android.util.Log.w("AlarmScheduler", "cancelWakeUp fehlgeschlagen: ${e.message}")
+            }
+        }
 
         // Backup-Eintrag gezielt löschen (Snooze vs. Hauptwecker trennen)
         if (clearBackup) {

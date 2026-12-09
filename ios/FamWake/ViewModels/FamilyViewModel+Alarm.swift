@@ -77,32 +77,22 @@ extension FamilyViewModel {
 
         let effectiveUiMembers = rawMembers
             .map { resolveEffectiveMember($0, forDate: uiTargetDate) }
-            .sorted { ($0.sequenceOrder, $0.createdAt ?? 0, $0.id) < ($1.sequenceOrder, $1.createdAt ?? 0, $1.id) }
+            .sorted {
+                let dow = cal.component(.weekday, from: uiTargetDate) == 1 ? 7 : cal.component(.weekday, from: uiTargetDate) - 1
+                let o1 = $0.dayProfiles?[dow]?.sequenceOrder ?? $0.sequenceOrder
+                let o2 = $1.dayProfiles?[dow]?.sequenceOrder ?? $1.sequenceOrder
+                if o1 != o2 { return o1 < o2 }
+                let c1 = $0.createdAt ?? 0
+                let c2 = $1.createdAt ?? 0
+                if c1 != c2 { return c1 < c2 }
+                return $0.id < $1.id
+            }
         var uiResult = Scheduler().calculateIdealSchedule(members: effectiveUiMembers, globalBufferMinutes: globalBufferMinutes)
         uiResult.targetDate = uiTargetDate
         self.schedule = uiResult
 
-        if let myId = currentMyMemberId,
-           let mySchedule = uiResult.memberSchedules.first(where: { $0.member.id == myId }) {
-            let newWakeUpDate = date(from: mySchedule.wakeUpTime, on: uiTargetDate)
-            if let oldTime = lastKnownWakeUpTime, let newTime = newWakeUpDate, oldTime != newTime {
-                let someoneElseSnoozed = members.contains { member in
-                    member.id != myId
-                    && (member.snoozeUntil ?? .distantPast) > now
-                }
-                if someoneElseSnoozed {
-                    let snoozingMemberName = members.first { $0.id != myId && ($0.snoozeUntil ?? .distantPast) > now }?.name ?? L.s("default_someone")
-                    let formatter = DateFormatter()
-                    formatter.locale = LanguageManager.shared.currentLocale
-                    formatter.timeStyle = .short
-                    let timeStr = formatter.string(from: newTime)
-                    sendSnoozeShiftNotification(name: snoozingMemberName, time: timeStr)
-                }
-            }
-            lastKnownWakeUpTime = newWakeUpDate
-        }
-
         // 2. Alarm Target Date & Calculation
+        let isAwakeToday = isAwakeTodayEffective()
         let searchStartDate: Date
         if isVacationActive, let vacStr = vacationUntil {
             let f = DateFormatter()
@@ -116,7 +106,27 @@ extension FamilyViewModel {
                 searchStartDate = today
             }
         } else {
-            searchStartDate = today
+            searchStartDate = isAwakeToday ? tomorrow : today
+        }
+
+        // Heutige berechnete Weckzeit für Grace-Period-Prüfung über Tageswechsel merken
+        let todayDow = cal.component(.weekday, from: today) == 1 ? 7 : cal.component(.weekday, from: today) - 1
+        let todayResolved = rawMembers
+            .map { resolveEffectiveMember($0, forDate: today) }
+            .sorted {
+                let o1 = $0.dayProfiles?[todayDow]?.sequenceOrder ?? $0.sequenceOrder
+                let o2 = $1.dayProfiles?[todayDow]?.sequenceOrder ?? $1.sequenceOrder
+                if o1 != o2 { return o1 < o2 }
+                let c1 = $0.createdAt ?? 0
+                let c2 = $1.createdAt ?? 0
+                if c1 != c2 { return c1 < c2 }
+                return $0.id < $1.id
+            }
+        let todayScheduleForGrace = Scheduler().calculateIdealSchedule(members: todayResolved, globalBufferMinutes: globalBufferMinutes)
+        let myTodayWakeUpDate: Date? = currentMyMemberId.flatMap { myId in
+            todayScheduleForGrace.memberSchedules
+                .first(where: { $0.member.id == myId })
+                .flatMap { date(from: $0.wakeUpTime, on: today) }
         }
 
         let alarmTargetDate: Date
@@ -137,19 +147,15 @@ extension FamilyViewModel {
             guard dayHasActiveAlarms else { continue }
 
             if cal.isDate(candidate, inSameDayAs: today) {
-                let candidateMembers = rawMembers
-                    .map { resolveEffectiveMember($0, forDate: candidate) }
-                    .sorted { ($0.sequenceOrder, $0.createdAt ?? 0, $0.id) < ($1.sequenceOrder, $1.createdAt ?? 0, $1.id) }
-                let candidateSchedule = Scheduler().calculateIdealSchedule(members: candidateMembers, globalBufferMinutes: globalBufferMinutes)
                 if let myId = currentMyMemberId,
-                   let mySched = candidateSchedule.memberSchedules.first(where: { $0.member.id == myId }),
+                   let mySched = todayScheduleForGrace.memberSchedules.first(where: { $0.member.id == myId }),
                    let myAlarmTime = date(from: mySched.wakeUpTime, on: candidate) {
                     if now < myAlarmTime {
                         nextAlarmDate = candidate
                         break
                     }
                 } else if currentMyMemberId == nil {
-                    let latestAlarm = candidateSchedule.memberSchedules.compactMap { date(from: $0.wakeUpTime, on: candidate) }.max()
+                    let latestAlarm = todayScheduleForGrace.memberSchedules.compactMap { date(from: $0.wakeUpTime, on: candidate) }.max()
                     if let latest = latestAlarm, now < latest {
                         nextAlarmDate = candidate
                         break
@@ -164,36 +170,53 @@ extension FamilyViewModel {
         if let validNext = nextAlarmDate {
             alarmTargetDate = validNext
         } else {
-            let todayMembers = rawMembers.map { resolveEffectiveMember($0, forDate: today) }
-            let todayHasActive = todayMembers.contains { !$0.isPaused }
-            if todayHasActive {
-                let todaySchedule = Scheduler().calculateIdealSchedule(members: todayMembers, globalBufferMinutes: globalBufferMinutes)
-                let latestAlarm = todaySchedule.memberSchedules.compactMap { date(from: $0.wakeUpTime, on: today) }.max()
-                if let latest = latestAlarm, now < latest {
-                    alarmTargetDate = today
-                } else {
-                    alarmTargetDate = tomorrow
-                }
-            } else {
-                alarmTargetDate = tomorrow
-            }
+            alarmTargetDate = tomorrow
         }
 
+        let alarmDow = cal.component(.weekday, from: alarmTargetDate) == 1 ? 7 : cal.component(.weekday, from: alarmTargetDate) - 1
         let effectiveAlarmMembers = rawMembers
             .map { resolveEffectiveMember($0, forDate: alarmTargetDate) }
-            .sorted { ($0.sequenceOrder, $0.createdAt ?? 0, $0.id) < ($1.sequenceOrder, $1.createdAt ?? 0, $1.id) }
+            .sorted {
+                let o1 = $0.dayProfiles?[alarmDow]?.sequenceOrder ?? $0.sequenceOrder
+                let o2 = $1.dayProfiles?[alarmDow]?.sequenceOrder ?? $1.sequenceOrder
+                if o1 != o2 { return o1 < o2 }
+                let c1 = $0.createdAt ?? 0
+                let c2 = $1.createdAt ?? 0
+                if c1 != c2 { return c1 < c2 }
+                return $0.id < $1.id
+            }
         var alarmResult = Scheduler().calculateIdealSchedule(members: effectiveAlarmMembers, globalBufferMinutes: globalBufferMinutes)
         alarmResult.targetDate = alarmTargetDate
         self.deviceSchedule = alarmResult
+
+        // Snooze-Shift-Notification nur gegen deviceSchedule (unabhängig vom Wochentags-Tab)
+        if let myId = currentMyMemberId,
+           let mySchedule = alarmResult.memberSchedules.first(where: { $0.member.id == myId }) {
+            let newWakeUpDate = date(from: mySchedule.wakeUpTime, on: alarmTargetDate)
+            if let oldTime = lastKnownWakeUpTime, let newTime = newWakeUpDate, oldTime != newTime {
+                let someoneElseSnoozed = members.contains { member in
+                    member.id != myId && (member.snoozeUntil ?? .distantPast) > now
+                }
+                if someoneElseSnoozed {
+                    let snoozingMemberName = members.first { $0.id != myId && ($0.snoozeUntil ?? .distantPast) > now }?.name ?? L.s("default_someone")
+                    let formatter = DateFormatter()
+                    formatter.locale = LanguageManager.shared.currentLocale
+                    formatter.timeStyle = .short
+                    let timeStr = formatter.string(from: newTime)
+                    sendSnoozeShiftNotification(name: snoozingMemberName, time: timeStr)
+                }
+            }
+            lastKnownWakeUpTime = newWakeUpDate
+        }
 
         #if DEBUG
         print("[Schedule] UI Date: \(uiTargetDate), Alarm Date: \(alarmTargetDate)")
         #endif
 
-        applyAlarms(alarmResult)
+        applyAlarms(alarmResult, myTodayWakeUpDate: myTodayWakeUpDate)
     }
 
-    func applyAlarms(_ schedule: FamilySchedule) {
+    func applyAlarms(_ schedule: FamilySchedule, myTodayWakeUpDate: Date? = nil) {
         guard isAlarmEnabled else {
             if let myId = myMemberId {
                 AlarmService.shared.cancelWakeUp(memberId: myId)
@@ -218,7 +241,8 @@ extension FamilyViewModel {
             targetDate = today
         }
 
-        if isAwakeTodayLocal && targetDate == today {
+        let isAwakeToday = isAwakeTodayEffective()
+        if isAwakeToday && cal.isDate(targetDate, inSameDayAs: today) {
             if let myId = myMemberId {
                 AlarmService.shared.cancelWakeUp(memberId: myId)
             }
@@ -252,19 +276,29 @@ extension FamilyViewModel {
         }
 
         guard let currentMyMemberId = myMemberId else { return }
+
+        // Schutz gegen Abwürgen eines gerade klingelnden Snooze-Alarms durch den 60s-Timer
+        if let activeSnooze = SnoozeController.shared.activeSnoozeUntil ?? snoozeUntil,
+           now.timeIntervalSince(activeSnooze) >= 0,
+           now.timeIntervalSince(activeSnooze) <= 300,
+           !isAwakeToday {
+            return
+        }
+
+        // Grace-Period gegen die tatsächlich geplante heutige Weckzeit (vor NOT_FOUND-Cancel prüfen!)
+        if !cal.isDate(targetDate, inSameDayAs: today) && !isAwakeToday {
+            if let todayAlarm = myTodayWakeUpDate {
+                let millisSince = now.timeIntervalSince(todayAlarm) * 1000
+                if millisSince >= 0 && millisSince <= 300_000 { return }
+            }
+        }
+
         guard let memberSchedule = schedule.memberSchedules.first(where: { $0.member.id == currentMyMemberId }) else {
             AlarmService.shared.cancelWakeUp(memberId: currentMyMemberId)
             return
         }
 
         let wakeUpTime = memberSchedule.wakeUpTime
-
-        if targetDate != today && !isAwakeTodayEffective() {
-            if let todayAlarmDate = date(from: wakeUpTime, on: today) {
-                let millisSince = now.timeIntervalSince(todayAlarmDate) * 1000
-                if millisSince >= 0 && millisSince <= 300_000 { return }
-            }
-        }
 
         let dayOfWeek = cal.component(.weekday, from: targetDate)
         let isoDow = dayOfWeek == 1 ? 7 : dayOfWeek - 1
@@ -278,11 +312,6 @@ extension FamilyViewModel {
 
         guard let targetDateTime = date(from: wakeUpTime, on: targetDate) else { return }
 
-        if isAwakeTodayLocal && targetDate == today {
-            AlarmService.shared.cancelWakeUp(memberId: currentMyMemberId)
-            return
-        }
-
         AlarmService.shared.scheduleWakeUp(
             wakeUpTime: targetDateTime,
             memberId: memberSchedule.member.id,
@@ -293,10 +322,14 @@ extension FamilyViewModel {
                 if ProcessInfo.processInfo.arguments.contains("-screenshotMode") {
                     return
                 }
-                if let err = UserDefaults.standard.string(forKey: "last_alarm_error") {
-                    self?.errorMessage = L.errorAlarmPermission + "\nERROR: " + err
-                } else {
-                    self?.errorMessage = L.errorAlarmPermission
+                self?.errorMessage = L.errorAlarmPermission
+            },
+            onError: { [weak self] _ in
+                if ProcessInfo.processInfo.arguments.contains("-screenshotMode") {
+                    return
+                }
+                if self?.errorMessage == nil {
+                    self?.errorMessage = L.errorUnknown
                 }
             },
             onSuccess: { [weak self] in
@@ -309,7 +342,14 @@ extension FamilyViewModel {
 
     func date(from comps: DateComponents, on date: Date) -> Date? {
         let cal = Calendar.current
-        return cal.date(bySettingHour: comps.hour ?? 0, minute: comps.minute ?? 0, second: 0, of: date)
+        let startOfDay = cal.startOfDay(for: date)
+        var targetComps = DateComponents()
+        targetComps.hour = comps.hour ?? 0
+        targetComps.minute = comps.minute ?? 0
+        targetComps.second = 0
+        // DST-sichere Datumskonstruktion (fällt bei Sommerzeit-Lücke 02:00 auf 03:00 statt nil)
+        return cal.date(bySettingHour: targetComps.hour ?? 0, minute: targetComps.minute ?? 0, second: 0, of: date)
+            ?? cal.nextDate(after: startOfDay.addingTimeInterval(-1), matching: targetComps, matchingPolicy: .nextTimePreservingSmallerComponents)
     }
 
     func applyAutoFix() {
@@ -484,7 +524,7 @@ extension FamilyViewModel {
         content.sound = .default
 
         let request = UNNotificationRequest(
-            identifier: "snooze_shift_\(UUID().uuidString)",
+            identifier: "snooze_shift",
             content: content,
             trigger: nil
         )

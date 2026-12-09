@@ -92,7 +92,7 @@ internal fun FamilyViewModel.recalculateSchedule() {
                     }
 
                     val myMember = currentMembers.find { it.id == currentMyMemberId }
-                    if (AlarmPlanner.isInGracePeriod(myMember, nowDt, timeZone)) {
+                    if (AlarmPlanner.isInGracePeriod(myMember, nowDt, timeZone, deviceResult.myTodayWakeUpTime)) {
                         if (de.familienwecker.famwake.BuildConfig.DEBUG) {
                             android.util.Log.d("FamWake_Alarm", "recalculate: GRACE PERIOD – skipping cancel (alarm just fired)")
                         }
@@ -440,20 +440,6 @@ fun FamilyViewModel.snooze(memberId: String, memberName: String) {
     }
     recalculateSchedule()
 
-    // Alarm planen
-    alarmScheduler.scheduleWakeUp(
-        wakeUpTime = snoozeTime,
-        memberId = memberId,
-        memberName = memberName,
-        soundUri = alarmSoundUri.value,
-        isSnooze = true,
-        onPermissionDenied = {
-            if (!de.familienwecker.famwake.FamWakeApplication.isScreenshotMode) {
-                _errorMessage.value = UiText.StringResource(R.string.error_alarm_permission)
-            }
-        }
-    )
-
     // Firestore: Snooze-State synchronisieren (über native Firebase SDK, nicht GitLive)
     val currentFamilyId = familyId.value
     if (currentFamilyId != null) {
@@ -545,8 +531,8 @@ private fun sendSnoozeShiftNotification(context: android.content.Context, member
 
     try {
         val manager = androidx.core.app.NotificationManagerCompat.from(context)
-        // Feste ID: überschreibt vorherige Shift-Notifications (kein Stacking)
-        manager.notify(1002, notification)
+        // Feste ID: überschreibt vorherige Shift-Notifications (kein Stacking, getrennt von 1002)
+        manager.notify(1003, notification)
     } catch (_: SecurityException) {
         // POST_NOTIFICATIONS nicht granted – stille Fehlschlag
     }

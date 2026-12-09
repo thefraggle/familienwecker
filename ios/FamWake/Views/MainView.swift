@@ -1,4 +1,5 @@
 import SwiftUI
+import AlarmKit
 import UserNotifications
 import Lottie
 
@@ -152,13 +153,19 @@ struct MainView: View {
             .onDisappear {
                 UIApplication.shared.isIdleTimerDisabled = false
             }
-            // L13: IdleTimer nur im aktiven Vordergrund deaktivieren
+            // L13: IdleTimer nur im aktiven Vordergrund deaktivieren + Foreground-Refresh
             .onChange(of: scenePhase) { _, newPhase in
                 UIApplication.shared.isIdleTimerDisabled = (newPhase == .active)
-                // Snooze-Banner synchronisieren wenn App in den Vordergrund kommt
-                // (Lock-Screen-Snooze setzt nur UserDefaults, nicht den @Published State)
                 if newPhase == .active {
+                    familyViewModel.updateAwakeState()
+                    familyViewModel.checkAndResetMembers()
                     familyViewModel.checkSnoozeStatus()
+                    familyViewModel.recalculateSchedule()
+                    if familyViewModel.errorMessage == L.errorAlarmPermission,
+                       AlarmManager.shared.authorizationState == .authorized {
+                        familyViewModel.clearErrorMessage()
+                        familyViewModel.recalculateSchedule()
+                    }
                 }
             }
             .toolbar {
@@ -282,21 +289,6 @@ struct MainView: View {
                 // Snooze-Banner beim ersten Start korrekt anzeigen
                 // (Lock-Screen-Snooze im Simple-Mode setzt nur UserDefaults)
                 familyViewModel.checkSnoozeStatus()
-            }
-            .onChange(of: scenePhase) { _, newPhase in
-                if newPhase == .active {
-                    familyViewModel.checkSnoozeStatus()
-                    if familyViewModel.errorMessage == L.errorAlarmPermission {
-                        UNUserNotificationCenter.current().getNotificationSettings { settings in
-                            if settings.authorizationStatus == .authorized {
-                                DispatchQueue.main.async {
-                                    familyViewModel.clearErrorMessage()
-                                    familyViewModel.recalculateSchedule()
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
     }

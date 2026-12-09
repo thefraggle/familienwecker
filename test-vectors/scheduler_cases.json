@@ -102,20 +102,130 @@
       "expected": {
         "isValid": true,
         "scheduleMessage": "OptimalPlan",
-        "breakfastTime": "07:30",
+        "breakfastTime": "06:50",
         "memberSchedules": [
           {
             "memberId": "m1",
-            "wakeUpTime": "06:50",
-            "bathroomStartTime": "06:50",
-            "bathroomEndTime": "07:10",
+            "wakeUpTime": "06:10",
+            "bathroomStartTime": "06:10",
+            "bathroomEndTime": "06:30",
             "bufferAfter": 5
           },
           {
             "memberId": "m2",
-            "wakeUpTime": "07:15",
-            "bathroomStartTime": "07:15",
-            "bathroomEndTime": "07:30",
+            "wakeUpTime": "06:35",
+            "bathroomStartTime": "06:35",
+            "bathroomEndTime": "06:50",
+            "bufferAfter": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "night_shift_midnight_wrap",
+      "breakfastDurationMinutes": 30,
+      "globalBufferMinutes": 0,
+      "members": [
+        {
+          "id": "m1",
+          "name": "NightOwl",
+          "earliestWakeUp": "22:00",
+          "latestWakeUp": "23:00",
+          "bathroomDurationMinutes": 30,
+          "wantsBreakfast": false,
+          "leaveHomeTime": "00:15",
+          "isPaused": false
+        }
+      ],
+      "expected": {
+        "isValid": true,
+        "scheduleMessage": "OptimalPlan",
+        "breakfastTime": null,
+        "memberSchedules": [
+          {
+            "memberId": "m1",
+            "wakeUpTime": "23:00",
+            "bathroomStartTime": "23:00",
+            "bathroomEndTime": "23:30",
+            "bufferAfter": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "early_shift_near_midnight_clamp",
+      "breakfastDurationMinutes": 30,
+      "globalBufferMinutes": 0,
+      "members": [
+        {
+          "id": "m1",
+          "name": "EarlyBird",
+          "earliestWakeUp": "00:20",
+          "latestWakeUp": "00:25",
+          "bathroomDurationMinutes": 30,
+          "wantsBreakfast": false,
+          "leaveHomeTime": "00:30",
+          "isPaused": false
+        }
+      ],
+      "expected": {
+        "isValid": false,
+        "scheduleMessage": "MemberConflict",
+        "breakfastTime": null,
+        "memberSchedules": [
+          {
+            "memberId": "m1",
+            "wakeUpTime": "00:00",
+            "bathroomStartTime": "00:00",
+            "bathroomEndTime": "00:30",
+            "bufferAfter": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "simple_mode_with_parallel_snooze",
+      "breakfastDurationMinutes": 30,
+      "globalBufferMinutes": 5,
+      "members": [
+        {
+          "id": "m1",
+          "name": "Simple",
+          "earliestWakeUp": "06:30",
+          "latestWakeUp": "06:30",
+          "bathroomDurationMinutes": 0,
+          "wantsBreakfast": false,
+          "isPaused": false,
+          "isSimpleMode": true
+        },
+        {
+          "id": "m2",
+          "name": "Snoozed",
+          "earliestWakeUp": "07:05",
+          "latestWakeUp": "07:05",
+          "bathroomDurationMinutes": 15,
+          "wantsBreakfast": false,
+          "isPaused": false,
+          "hasSnooze": true
+        }
+      ],
+      "expected": {
+        "isValid": true,
+        "scheduleMessage": "OptimalPlan",
+        "breakfastTime": null,
+        "memberSchedules": [
+          {
+            "memberId": "m1",
+            "wakeUpTime": "06:30",
+            "bathroomStartTime": "06:30",
+            "bathroomEndTime": "06:30",
+            "bufferAfter": 0
+          },
+          {
+            "memberId": "m2",
+            "wakeUpTime": "07:05",
+            "bathroomStartTime": "07:05",
+            "bathroomEndTime": "07:20",
             "bufferAfter": 0
           }
         ]

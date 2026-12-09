@@ -18,6 +18,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -51,6 +52,7 @@ import com.aptabase.Aptabase
 import kotlinx.datetime.todayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import androidx.lifecycle.lifecycleScope
@@ -62,6 +64,7 @@ class RingingActivity : AppCompatActivity() {
     private var fadeInJob: kotlinx.coroutines.Job? = null
     private var currentMemberId: String = ""
     private var currentMemberName: String = ""
+    private var alarmTriggeredTime: java.time.LocalTime = java.time.LocalTime.now()
     private lateinit var alarmScheduler: de.familienwecker.famwake.alarm.AlarmScheduler
 
     private val isDeviceUnlocked: Boolean
@@ -75,6 +78,7 @@ class RingingActivity : AppCompatActivity() {
         val memberName = intent.getStringExtra("MEMBER_NAME") ?: getString(R.string.default_someone)
         currentMemberId = memberId
         currentMemberName = memberName
+        alarmTriggeredTime = java.time.LocalTime.now()
         alarmScheduler = de.familienwecker.famwake.alarm.AlarmScheduler(this)
 
         // WICHTIG: Wenn die Activity startet, canceln wir die Notification.
@@ -103,6 +107,8 @@ class RingingActivity : AppCompatActivity() {
 
         setContent {
             FamilienweckerTheme {
+                // System-Back blockieren, damit der Wecker nicht ohne executeStop()/Folgealarm stumm beendet wird
+                BackHandler(enabled = true) { }
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -154,7 +160,7 @@ class RingingActivity : AppCompatActivity() {
 
                             // Firestore-Sync (detached Scope mit Timeout, da finishAndRemoveTask() lifecycleScope abbricht)
                             val familyId = currentSettings?.familyId?.value
-                            if (unlockedNow && familyId != null) {
+                            if (unlockedNow && familyId != null && !currentSettings.isLocalOnlyFamily.value) {
                                 kotlinx.coroutines.CoroutineScope(
                                     kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()
                                 ).launch {
@@ -289,20 +295,33 @@ class RingingActivity : AppCompatActivity() {
         appSettings?.setSnoozeUntil(null)
         appSettings?.setSnoozeCount(0)
         de.familienwecker.famwake.alarm.AlarmBackupPrefs.clearSnooze(this, currentMemberId)
-        appSettings?.setAwakeToday(true)
+        if (!isMissedTimeout) {
+            appSettings?.setAwakeToday(true)
+            val todayStr = java.time.LocalDate.now().toString()
+            de.familienwecker.famwake.alarm.AlarmBackupPrefs.setAwakeTodayDate(this, todayStr)
+        }
+        val savedLocalTimeBeforeCancel = de.familienwecker.famwake.alarm.AlarmBackupPrefs.getAllBackups(this)
+            .find { it.memberId == currentMemberId }?.localTimeStr
         alarmScheduler.cancelWakeUp(currentMemberId, isSnooze = true)
         alarmScheduler.cancelWakeUp(currentMemberId, isSnooze = false)
 
         if (unlocked && appSettings != null) {
             val familyId = appSettings.familyId.value
+            val isLocalOnly = appSettings.isLocalOnlyFamily.value
             val appContext = applicationContext
-            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            kotlinx.coroutines.CoroutineScope(
+                kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()
+            ).launch {
                 try {
                     val memberRepo = FamWakeApplication.instance.memberRepository
                     val currentMembers = memberRepo.members.first()
                     val updatedMembers = currentMembers.map { m ->
                         if (m.id == currentMemberId) {
-                            m.copy(isAwakeToday = true, snoozeUntil = null, snoozeCount = 0)
+                            m.copy(
+                                isAwakeToday = if (isMissedTimeout) m.isAwakeToday else true,
+                                snoozeUntil = null,
+                                snoozeCount = 0
+                            )
                         } else m
                     }
                     val targetMember = updatedMembers.find { it.id == currentMemberId }
@@ -311,46 +330,78 @@ class RingingActivity : AppCompatActivity() {
                     }
 
                     if (appSettings.isAlarmEnabled.value && currentMemberId.isNotEmpty() && updatedMembers.isNotEmpty()) {
-                        val todayKmp = kotlinx.datetime.Clock.System.todayIn(kotlinx.datetime.TimeZone.currentSystemDefault())
-                        val tomorrowKmp = todayKmp.plus(1, kotlinx.datetime.DateTimeUnit.DAY)
+                        val tz = kotlinx.datetime.TimeZone.currentSystemDefault()
+                        val nowKmp = kotlinx.datetime.Clock.System.now().toLocalDateTime(tz)
                         val globalBuffer = de.familienwecker.famwake.alarm.AlarmBackupPrefs.getGlobalBufferMinutes(appContext)
-                        val nextWakeUp = de.familienwecker.famwake.algorithm.NextAlarmCalculator.calculateNextWakeUpForDate(
+                        val plan = de.familienwecker.famwake.algorithm.AlarmPlanner.planSchedules(
                             members = updatedMembers,
-                            targetMemberId = currentMemberId,
-                            targetDate = tomorrowKmp,
+                            myMemberId = currentMemberId,
+                            selectedDate = null,
                             globalBufferMinutes = globalBuffer,
-                            vacationUntil = appSettings.vacationUntil.value
+                            vacationUntil = appSettings.vacationUntil.value,
+                            isAwakeToday = true,
+                            now = nowKmp,
+                            timeZone = tz
                         )
-                        if (nextWakeUp != null) {
-                            val memberName = updatedMembers.find { it.id == currentMemberId }?.name ?: ""
+                        val decision = de.familienwecker.famwake.algorithm.AlarmPlanner.decideAlarmAction(
+                            schedule = plan.deviceSchedule,
+                            myMemberId = currentMemberId,
+                            isAwakeToday = true,
+                            vacationUntil = appSettings.vacationUntil.value,
+                            snoozeUntil = null,
+                            now = nowKmp,
+                            timeZone = tz
+                        )
+                        if (decision is de.familienwecker.famwake.algorithm.AlarmDecision.ScheduleRegular) {
                             de.familienwecker.famwake.alarm.AlarmScheduler(appContext).scheduleWakeUp(
-                                wakeUpTime = nextWakeUp,
-                                memberId = currentMemberId,
-                                memberName = memberName,
+                                wakeUpTime = decision.wakeUpTime,
+                                memberId = decision.memberId,
+                                memberName = decision.memberName,
                                 soundUri = appSettings.alarmSoundUri.value,
                                 isSnooze = false
                             )
                         }
                     }
 
-                    if (familyId != null && currentMemberId.isNotEmpty() && !familyId.startsWith("local_")) {
-                        val repo = FamWakeApplication.instance.firebaseRepository
-                        com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid?.let { uid ->
-                            repo.setUserActionMeta(uid, familyId)
+                    if (familyId != null && currentMemberId.isNotEmpty() && !isLocalOnly) {
+                        kotlinx.coroutines.withTimeoutOrNull(4000L) {
+                            val repo = FamWakeApplication.instance.firebaseRepository
+                            com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid?.let { uid ->
+                                repo.setUserActionMeta(uid, familyId)
+                            }
+                            repo.updateMemberSnoozeState(familyId, currentMemberId, null, 0)
+                            if (!isMissedTimeout) {
+                                repo.updateMemberAwakeToday(familyId, currentMemberId, true)
+                            }
                         }
-                        repo.updateMemberSnoozeState(familyId, currentMemberId, null, 0)
-                        repo.updateMemberAwakeToday(familyId, currentMemberId, true)
                     }
                 } catch (e: CancellationException) { throw e }
                 catch (e: Exception) {
-                    Log.e("RingingActivity", "executeStop background sync failed: ${e.message}", e)
+                    if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                        Log.e("RingingActivity", "executeStop background sync failed: ${e.message}", e)
+                    }
                 }
+            }
+        } else if (currentMemberId.isNotEmpty() && !savedLocalTimeBeforeCancel.isNullOrBlank()) {
+            // Direct Boot Fallback: Folgewecker aus gespeicherter Wanduhr-Zeit für morgen planen
+            runCatching {
+                val lt = java.time.LocalTime.parse(savedLocalTimeBeforeCancel)
+                val tomorrowDate = java.time.LocalDate.now().plusDays(1)
+                val tomorrowDt = java.time.LocalDateTime.of(tomorrowDate, lt)
+                alarmScheduler.scheduleWakeUp(
+                    wakeUpTime = tomorrowDt.toKmpLocalDateTime(),
+                    memberId = currentMemberId,
+                    memberName = currentMemberName,
+                    soundUri = intent.getStringExtra("SOUND_URI")
+                        ?: de.familienwecker.famwake.alarm.AlarmBackupPrefs.getSoundUri(this),
+                    isSnooze = false,
+                    persistBackup = true
+                )
             }
         }
 
         if (isMissedTimeout) {
             try {
-                val now = java.time.LocalTime.now()
                 val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                     val channel = android.app.NotificationChannel(
@@ -360,7 +411,7 @@ class RingingActivity : AppCompatActivity() {
                     )
                     nm.createNotificationChannel(channel)
                 }
-                val notifText = getString(R.string.notif_alarm_missed, now.hour, now.minute)
+                val notifText = getString(R.string.notif_alarm_missed, alarmTriggeredTime.hour, alarmTriggeredTime.minute)
                 val fallbackTitle = getString(R.string.app_name_short)
                 val notif = android.app.Notification.Builder(this, "missed_alarm")
                     .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)

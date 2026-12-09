@@ -31,7 +31,10 @@ class BootReceiver : BroadcastReceiver() {
             action != Intent.ACTION_LOCKED_BOOT_COMPLETED) return
 
         if (action == Intent.ACTION_BOOT_COMPLETED) {
-            EveningReminderScheduler.schedule(context)
+            val app = context.applicationContext as? de.familienwecker.famwake.FamWakeApplication
+            if (app?.appSettings?.isEveningReminderEnabled?.value != false) {
+                EveningReminderScheduler.schedule(context)
+            }
         }
 
         // Plain Prefs – immer lesbar, auch vor erstem Unlock
@@ -45,6 +48,7 @@ class BootReceiver : BroadcastReceiver() {
         val scheduler = AlarmScheduler(context)
 
         for (backup in backups) {
+            try {
             val savedMillis = backup.wakeUpMillis
             if (savedMillis == 0L) continue
 
@@ -103,6 +107,11 @@ class BootReceiver : BroadcastReceiver() {
                 } else {
                     // Snooze abgelaufen → Backup aufräumen
                     AlarmBackupPrefs.clearSnooze(context, backup.memberId)
+                }
+            }
+            } catch (e: Exception) {
+                if (de.familienwecker.famwake.BuildConfig.DEBUG) {
+                    Log.w("BootReceiver", "Reboot-Alarm für ${backup.memberId} fehlgeschlagen: ${e.message}")
                 }
             }
         }

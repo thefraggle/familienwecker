@@ -94,6 +94,17 @@ object AlarmPlanner {
             scheduler = scheduler
         )
 
+        val todayScheduleForGrace = calculateForDate(
+            members = members,
+            targetDate = today,
+            globalBufferMinutes = globalBufferMinutes,
+            timeZone = timeZone,
+            scheduler = scheduler
+        )
+        val myTodayWakeUp = myMemberId?.let { id ->
+            todayScheduleForGrace.memberSchedules.find { it.member.id == id }?.wakeUpTime
+        }
+
         val deviceTargetDate = resolveDeviceTargetDate(
             members = members,
             myMemberId = myMemberId,
@@ -112,7 +123,7 @@ object AlarmPlanner {
             globalBufferMinutes = globalBufferMinutes,
             timeZone = timeZone,
             scheduler = scheduler
-        )
+        ).copy(myTodayWakeUpTime = myTodayWakeUp)
 
         return SchedulePlanResult(
             uiSchedule = uiSchedule,
@@ -123,10 +134,14 @@ object AlarmPlanner {
     fun isInGracePeriod(
         myMember: FamilyMember?,
         now: LocalDateTime,
-        timeZone: TimeZone = TimeZone.currentSystemDefault()
+        timeZone: TimeZone = TimeZone.currentSystemDefault(),
+        todayWakeUpOverride: LocalTime? = null
     ): Boolean {
         val today = now.date
-        val myWakeUpToday = myMember?.dayProfiles?.get(today.dayOfWeek.value)?.latestWakeUp ?: return false
+        val myWakeUpToday = todayWakeUpOverride
+            ?: myMember?.dayProfiles?.get(today.dayOfWeek.value)?.latestWakeUp
+            ?: myMember?.latestWakeUp
+            ?: return false
         val todayAlarmMillis = LocalDateTime(today, myWakeUpToday).toInstant(timeZone).toEpochMilliseconds()
         val nowMillis = now.toInstant(timeZone).toEpochMilliseconds()
         return (nowMillis - todayAlarmMillis) in 0..GRACE_PERIOD_MILLIS
@@ -167,18 +182,21 @@ object AlarmPlanner {
             )
         }
 
-        if (myMemberSchedule == null) {
-            return AlarmDecision.CancelAll(AlarmCancelReason.NOT_FOUND)
-        }
-
-        val wakeUpTime = myMemberSchedule.wakeUpTime
-        if (targetDate != today && !isAwakeToday) {
-            val todayAlarmMillis = LocalDateTime(today, wakeUpTime).toInstant(timeZone).toEpochMilliseconds()
+        // Grace-Period gegen die tatsächlich geplante heutige Weckzeit (unabhängig vom Folgetag-Target)
+        val graceWakeUp = schedule.myTodayWakeUpTime ?: myMemberSchedule?.wakeUpTime
+        if (targetDate != today && !isAwakeToday && graceWakeUp != null) {
+            val todayAlarmMillis = LocalDateTime(today, graceWakeUp).toInstant(timeZone).toEpochMilliseconds()
             val nowMillis = now.toInstant(timeZone).toEpochMilliseconds()
             if ((nowMillis - todayAlarmMillis) in 0..GRACE_PERIOD_MILLIS) {
                 return AlarmDecision.KeepGracePeriod
             }
         }
+
+        if (myMemberSchedule == null) {
+            return AlarmDecision.CancelAll(AlarmCancelReason.NOT_FOUND)
+        }
+
+        val wakeUpTime = myMemberSchedule.wakeUpTime
 
         val dayProfile = myMemberSchedule.member.dayProfiles?.get(targetDate.dayOfWeek.value)
         if (dayProfile != null && !dayProfile.isActive) {
@@ -231,6 +249,38 @@ object AlarmPlanner {
         }
     }
 
+    private fun sortMembersForDate(members: List<FamilyMember>, date: LocalDate): List<FamilyMember> {
+        val dow = date.dayOfWeek.value
+        return members.sortedWith(
+            compareBy(
+                { it.dayProfiles?.get(dow)?.sequenceOrder ?: it.sequenceOrder },
+                { it.createdAt ?: 0L },
+                { it.id }
+            )
+        )
+    }
+
+    private fun findNextActiveDate(
+        members: List<FamilyMember>,
+        myMemberId: String?,
+        fromDate: LocalDate,
+        startOffset: Int,
+        maxOffset: Int,
+        timeZone: TimeZone
+    ): LocalDate {
+        for (offset in startOffset..maxOffset) {
+            val checkDate = fromDate.plus(offset, DateTimeUnit.DAY)
+            val resolved = members.map { NextAlarmCalculator.resolveEffectiveMember(it, forDate = checkDate, timeZone = timeZone) }
+            val hasActive = if (myMemberId != null) {
+                resolved.find { it.id == myMemberId }?.let { !it.isPaused } ?: resolved.any { !it.isPaused }
+            } else {
+                resolved.any { !it.isPaused }
+            }
+            if (hasActive) return checkDate
+        }
+        return fromDate.plus(startOffset, DateTimeUnit.DAY)
+    }
+
     private fun resolveUiTargetDate(
         members: List<FamilyMember>,
         selectedDate: LocalDate?,
@@ -243,7 +293,10 @@ object AlarmPlanner {
     ): LocalDate {
         if (selectedDate != null) {
             if (selectedDate == today) {
-                val todayMembers = members.map { NextAlarmCalculator.resolveEffectiveMember(it, forDate = today, timeZone = timeZone) }
+                val todayMembers = sortMembersForDate(
+                    members.map { NextAlarmCalculator.resolveEffectiveMember(it, forDate = today, timeZone = timeZone) },
+                    today
+                )
                 if (todayMembers.any { !it.isPaused }) {
                     val todaySchedule = scheduler.calculateIdealSchedule(todayMembers, globalBufferMinutes = globalBufferMinutes)
                     val latestAlarm = todaySchedule.memberSchedules.maxByOrNull { it.wakeUpTime }?.wakeUpTime
@@ -256,7 +309,10 @@ object AlarmPlanner {
             return selectedDate
         }
 
-        val todayMembers = members.map { NextAlarmCalculator.resolveEffectiveMember(it, forDate = today, timeZone = timeZone) }
+        val todayMembers = sortMembersForDate(
+            members.map { NextAlarmCalculator.resolveEffectiveMember(it, forDate = today, timeZone = timeZone) },
+            today
+        )
         if (todayMembers.any { !it.isPaused }) {
             val todaySchedule = scheduler.calculateIdealSchedule(todayMembers, globalBufferMinutes = globalBufferMinutes)
             val latestAlarm = todaySchedule.memberSchedules.maxByOrNull { it.wakeUpTime }?.wakeUpTime
@@ -286,33 +342,38 @@ object AlarmPlanner {
             val vacEndLocalDate = runCatching { LocalDate.parse(vacationUntil!!) }.getOrNull()
                 ?: return tomorrow
             val startSearchDate = vacEndLocalDate.plus(1, DateTimeUnit.DAY)
-            for (offset in 0..6) {
-                val checkDate = startSearchDate.plus(offset, DateTimeUnit.DAY)
-                val dow = checkDate.dayOfWeek.value
-                val hasActiveMember = members.any { member ->
-                    val profile = member.dayProfiles?.get(dow)
-                    !member.isPaused && (profile?.isActive == true)
-                }
-                if (hasActiveMember) return checkDate
-            }
-            return startSearchDate
+            return findNextActiveDate(
+                members = members,
+                myMemberId = myMemberId,
+                fromDate = startSearchDate,
+                startOffset = 0,
+                maxOffset = 6,
+                timeZone = timeZone
+            )
         }
 
-        if (isAwakeToday) return tomorrow
+        if (isAwakeToday) {
+            return findNextActiveDate(members, myMemberId, today, startOffset = 1, maxOffset = 7, timeZone = timeZone)
+        }
 
-        val todayMembers = members.map { NextAlarmCalculator.resolveEffectiveMember(it, forDate = today, timeZone = timeZone) }
-            .sortedWith(compareBy({ it.dayProfiles?.get(today.dayOfWeek.value)?.sequenceOrder ?: it.sequenceOrder }, { it.createdAt ?: 0L }))
-        if (todayMembers.none { !it.isPaused }) return tomorrow
+        val todayMembers = sortMembersForDate(
+            members.map { NextAlarmCalculator.resolveEffectiveMember(it, forDate = today, timeZone = timeZone) },
+            today
+        )
+        if (todayMembers.none { !it.isPaused }) {
+            return findNextActiveDate(members, myMemberId, today, startOffset = 1, maxOffset = 7, timeZone = timeZone)
+        }
 
         val todaySchedule = scheduler.calculateIdealSchedule(todayMembers, globalBufferMinutes = globalBufferMinutes)
         val myTodaySchedule = myMemberId?.let { id -> todaySchedule.memberSchedules.find { it.member.id == id } }
         val latestAlarm = todaySchedule.memberSchedules.maxByOrNull { it.wakeUpTime }?.wakeUpTime
 
-        return when {
-            myTodaySchedule != null -> if (nowTime < myTodaySchedule.wakeUpTime) today else tomorrow
-            latestAlarm != null && nowTime < latestAlarm -> today
-            else -> tomorrow
+        val stayToday = when {
+            myTodaySchedule != null -> nowTime < myTodaySchedule.wakeUpTime
+            latestAlarm != null -> nowTime < latestAlarm
+            else -> false
         }
+        return if (stayToday) today else findNextActiveDate(members, myMemberId, today, startOffset = 1, maxOffset = 7, timeZone = timeZone)
     }
 
     private fun calculateForDate(
@@ -322,8 +383,10 @@ object AlarmPlanner {
         timeZone: TimeZone,
         scheduler: Scheduler
     ): FamilySchedule {
-        val calculationMembers = members.map { NextAlarmCalculator.resolveEffectiveMember(it, forDate = targetDate, timeZone = timeZone) }
-            .sortedWith(compareBy({ it.dayProfiles?.get(targetDate.dayOfWeek.value)?.sequenceOrder ?: it.sequenceOrder }, { it.createdAt ?: 0L }))
+        val calculationMembers = sortMembersForDate(
+            members.map { NextAlarmCalculator.resolveEffectiveMember(it, forDate = targetDate, timeZone = timeZone) },
+            targetDate
+        )
         return if (calculationMembers.none { !it.isPaused }) {
             FamilySchedule(emptyList(), null, true, ScheduleMessage.NoActiveSchedule).copy(targetDate = targetDate)
         } else {
