@@ -12,11 +12,12 @@ import UserNotifications
 struct OpenFamWakeIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "alarm_stop_button"
     static var openAppWhenRun: Bool = true
+    static var isDiscoverable: Bool = false
     
-    @Parameter(title: "Member ID")
+    @Parameter(title: "accessibility_profile_picker")
     var memberId: String
     
-    @Parameter(title: "Member Name")
+    @Parameter(title: "accessibility_member_name")
     var memberName: String
     
     init() {}
@@ -90,11 +91,12 @@ struct ToggleGlobalAlarmIntent: AppIntent {
 struct SnoozeNotifyIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = LocalizedStringResource("ringing_snooze", defaultValue: "Snooze")
     static var openAppWhenRun: Bool = false
+    static var isDiscoverable: Bool = false
 
-    @Parameter(title: "Member ID")
+    @Parameter(title: "accessibility_profile_picker")
     var memberId: String
 
-    @Parameter(title: "Member Name")
+    @Parameter(title: "accessibility_member_name")
     var memberName: String
 
     init() {}

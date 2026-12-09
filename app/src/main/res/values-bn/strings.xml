@@ -470,4 +470,6 @@
     <string name="shift_normal">সাধারণ</string>
     <string name="shift_off">ছুটির দিন</string>
     <string name="error_no_app_found">এই লিঙ্কটি খোলার জন্য কোনো উপযুক্ত অ্যাপ পাওয়া যায়নি।</string>
+    <string name="a11y_schedule_position">%1$s, অবস্থান %3$d এর মধ্যে %2$d</string>
+    <string name="minutes_suffix">%1$d মিনিট</string>
 </resources>

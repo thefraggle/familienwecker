@@ -64,7 +64,7 @@ fun EmptyState(
         if (lottieRes != null) {
             LottieAnimation(
                 composition = composition,
-                iterations = LottieConstants.IterateForever,
+                iterations = if (isReducedMotionEnabled()) 1 else LottieConstants.IterateForever,
                 modifier = Modifier.size(240.dp)
             )
         } else if (imageRes != null) {

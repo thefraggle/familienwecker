@@ -278,8 +278,9 @@ fun MainScreen(
                                         enter = fadeIn(),
                                         exit = fadeOut()
                                     ) {
+                                        val reducedMotion = de.familienwecker.famwake.ui.components.isReducedMotionEnabled()
                                         val syncRotationTransition = rememberInfiniteTransition(label = "syncRotation")
-                                        val syncRotation by syncRotationTransition.animateFloat(
+                                        val animatedSyncRotation by syncRotationTransition.animateFloat(
                                             initialValue = 0f,
                                             targetValue = 360f,
                                             animationSpec = infiniteRepeatable(
@@ -288,6 +289,7 @@ fun MainScreen(
                                             ),
                                             label = "syncRotationAngle"
                                         )
+                                        val syncRotation = if (reducedMotion) 0f else animatedSyncRotation
                                         Icon(
                                             imageVector = Icons.Default.Sync,
                                             contentDescription = stringResource(R.string.cd_sync_indicator),
@@ -731,7 +733,7 @@ private fun ErrorMessageBanner(
                     }
                     IconButton(
                         onClick = onClearError,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,

@@ -27,18 +27,24 @@ describe("Functions Shared Helpers", () => {
       assert.equal(resolveLanguage("fr"), "fr");
     });
 
-    test("maps German dialects to standard German 'de' and Norwegian variants to 'no'", () => {
+    test("maps German dialects to standard German 'de' and Norwegian/Indonesian variants", () => {
       assert.equal(resolveLanguage("gsw"), "de");
+      assert.equal(resolveLanguage("gsw-CH"), "de");
       assert.equal(resolveLanguage("swg"), "de");
-      assert.equal(resolveLanguage("ksh"), "de");
+      assert.equal(resolveLanguage("ksh-DE"), "de");
       assert.equal(resolveLanguage("nb"), "no");
-      assert.equal(resolveLanguage("nn"), "no");
+      assert.equal(resolveLanguage("nb-NO"), "no");
+      assert.equal(resolveLanguage("nn-NO"), "no");
+      assert.equal(resolveLanguage("in"), "id");
+      assert.equal(resolveLanguage("in-ID"), "id");
     });
 
-    test("handles Chinese locale mapping to zh-CN", () => {
+    test("handles Chinese locale mapping to zh-CN including zh-Hans", () => {
       assert.equal(resolveLanguage("zh"), "zh-CN");
       assert.equal(resolveLanguage("zh-cn"), "zh-CN");
       assert.equal(resolveLanguage("zh-CN"), "zh-CN");
+      assert.equal(resolveLanguage("zh-Hans"), "zh-CN");
+      assert.equal(resolveLanguage("zh-Hans-CN"), "zh-CN");
     });
 
     test("falls back to 'en' for unknown or unsupported languages", () => {

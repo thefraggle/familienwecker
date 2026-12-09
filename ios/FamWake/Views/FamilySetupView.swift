@@ -5,6 +5,7 @@ struct FamilySetupView: View {
     @EnvironmentObject var familyViewModel: FamilyViewModel
     @EnvironmentObject var appState: AppState
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var isCreateMode = true
     @State private var familyName = ""
@@ -23,17 +24,19 @@ struct FamilySetupView: View {
                 startPoint: .top, endPoint: .bottom
             ).ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                // TopBar
-                HStack {
-                    famWakeTitle(L.appNameShort)
-                        .foregroundStyle(theme.onSurface)
-                    Spacer()
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
+            GeometryReader { geo in
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 0) {
+                        // TopBar
+                        HStack {
+                            famWakeTitle(L.appNameShort)
+                                .foregroundStyle(theme.onSurface)
+                            Spacer()
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 16)
 
-                Spacer()
+                        Spacer(minLength: 20)
 
                 if authViewModel.isAnonymous {
                     Button(action: { appState.route = .login }) {
@@ -196,22 +199,39 @@ struct FamilySetupView: View {
                     }
                 }
                 .padding(20)
+                .frame(maxWidth: 520)
                 .famWakeCard(cornerRadius: 32, isDark: colorScheme == .dark)
                 .padding(.horizontal, 24)
 
-                Spacer().frame(height: 32)
+                Spacer(minLength: 24)
 
-                // Logout
-                Button(L.settingsLogout) {
-                    familyViewModel.logout()
-                    authViewModel.logout()
+                // Gäste: Konto verknüpfen (statt zerstörerischem Logout); Registrierte: Abmelden
+                if authViewModel.isAnonymous {
+                    Button(L.s("settings_anonymous_login_button")) {
+                        appState.route = .login
+                    }
+                    .foregroundStyle(theme.primary)
+                    .frame(minHeight: 44)
+                    .accessibilityLabel(L.s("accessibility_link_account"))
+                    .padding(.bottom, 32)
+                } else {
+                    Button(L.settingsLogout) {
+                        familyViewModel.logout()
+                        authViewModel.logout()
+                    }
+                    .foregroundStyle(theme.error)
+                    .frame(minHeight: 44)
+                    .accessibilityLabel(L.s("accessibility_setup_logout"))
+                    .padding(.bottom, 32)
                 }
-                .foregroundStyle(theme.error)
-                .accessibilityLabel(L.s("accessibility_setup_logout"))
-                .padding(.bottom, 32)
+                    }
+                    .frame(minHeight: geo.size.height)
+                    .frame(maxWidth: .infinity)
+                }
+                .scrollDismissesKeyboard(.interactively)
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: isCreateMode)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isCreateMode)
         .onChange(of: familyViewModel.pendingJoinCode) { _, newCode in
             // Deep-Link Auto-Join – nur ausführen wenn sich pendingJoinCode ändert
             guard let code = newCode, !isLoading else { return }
@@ -223,17 +243,10 @@ struct FamilySetupView: View {
             }
         }
         .onAppear {
-            if UIPasteboard.general.hasStrings {
-                if let clip = UIPasteboard.general.string {
-                    let sanitized = String(clip.filter { $0.isLetter || $0.isNumber }.uppercased().prefix(6))
-                    if sanitized.count == 6 && sanitized.range(of: "^[A-Z0-9]{6}$", options: .regularExpression) != nil {
-                        if joinCode.isEmpty {
-                            joinCode = sanitized
-                            isCreateMode = false
-                            detectedClipboardCode = sanitized
-                        }
-                    }
-                }
+            // Kein automatischer UIPasteboard-Zugriff (verhindert iOS 16+ System-Sicherheitsbanner; Nutzer nutzt PasteButton).
+            if let pending = familyViewModel.pendingJoinCode, !pending.isEmpty, joinCode.isEmpty {
+                joinCode = pending
+                isCreateMode = false
             }
         }
         .onDisappear {

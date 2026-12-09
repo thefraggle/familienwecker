@@ -11,6 +11,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -90,6 +92,13 @@ fun LazyListScope.scheduleSection(
                     .replaceFirstChar { it.uppercase() }
             }
         }
+        val fullDaysOfWeek = remember(appLocale) {
+            (1..7).map { dow ->
+                java.time.DayOfWeek.of(dow)
+                    .getDisplayName(java.time.format.TextStyle.FULL, appLocale)
+                    .replaceFirstChar { it.uppercase() }
+            }
+        }
         
         Row(
             modifier = Modifier
@@ -99,6 +108,7 @@ fun LazyListScope.scheduleSection(
         ) {
             daysOfWeek.forEachIndexed { index, dayName ->
                 val dayValue = index + 1
+                val fullDayName = fullDaysOfWeek[index]
                 val isSelected = selectedDayOfWeek == dayValue
                 
                 val chipBg by animateColorAsState(
@@ -126,7 +136,9 @@ fun LazyListScope.scheduleSection(
                     modifier = Modifier
                         .weight(1f)
                         .padding(horizontal = 2.dp)
+                        .sizeIn(minWidth = 44.dp, minHeight = 48.dp)
                         .aspectRatio(1f)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
                         .background(chipBg, shape = androidx.compose.foundation.shape.CircleShape)
                         .border(
                             width = 1.dp,
@@ -134,16 +146,19 @@ fun LazyListScope.scheduleSection(
                             shape = androidx.compose.foundation.shape.CircleShape
                         )
                         .bounceClick(interactionSource)
-                        .clickable(
+                        .selectable(
+                            selected = isSelected,
                             interactionSource = interactionSource,
-                            indication = null
+                            indication = androidx.compose.foundation.LocalIndication.current,
+                            role = androidx.compose.ui.semantics.Role.Tab
                         ) {
                             if (isSelected) {
                                 viewModel.selectDayOfWeek(null)
                             } else {
                                 viewModel.selectDayOfWeek(dayValue)
                             }
-                        },
+                        }
+                        .semantics { contentDescription = fullDayName },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -516,7 +531,7 @@ fun LazyListScope.scheduleSection(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Icon(
                                     imageVector = Icons.Default.Snooze,
-                                    contentDescription = "Snooze",
+                                    contentDescription = stringResource(R.string.cd_snooze_icon),
                                     modifier = Modifier.size(16.dp),
                                     tint = if (isDarkTheme) SnoozeAmberLight else SnoozeAmberDark
                                 )

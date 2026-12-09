@@ -14,11 +14,16 @@ struct RingingView: View {
     var onStop: () -> Void
     var onSnooze: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isAnimating = false
     @State private var randomMessage: String = ""
 
     // Dynamic Type: Button-Höhe skaliert mit Systemschriftgröße
     @ScaledMetric(relativeTo: .headline) private var buttonHeight: CGFloat = 56
+
+    private var snoozeMaxReached: Bool {
+        snoozeCount >= SnoozeController.maxSnoozeCount
+    }
 
     var body: some View {
         ZStack {
@@ -34,7 +39,7 @@ struct RingingView: View {
 
                 // Panda / Lottie Animation
                 LottieView(animation: .named("wakeup"))
-                    .playing(loopMode: .loop)
+                    .playing(loopMode: reduceMotion ? .playOnce : .loop)
                     .frame(width: 250, height: 250)
 
                 Spacer().frame(height: 40)
@@ -56,7 +61,7 @@ struct RingingView: View {
 
                 Spacer()
 
-                // Buttons
+                // Buttons (1:1 Parität mit Android: Snooze oben, Stop unten)
                 VStack(spacing: 16) {
                     if isGreetingOnly {
                         // OK Button
@@ -78,6 +83,38 @@ struct RingingView: View {
                         .buttonStyle(BounceButtonStyle())
                         .accessibilityLabel(L.s("accessibility_alarm_ok"))
                     } else {
+                        // Snooze – Dunkler Kontrast-Scrim (>= 7:1 WCAG AA/AAA über RingingPeach)
+                        Button(action: {
+                            #if DEBUG
+                            print("[RingingView] Snooze tapped! snoozeCount=\(snoozeCount), maxSnooze=\(SnoozeController.maxSnoozeCount)")
+                            #endif
+                            Aptabase.shared.trackEvent("alarm_snoozed", with: ["snooze_count": snoozeCount + 1])
+                            AlarmService.shared.stopAlarm()
+                            onSnooze()
+                        }) {
+                            HStack(spacing: 10) {
+                                Image(systemName: "zzz")
+                                    .font(.title3)
+                                Text(snoozeMaxReached ? L.snoozeMaxReached : L.snoozeCounter(snoozeCount + 1, SnoozeController.maxSnoozeCount))
+                                    .font(.headline).fontWeight(.semibold)
+                            }
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(minHeight: buttonHeight)
+                            .background(Color.ringingPurpleDark.opacity(snoozeMaxReached ? 0.50 : 0.76))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(snoozeMaxReached ? 0.25 : 0.45), lineWidth: 1)
+                            )
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(snoozeMaxReached)
+                        .opacity(snoozeMaxReached ? 0.75 : 1.0)
+                        .accessibilityLabel(snoozeMaxReached ? L.snoozeMaxReached : L.s("accessibility_alarm_snooze"))
+                        .accessibilityHint(L.s("accessibility_alarm_snooze_hint"))
+
                         // Stop – Solid
                         Button(action: {
                             Aptabase.shared.trackEvent("alarm_dismissed")
@@ -99,38 +136,6 @@ struct RingingView: View {
                         .buttonStyle(BounceButtonStyle())
                         .accessibilityLabel(L.s("accessibility_alarm_stop"))
                         .accessibilityHint(L.s("accessibility_alarm_stop_hint"))
-    
-                        // Snooze – Glasmorphism
-                        Button(action: {
-                            #if DEBUG
-                            print("[RingingView] Snooze tapped! snoozeCount=\(snoozeCount), maxSnooze=\(SnoozeController.maxSnoozeCount)")
-                            #endif
-                            Aptabase.shared.trackEvent("alarm_snoozed", with: ["snooze_count": snoozeCount + 1])
-                            AlarmService.shared.stopAlarm()
-                            onSnooze()
-                        }) {
-                            HStack(spacing: 10) {
-                                Image(systemName: "zzz")
-                                    .font(.title3)
-                                Text(L.snoozeCounter(snoozeCount + 1, SnoozeController.maxSnoozeCount))
-                                    .font(.headline).fontWeight(.semibold)
-                            }
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .frame(minHeight: buttonHeight)
-                            .background(Color.white.opacity(0.18))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(Color.white.opacity(0.3), lineWidth: 1)
-                            )
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(snoozeCount >= SnoozeController.maxSnoozeCount)
-                        .opacity(snoozeCount >= SnoozeController.maxSnoozeCount ? 0.5 : 1.0)
-                        .accessibilityLabel(L.s("accessibility_alarm_snooze"))
-                        .accessibilityHint(L.s("accessibility_alarm_snooze_hint"))
                     }
                 }
                 .padding(.horizontal, 28)
@@ -139,11 +144,21 @@ struct RingingView: View {
             }
         }
         .onAppear {
-            Aptabase.shared.trackEvent("alarm_triggered")
+            if !isGreetingOnly {
+                Aptabase.shared.trackEvent("alarm_triggered")
+            }
             let messages = L.ringingMessagesArray.components(separatedBy: "||")
             randomMessage = messages.randomElement() ?? "☀️"
             
             snoozeCount = SnoozeController.shared.snoozeCount
+        }
+        .task {
+            // 10-Minuten-Auto-Timeout wie Android RingingActivity
+            guard !isGreetingOnly else { return }
+            try? await Task.sleep(nanoseconds: 10 * 60 * 1_000_000_000)
+            guard !Task.isCancelled else { return }
+            AlarmService.shared.stopAlarm()
+            onStop()
         }
         .statusBarHidden(true)
     }

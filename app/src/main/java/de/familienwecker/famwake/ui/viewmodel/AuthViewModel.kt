@@ -194,6 +194,16 @@ class AuthViewModel(
         }
     }
 
+    private fun resolvedBackendLanguage(): String {
+        val stored = appSettings.language.value
+        val code = if (stored.isBlank() || stored == "system") {
+            de.familienwecker.famwake.data.AppSettingsImpl.normalizeLanguageCode(java.util.Locale.getDefault().toLanguageTag())
+        } else {
+            de.familienwecker.famwake.data.AppSettingsImpl.normalizeLanguageCode(stored)
+        }
+        return if (code == "zh") "zh-CN" else code
+    }
+
     fun register(email: String, pass: String) {
         if (!isValidEmail(email)) {
             _authState.value = AuthState.Error(UiText.StringResource(R.string.error_invalid_email))
@@ -204,7 +214,7 @@ class AuthViewModel(
             return
         }
         _authState.value = AuthState.Loading
-        val language = appSettings.language.value
+        val language = resolvedBackendLanguage()
         viewModelScope.launch {
             val result = authRepository.register(email, pass)
             result.onSuccess {
@@ -365,7 +375,7 @@ class AuthViewModel(
             return
         }
         _authState.value = AuthState.Loading
-        val language = appSettings.language.value
+        val language = resolvedBackendLanguage()
         viewModelScope.launch {
             val result = authRepository.sendPasswordResetEmail(email, language)
             result.onSuccess {
@@ -406,7 +416,7 @@ class AuthViewModel(
 
     fun resendVerificationEmail() {
         val email = authRepository.currentUser?.email ?: return
-        val language = appSettings.language.value
+        val language = resolvedBackendLanguage()
         _authState.value = AuthState.Loading
         viewModelScope.launch {
             val result = authRepository.sendVerificationEmail(email, language)

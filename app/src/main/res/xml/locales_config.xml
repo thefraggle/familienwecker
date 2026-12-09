@@ -9,6 +9,7 @@
     <locale android:name="ja"/>
     <locale android:name="nl"/>
     <locale android:name="no"/>
+    <locale android:name="nb"/>
     <locale android:name="pl"/>
     <locale android:name="pt"/>
     <locale android:name="ru"/>
@@ -19,8 +20,10 @@
     <locale android:name="ksh"/>
     <locale android:name="swg"/>
     <locale android:name="zh"/>
+    <locale android:name="zh-CN"/>
     <locale android:name="ko"/>
     <locale android:name="id"/>
+    <locale android:name="in"/>
     <locale android:name="vi"/>
     <locale android:name="bn"/>
     <locale android:name="mr"/>

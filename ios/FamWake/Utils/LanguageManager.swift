@@ -15,6 +15,8 @@ final class LanguageManager {
             return Locale(identifier: "gsw_CH")
         } else if code == "swg" || code == "ksh" {
             return Locale(identifier: "de_DE")
+        } else if code == "zh" || code == "zh-Hans" {
+            return Locale(identifier: "zh-Hans")
         }
         return Locale(identifier: code)
     }
@@ -36,42 +38,38 @@ final class LanguageManager {
 
     func apply(_ langCode: String) {
         let code = resolvedCode(langCode)
-        // 1. Primär: path-basierter Lookup
-        if let path = Bundle.main.path(forResource: code, ofType: "lproj"),
-           let b = Bundle(path: path) {
-            bundle = b
-            return
-        }
-        // 2. URL-basierter Lookup
-        if let url = Bundle.main.url(forResource: code, withExtension: "lproj"),
-           let b = Bundle(url: url) {
-            bundle = b
-            return
-        }
-        // 3. Fallback auf 2-stelligen Sprachcode (z.B. zh statt zh-Hans)
-        let shortCode = String(code.prefix(2)).lowercased()
-        if let path = Bundle.main.path(forResource: shortCode, ofType: "lproj"),
-           let b = Bundle(path: path) {
-            bundle = b
-            return
+        let candidates = code == "zh-Hans" ? ["zh-Hans", "zh"] : [code, String(code.prefix(2)).lowercased()]
+        for candidate in candidates {
+            if let path = Bundle.main.path(forResource: candidate, ofType: "lproj"),
+               let b = Bundle(path: path) {
+                bundle = b
+                return
+            }
+            if let url = Bundle.main.url(forResource: candidate, withExtension: "lproj"),
+               let b = Bundle(url: url) {
+                bundle = b
+                return
+            }
         }
         bundle = .main
     }
 
     // Löst "system", Sprachvarianten und Dialekte in den tatsächlichen Bundle-Code auf
     private func resolvedCode(_ code: String) -> String {
-        var raw = code
-        if raw == "system" {
-            let preferred = Locale.preferredLanguages.first ?? "en"
-            raw = String(preferred.prefix(2)).lowercased()
+        var raw = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        if raw.isEmpty || raw == "system" {
+            raw = Locale.preferredLanguages.first ?? "en"
         }
-        if raw == "no" || raw == "nb" { return "nb" }
-        if raw == "in" || raw == "id" { return "id" }
-        if raw.hasPrefix("zh") { return "zh" }
-        return supported.contains(raw) ? raw : "en"
+        let lower = raw.lowercased()
+        let primary = lower.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? "en"
+        if primary == "no" || primary == "nb" || primary == "nn" { return "nb" }
+        if primary == "in" || primary == "id" { return "id" }
+        if primary == "zh" { return "zh-Hans" }
+        if dialectCodes.contains(primary) { return primary }
+        return supported.contains(primary) ? primary : "en"
     }
 
-    private let baseCodes    = ["en", "da", "de", "es", "fr", "it", "ja", "ko", "nl", "no", "nb", "pl", "pt", "ru", "sv", "tr", "uk", "zh", "id", "vi", "bn", "mr", "hi"]
+    private let baseCodes    = ["en", "da", "de", "es", "fr", "it", "ja", "ko", "nl", "no", "nb", "pl", "pt", "ru", "sv", "tr", "uk", "zh", "zh-Hans", "id", "vi", "bn", "mr", "hi"]
     private let dialectCodes = ["gsw", "swg", "ksh"]
-    private let supported    = ["en", "da", "de", "es", "fr", "it", "ja", "ko", "nl", "no", "nb", "pl", "pt", "ru", "sv", "tr", "uk", "zh", "id", "vi", "bn", "mr", "hi", "gsw", "swg", "ksh"]
+    private let supported    = ["en", "da", "de", "es", "fr", "it", "ja", "ko", "nl", "no", "nb", "pl", "pt", "ru", "sv", "tr", "uk", "zh", "zh-Hans", "id", "vi", "bn", "mr", "hi", "gsw", "swg", "ksh"]
 }

@@ -26,7 +26,10 @@ import androidx.compose.material.icons.filled.AccessAlarm
 import androidx.compose.material.icons.filled.Bathtub
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.FreeBreakfast
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -357,8 +360,9 @@ fun AddMemberScreen(
             val scrollState = rememberScrollState()
 
             // Scroll-Indicator: sichtbar solange noch Inhalt unter dem sichtbaren Bereich liegt
+            val reducedMotion = de.familienwecker.famwake.ui.components.isReducedMotionEnabled()
             val infiniteTransition = rememberInfiniteTransition(label = "scrollHint")
-            val scrollHintBounce by infiniteTransition.animateFloat(
+            val animatedBounce by infiniteTransition.animateFloat(
                 initialValue = 0f,
                 targetValue = 10f,
                 animationSpec = infiniteRepeatable(
@@ -367,6 +371,7 @@ fun AddMemberScreen(
                 ),
                 label = "scrollHintBounce"
             )
+            val scrollHintBounce = if (reducedMotion) 0f else animatedBounce
 
             Box(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -404,10 +409,14 @@ fun AddMemberScreen(
                             if (offlineWriteHint != null) {
                                 androidx.compose.material3.IconButton(
                                     onClick = { viewModel.clearOfflineWriteHint() },
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                                 ) {
-                                    Text("✕", style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onTertiaryContainer)
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = stringResource(R.string.close_desc),
+                                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        modifier = Modifier.size(16.dp)
+                                    )
                                 }
                             }
                         }
@@ -776,19 +785,25 @@ private fun DayProfileCard(
                                 )
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                val bathDecreaseDesc = stringResource(R.string.cd_bathroom_decrease)
+                                val bathIncreaseDesc = stringResource(R.string.cd_bathroom_increase)
                                 IconButton(
-                                    onClick = { if (profile.bathroomDurationMinutes > 5) onProfileChange(profile.copy(bathroomDurationMinutes = profile.bathroomDurationMinutes - 5)) }
-                                ) { Text("−", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary) }
+                                    onClick = { if (profile.bathroomDurationMinutes > 5) onProfileChange(profile.copy(bathroomDurationMinutes = profile.bathroomDurationMinutes - 5)) },
+                                    enabled = profile.bathroomDurationMinutes > 5,
+                                    modifier = Modifier.semantics { contentDescription = bathDecreaseDesc }
+                                ) { Text("−", style = MaterialTheme.typography.titleLarge, color = if (profile.bathroomDurationMinutes > 5) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
                                 Text(
-                                    "${profile.bathroomDurationMinutes} min",
+                                    stringResource(R.string.minutes_suffix, profile.bathroomDurationMinutes.toInt()),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.widthIn(min = 64.dp),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                                 )
                                 IconButton(
-                                    onClick = { if (profile.bathroomDurationMinutes < 120) onProfileChange(profile.copy(bathroomDurationMinutes = profile.bathroomDurationMinutes + 5)) }
-                                ) { Text("+", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary) }
+                                    onClick = { if (profile.bathroomDurationMinutes < 120) onProfileChange(profile.copy(bathroomDurationMinutes = profile.bathroomDurationMinutes + 5)) },
+                                    enabled = profile.bathroomDurationMinutes < 120,
+                                    modifier = Modifier.semantics { contentDescription = bathIncreaseDesc }
+                                ) { Text("+", style = MaterialTheme.typography.titleLarge, color = if (profile.bathroomDurationMinutes < 120) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
                             }
                         }
 
@@ -822,6 +837,8 @@ private fun DayProfileCard(
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 val effectiveValue = profile.bufferMinutes ?: globalBufferMinutes
+                                val bufDecreaseDesc = stringResource(R.string.cd_buffer_decrease)
+                                val bufIncreaseDesc = stringResource(R.string.cd_buffer_increase)
                                 IconButton(
                                     onClick = {
                                         val newVal = effectiveValue - 5
@@ -831,11 +848,12 @@ private fun DayProfileCard(
                                             else -> onProfileChange(profile.copy(bufferMinutes = newVal))
                                         }
                                     },
-                                    enabled = effectiveValue > 0
-                                ) { Text("−", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary) }
+                                    enabled = effectiveValue > 0,
+                                    modifier = Modifier.semantics { contentDescription = bufDecreaseDesc }
+                                ) { Text("−", style = MaterialTheme.typography.titleLarge, color = if (effectiveValue > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
                                 val isOverride = profile.bufferMinutes != null && profile.bufferMinutes != globalBufferMinutes
                                 Text(
-                                    "$effectiveValue min",
+                                    stringResource(R.string.minutes_suffix, effectiveValue.toInt()),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = if (isOverride) FontWeight.SemiBold else FontWeight.Normal,
                                     fontStyle = if (isOverride) androidx.compose.ui.text.font.FontStyle.Normal else androidx.compose.ui.text.font.FontStyle.Italic,
@@ -851,8 +869,9 @@ private fun DayProfileCard(
                                             else -> onProfileChange(profile.copy(bufferMinutes = newVal))
                                         }
                                     },
-                                    enabled = effectiveValue < 15
-                                ) { Text("+", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary) }
+                                    enabled = effectiveValue < 15,
+                                    modifier = Modifier.semantics { contentDescription = bufIncreaseDesc }
+                                ) { Text("+", style = MaterialTheme.typography.titleLarge, color = if (effectiveValue < 15) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
                             }
                         }
 
@@ -920,16 +939,18 @@ private fun DayProfileCard(
                                 )
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     val currentBf = profile.breakfastDurationMinutes ?: 30L
+                                    val bfLabel = stringResource(R.string.member_breakfast_duration)
                                     IconButton(
                                         onClick = {
                                             if (currentBf > 10) {
                                                 onProfileChange(profile.copy(breakfastDurationMinutes = currentBf - 5))
                                             }
                                         },
-                                        enabled = currentBf > 10
-                                    ) { Text("−", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary) }
+                                        enabled = currentBf > 10,
+                                        modifier = Modifier.semantics { contentDescription = "$bfLabel −" }
+                                    ) { Text("−", style = MaterialTheme.typography.titleLarge, color = if (currentBf > 10) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
                                     Text(
-                                        "$currentBf min",
+                                        stringResource(R.string.minutes_suffix, currentBf.toInt()),
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         modifier = Modifier.widthIn(min = 56.dp),
@@ -941,8 +962,9 @@ private fun DayProfileCard(
                                                 onProfileChange(profile.copy(breakfastDurationMinutes = currentBf + 5))
                                             }
                                         },
-                                        enabled = currentBf < 60
-                                    ) { Text("+", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary) }
+                                        enabled = currentBf < 60,
+                                        modifier = Modifier.semantics { contentDescription = "$bfLabel +" }
+                                    ) { Text("+", style = MaterialTheme.typography.titleLarge, color = if (currentBf < 60) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
                                 }
                             }
                         }

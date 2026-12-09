@@ -4,6 +4,7 @@ import Lottie
 struct MemberSection: View {
     @EnvironmentObject var familyViewModel: FamilyViewModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var memberToDelete: FamilyMember?
     @Binding var showDeleteMemberAlert: Bool
     var onAddMember: () -> Void
@@ -37,9 +38,12 @@ struct MemberSection: View {
                         Image(systemName: "minus.circle.fill")
                             .foregroundStyle(familyViewModel.globalBufferMinutes > 0 ? theme.primary : theme.outline.opacity(0.3))
                             .font(.title2)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .disabled(familyViewModel.globalBufferMinutes <= 0)
                     .buttonStyle(.plain)
+                    .accessibilityLabel(L.s("accessibility_buffer_minus"))
                     
                     Text(L.minutesSuffix(familyViewModel.globalBufferMinutes))
                         .font(.subheadline).fontWeight(.bold)
@@ -52,11 +56,16 @@ struct MemberSection: View {
                         Image(systemName: "plus.circle.fill")
                             .foregroundStyle(familyViewModel.globalBufferMinutes < 15 ? theme.primary : theme.outline.opacity(0.3))
                             .font(.title2)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .disabled(familyViewModel.globalBufferMinutes >= 15)
                     .buttonStyle(.plain)
+                    .accessibilityLabel(L.s("accessibility_buffer_plus"))
                 }
-                .padding()
+                .padding(.leading, 16)
+                .padding(.trailing, 72)
+                .padding(.vertical, 8)
                 .background(.regularMaterial)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .padding(.bottom, 12)
@@ -72,7 +81,7 @@ struct MemberSection: View {
             if familyViewModel.members.isEmpty {
                 VStack(spacing: 24) {
                     LottieView(animation: .named("family"))
-                        .playing(loopMode: .loop)
+                        .playing(loopMode: reduceMotion ? .playOnce : .loop)
                         .animationSpeed(0.7)
                         .frame(width: 240, height: 240)
                     
@@ -103,6 +112,7 @@ struct MemberSection: View {
                         isMyProfile: member.id == familyViewModel.myMemberId,
                         isAlarmEnabled: familyViewModel.isAlarmEnabled,
                         isScheduleForToday: isScheduleForToday,
+                        isPauseLoading: familyViewModel.pendingPauseToggleIds.contains(member.id),
                         onEdit: { onEditMember(member.id) },
                         onDelete: {
                             memberToDelete = member

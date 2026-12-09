@@ -283,10 +283,10 @@ fun FamilySetupScreen(
                                         onValueChange = { input ->
                                             val sanitized = input.filter { it.isLetterOrDigit() }.uppercase()
                                             if (sanitized.length <= 6) {
-                                                joinCode = sanitized
                                                 if (sanitized != joinCode) {
                                                     isClipboardCodeDetected = false
                                                 }
+                                                joinCode = sanitized
                                             }
                                         },
                                         label = { Text(stringResource(R.string.setup_join_code_label)) },

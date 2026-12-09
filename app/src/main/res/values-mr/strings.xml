@@ -466,4 +466,6 @@
     <string name="shift_normal">सामान्य</string>
     <string name="shift_off">सुट्टीचा दिवस</string>
     <string name="error_no_app_found">हा दुवा उघडण्यासाठी कोणतेही योग्य अ‍ॅप सापडले नाही.</string>
+    <string name="a11y_schedule_position">%1$s, %3$d पैकी स्थान %2$d</string>
+    <string name="minutes_suffix">%1$d मिनिटे</string>
 </resources>

@@ -121,7 +121,7 @@ class AppState: ObservableObject {
             if !onboardingCompleted {
                 targetRoute = .onboarding
             } else if !authViewModel.isLoggedIn {
-                targetRoute = .login
+                targetRoute = .onboardingWelcome
             } else if familyViewModel.hasFamilyId {
                 targetRoute = .main
             } else {

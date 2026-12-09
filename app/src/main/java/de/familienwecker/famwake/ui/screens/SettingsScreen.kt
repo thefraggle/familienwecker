@@ -158,8 +158,9 @@ fun SettingsScreen(
         ) { padding ->
             val scrollState = rememberScrollState()
 
+            val reducedMotion = de.familienwecker.famwake.ui.components.isReducedMotionEnabled()
             val infiniteTransition = rememberInfiniteTransition(label = "scrollHint")
-            val scrollHintBounce by infiniteTransition.animateFloat(
+            val animatedBounce by infiniteTransition.animateFloat(
                 initialValue = 0f,
                 targetValue = 10f,
                 animationSpec = infiniteRepeatable(
@@ -168,6 +169,7 @@ fun SettingsScreen(
                 ),
                 label = "scrollHintBounce"
             )
+            val scrollHintBounce = if (reducedMotion) 0f else animatedBounce
 
             Box(modifier = Modifier.fillMaxSize()) {
                 Column(

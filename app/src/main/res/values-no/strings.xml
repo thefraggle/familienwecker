@@ -172,7 +172,7 @@
     <string name="settings_terms_of_use_url">https://www.familienwecker.de/terms-no.html</string>
     <string name="settings_privacy_policy">Personvernerklæring</string>
     <string name="settings_privacy_policy_url">https://www.familienwecker.de/privacy-policy-no.html</string>
-    <string name="settings_imprint">Impressum</string>
+    <string name="settings_imprint">Kolofon</string>
     <string name="settings_imprint_url">https://www.familienwecker.de/imprint-no.html</string>
     <string name="settings_delete_account_url">https://www.familienwecker.de/account-deletion-no.html</string>
 
@@ -266,7 +266,7 @@
     <string name="schedule_message_member_conflict_desc">Prøv å endre rekkefølgen eller justere tidene.</string>
     <string name="schedule_message_buffer_reduced">Buffer redusert fra %1$d til %2$d min.</string>
     <string name="buffer_after_bath">Buffer etter bad</string>
-    <string name="buffer_between_display">%1$d min buffer</string>
+    <string name="buffer_between_display">%1$d min pause</string>
     <string name="main_fallback_alarm_active">⚠️ Advarsel: Tidsplanen passer ikke akkurat nå (%1$s). Vennligst juster tidene dine!</string>
 
     <string name="error_password_too_short">Passordet ditt må være minst 8 tegn langt.</string>
@@ -467,4 +467,6 @@
     <string name="shift_normal">Normal</string>
     <string name="shift_off">Fridag</string>
     <string name="error_no_app_found">Ingen passende app funnet for å åpne denne lenken.</string>
+    <string name="a11y_schedule_position">%1$s, plass %2$d av %3$d</string>
+    <string name="minutes_suffix">%1$d min</string>
 </resources>

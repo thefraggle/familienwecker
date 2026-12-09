@@ -37,22 +37,29 @@ fun InitialsAvatar(
         }
     }
 
-    // Palette harmonischer Pastellfarben (synchron mit iOS InitialsAvatar.swift)
+    // WCAG-AA-konforme Palette (>= 5.5:1 Kontrast zu Weiß, 1:1 synchron mit iOS InitialsAvatar.swift)
     val palette = listOf(
-        Color(0xFFD9616B), // Rosé
-        Color(0xFFE68A5C), // Pfirsich
-        Color(0xFFD9B34A), // Gold
-        Color(0xFF70A870), // Salbei
-        Color(0xFF6BA8A8), // Teal
-        Color(0xFF6B9FBF), // Sky
-        Color(0xFF6B82BF), // Blau
-        Color(0xFF8F6BBF), // Lavendel
-        Color(0xFFB06BAE), // Mauve
-        Color(0xFFD96B8F), // Pink
+        Color(0xFFB53543), // Rosé
+        Color(0xFFA84D17), // Pfirsich
+        Color(0xFF8A6200), // Gold
+        Color(0xFF2E6E36), // Salbei
+        Color(0xFF176E6E), // Teal
+        Color(0xFF1E608A), // Sky
+        Color(0xFF30539E), // Blau
+        Color(0xFF60409E), // Lavendel
+        Color(0xFF883885), // Mauve
+        Color(0xFFAD3262), // Pink
     )
 
     val avatarColor = remember(name) {
-        palette[abs(name.hashCode()) % palette.size]
+        var h = 5381u
+        var i = 0
+        while (i < name.length) {
+            val cp = Character.codePointAt(name, i)
+            h = ((h shl 5) + h) + cp.toUInt()
+            i += Character.charCount(cp)
+        }
+        palette[(h % palette.size.toUInt()).toInt()]
     }
 
     Box(

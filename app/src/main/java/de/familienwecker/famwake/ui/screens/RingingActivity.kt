@@ -28,6 +28,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AlarmOff
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.Snooze
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -516,12 +520,13 @@ fun RingingScreen(
     onSnoozeClicked: () -> Unit
 ) {
     val snoozeMaxReached = snoozeCount >= SnoozeConfig.MAX_SNOOZE_COUNT
+    val reducedMotion = de.familienwecker.famwake.ui.components.isReducedMotionEnabled()
 
     // Lottie-Animation
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.wakeup))
     val lottieProgress by animateLottieCompositionAsState(
         composition = composition,
-        iterations = LottieConstants.IterateForever
+        iterations = if (reducedMotion) 1 else LottieConstants.IterateForever
     )
 
     // Zufälligen Grußtext einmalig beim Start wählen (stabil über Recompositions)
@@ -589,21 +594,32 @@ fun RingingScreen(
                     .padding(bottom = 40.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Snooze (transparent/gläsern) – disabled wenn Max erreicht
+                // Snooze (dunkler Kontrast-Scrim >= 7:1 WCAG AA/AAA über RingingPeach) – disabled wenn Max erreicht
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(60.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = if (snoozeMaxReached) 0.08f else 0.18f))
+                        .background(RingingPurpleDark.copy(alpha = if (snoozeMaxReached) 0.50f else 0.76f))
                         .border(
                             width = 1.dp,
-                            color = Color.White.copy(alpha = if (snoozeMaxReached) 0.15f else 0.30f),
+                            color = Color.White.copy(alpha = if (snoozeMaxReached) 0.25f else 0.45f),
                             shape = RoundedCornerShape(12.dp)
                         )
                         .then(
-                            if (snoozeMaxReached) Modifier.alpha(0.5f)
-                            else Modifier.clickable(onClick = onSnoozeClicked)
+                            if (snoozeMaxReached) {
+                                Modifier
+                                    .alpha(0.75f)
+                                    .semantics {
+                                        role = Role.Button
+                                        disabled()
+                                    }
+                            } else {
+                                Modifier.clickable(
+                                    role = Role.Button,
+                                    onClick = onSnoozeClicked
+                                )
+                            }
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -642,7 +658,10 @@ fun RingingScreen(
                         .height(60.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(Color.White.copy(alpha = 0.92f))
-                        .clickable(onClick = onStopClicked),
+                        .clickable(
+                            role = androidx.compose.ui.semantics.Role.Button,
+                            onClick = onStopClicked
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(

@@ -91,16 +91,16 @@ fun LazyListScope.memberSection(
                                 viewModel.setGlobalBufferMinutes((globalBufferMinutes - 5).coerceAtLeast(0L)) 
                             },
                             enabled = globalBufferMinutes > 0,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Remove,
-                                contentDescription = null,
+                                contentDescription = stringResource(R.string.cd_buffer_decrease),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
                         Text(
-                            text = "$globalBufferMinutes min",
+                            text = stringResource(R.string.minutes_suffix, globalBufferMinutes.toInt()),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 4.dp)
@@ -111,11 +111,11 @@ fun LazyListScope.memberSection(
                                 viewModel.setGlobalBufferMinutes((globalBufferMinutes + 5).coerceAtMost(15L)) 
                             },
                             enabled = globalBufferMinutes < 15,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = null,
+                                contentDescription = stringResource(R.string.cd_buffer_increase),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -149,7 +149,7 @@ fun LazyListScope.memberSection(
                 )
                 LottieAnimation(
                     composition = composition,
-                    iterations = LottieConstants.IterateForever,
+                    iterations = if (de.familienwecker.famwake.ui.components.isReducedMotionEnabled()) 1 else LottieConstants.IterateForever,
                     modifier = Modifier.size(240.dp)
                 )
                 

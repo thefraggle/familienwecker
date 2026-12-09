@@ -108,7 +108,7 @@ fun AlarmToggleSection(
                         },
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                        modifier = Modifier.height(36.dp),
+                        modifier = Modifier.heightIn(min = 48.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                     ) {
                         Text(
@@ -326,13 +326,21 @@ fun AlarmToggleSection(
                             enabled = !bathroomFreeSending && !bathroomFreeSent,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (bathroomFreeSent)
-                                    MaterialTheme.colorScheme.tertiary
+                                    MaterialTheme.colorScheme.tertiaryContainer
                                 else
                                     MaterialTheme.colorScheme.secondaryContainer,
                                 contentColor = if (bathroomFreeSent)
-                                    MaterialTheme.colorScheme.onTertiary
+                                    MaterialTheme.colorScheme.onTertiaryContainer
                                 else
-                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                    MaterialTheme.colorScheme.onSecondaryContainer,
+                                disabledContainerColor = if (bathroomFreeSent)
+                                    MaterialTheme.colorScheme.tertiaryContainer
+                                else
+                                    MaterialTheme.colorScheme.surfaceVariant,
+                                disabledContentColor = if (bathroomFreeSent)
+                                    MaterialTheme.colorScheme.onTertiaryContainer
+                                else
+                                    MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         ) {
                             Icon(

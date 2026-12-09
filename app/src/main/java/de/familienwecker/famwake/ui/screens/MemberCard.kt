@@ -57,6 +57,7 @@ fun MemberCard(
 
     Card(
         onClick = { if (!isOtherUserClaim) onEdit() },
+        enabled = !isOtherUserClaim,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("member_list_card_${member.id}"),
@@ -156,7 +157,7 @@ fun MemberCard(
                 if (member.claimedByUserId == null && member.id != myMemberId) {
                     IconButton(
                         onClick = { if (!isPauseLoading) onTogglePause() },
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(48.dp),
                         enabled = !isPauseLoading
                     ) {
                         if (isPauseLoading) {
@@ -179,7 +180,7 @@ fun MemberCard(
                 if (!isOtherUserClaim) {
                     IconButton(
                         onClick = onEdit,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,

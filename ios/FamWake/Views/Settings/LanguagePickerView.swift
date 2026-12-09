@@ -53,6 +53,7 @@ struct LanguagePickerView: View {
 
     @ViewBuilder
     private func langRow(code: String, label: String) -> some View {
+        let isSelected = appState.language == code
         Button(action: {
             familyViewModel.setLanguage(code)
             appState.setLanguage(code)
@@ -61,13 +62,15 @@ struct LanguagePickerView: View {
             HStack {
                 Text(label)
                 Spacer()
-                if familyViewModel.language == code {
+                if isSelected {
                     Image(systemName: "checkmark")
                         .foregroundStyle(theme.tertiary)
                         .fontWeight(.semibold)
                 }
             }
+            .frame(minHeight: 44)
         }
         .foregroundStyle(theme.onSurface)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

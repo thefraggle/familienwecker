@@ -470,4 +470,6 @@
     <string name="shift_normal">通常</string>
     <string name="shift_off">休日</string>
     <string name="error_no_app_found">このリンクを開くためのアプリが見つかりません。</string>
+    <string name="a11y_schedule_position">%1$s、%3$d人中%2$d番目</string>
+    <string name="minutes_suffix">%1$d分</string>
 </resources>

@@ -6,18 +6,18 @@ struct InitialsAvatar: View {
     let name: String
     let size: CGFloat
 
-    /// Palette harmonischer Pastellfarben (Android MaterialYou-inspired)
+    /// WCAG-AA-konforme Palette (>= 5.5:1 Kontrast zu Weiß, 1:1 synchron mit Android InitialsAvatar.kt)
     private static let palette: [Color] = [
-        Color(hue: 0.00, saturation: 0.50, brightness: 0.85), // Rosé
-        Color(hue: 0.08, saturation: 0.55, brightness: 0.90), // Pfirsich
-        Color(hue: 0.15, saturation: 0.50, brightness: 0.85), // Gold
-        Color(hue: 0.30, saturation: 0.45, brightness: 0.80), // Salbei
-        Color(hue: 0.45, saturation: 0.40, brightness: 0.80), // Teal
-        Color(hue: 0.55, saturation: 0.45, brightness: 0.82), // Sky
-        Color(hue: 0.65, saturation: 0.45, brightness: 0.82), // Blau
-        Color(hue: 0.75, saturation: 0.40, brightness: 0.82), // Lavendel
-        Color(hue: 0.85, saturation: 0.40, brightness: 0.82), // Mauve
-        Color(hue: 0.95, saturation: 0.45, brightness: 0.85), // Pink
+        Color(red: 0xB5 / 255.0, green: 0x35 / 255.0, blue: 0x43 / 255.0), // Rosé
+        Color(red: 0xA8 / 255.0, green: 0x4D / 255.0, blue: 0x17 / 255.0), // Pfirsich
+        Color(red: 0x8A / 255.0, green: 0x62 / 255.0, blue: 0x00 / 255.0), // Gold
+        Color(red: 0x2E / 255.0, green: 0x6E / 255.0, blue: 0x36 / 255.0), // Salbei
+        Color(red: 0x17 / 255.0, green: 0x6E / 255.0, blue: 0x6E / 255.0), // Teal
+        Color(red: 0x1E / 255.0, green: 0x60 / 255.0, blue: 0x8A / 255.0), // Sky
+        Color(red: 0x30 / 255.0, green: 0x53 / 255.0, blue: 0x9E / 255.0), // Blau
+        Color(red: 0x60 / 255.0, green: 0x40 / 255.0, blue: 0x9E / 255.0), // Lavendel
+        Color(red: 0x88 / 255.0, green: 0x38 / 255.0, blue: 0x85 / 255.0), // Mauve
+        Color(red: 0xAD / 255.0, green: 0x32 / 255.0, blue: 0x62 / 255.0), // Pink
     ]
 
     /// Erste(n) Buchstaben der ersten zwei Wörter – z.B. "Max Müller" → "MM"
@@ -37,17 +37,17 @@ struct InitialsAvatar: View {
         }
     }
 
-    private var stableHash: Int {
-        var hash = 5381
+    private var paletteIndex: Int {
+        var h: UInt32 = 5381
         for unicodeScalar in name.unicodeScalars {
-            hash = ((hash << 5) &+ hash) &+ Int(unicodeScalar.value)
+            h = ((h << 5) &+ h) &+ unicodeScalar.value
         }
-        return abs(hash)
+        return Int(h % UInt32(Self.palette.count))
     }
 
     /// Deterministische Farbwahl basierend auf dem stabilen String-Hash
     private var avatarColor: Color {
-        return Self.palette[stableHash % Self.palette.count]
+        return Self.palette[paletteIndex]
     }
 
     var body: some View {

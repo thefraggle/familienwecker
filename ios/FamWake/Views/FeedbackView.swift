@@ -78,12 +78,13 @@ struct FeedbackView: View {
                         // Kategorie
                         VStack(alignment: .leading, spacing: 4) {
                             Text(L.feedbackCategoryLabel).font(.caption).foregroundStyle(.secondary)
-                            Picker("", selection: $selectedCategory) {
+                            Picker(L.feedbackCategoryLabel, selection: $selectedCategory) {
                                 ForEach(categories.indices, id: \.self) { i in
                                     Text(categories[i]).tag(i)
                                 }
                             }
                             .pickerStyle(.menu)
+                            .accessibilityLabel(L.feedbackCategoryLabel)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(12)
                             .background(Color(.secondarySystemBackground))
@@ -180,7 +181,11 @@ struct FeedbackView: View {
                     }
                     .buttonStyle(.borderless)
                     .foregroundStyle(theme.primary)
+                    .accessibilityLabel(L.s("accessibility_close_button"))
                 }
+            }
+            .onDisappear {
+                familyViewModel.resetFeedbackState()
             }
         }
     }

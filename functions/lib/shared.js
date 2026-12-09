@@ -35,10 +35,11 @@ function escapeHtml(unsafe) {
  */
 function resolveLanguage(rawInput) {
   const { SUPPORTED_LANGS, DIALECT_TO_LANG } = getI18n();
-  const raw = (rawInput || "de").toLowerCase();
-  const requested = DIALECT_TO_LANG[raw] || raw.slice(0, 2);
-  // Spezifischer Check für zh-CN
-  if (raw === "zh-cn" || raw === "zh") return "zh-CN";
+  const raw = (typeof rawInput === "string" ? rawInput.trim() : "").toLowerCase() || "de";
+  const primary = raw.split(/[-_]/)[0];
+  if (primary === "zh") return "zh-CN";
+  if (primary === "in") return "id";
+  const requested = DIALECT_TO_LANG[raw] || DIALECT_TO_LANG[primary] || primary.slice(0, 2);
   return SUPPORTED_LANGS.includes(requested) ? requested : "en";
 }
 

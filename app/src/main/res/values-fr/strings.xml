@@ -466,4 +466,6 @@
     <string name="shift_normal">Normal</string>
     <string name="shift_off">Jour de repos</string>
     <string name="error_no_app_found">Aucune application compatible trouvée pour ouvrir ce lien.</string>
+    <string name="a11y_schedule_position">%1$s, position %2$d sur %3$d</string>
+    <string name="minutes_suffix">%1$d min</string>
 </resources>

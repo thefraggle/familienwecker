@@ -33,74 +33,90 @@ struct LoginView: View {
             )
             .ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                Spacer()
+            GeometryReader { geo in
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 20)
 
-                // Login Card
-                VStack(spacing: 16) {
-                    // E-Mail Field
-                    TextField(L.emailLabel, text: $email)
-                        .keyboardType(.emailAddress)
-                        .textContentType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .focused($focusedField, equals: .email)
-                        .submitLabel(.next)
-                        .onSubmit { focusedField = .password }
-                        .padding(14)
-                        .background(Color(.secondarySystemBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(theme.outline.opacity(0.2), lineWidth: 1)
-                        )
-                        .accessibilityLabel(L.s("accessibility_email_field"))
+                        // Login Card
+                        VStack(spacing: 16) {
+                            // E-Mail Field
+                            TextField(L.emailLabel, text: $email)
+                                .keyboardType(.emailAddress)
+                                .textContentType(.emailAddress)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .focused($focusedField, equals: .email)
+                                .submitLabel(.next)
+                                .onSubmit { focusedField = .password }
+                                .padding(14)
+                                .background(Color(.secondarySystemBackground))
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(theme.outline.opacity(0.2), lineWidth: 1)
+                                )
+                                .accessibilityLabel(L.s("accessibility_email_field"))
 
-                    // Password Field
-                    HStack {
-                        Group {
-                            if passwordVisible {
-                                TextField(L.passwordLabel, text: $password)
-                            } else {
-                                SecureField(L.passwordLabel, text: $password)
+                            // Password Field
+                            HStack {
+                                Group {
+                                    if passwordVisible {
+                                        TextField(L.passwordLabel, text: $password)
+                                            .textInputAutocapitalization(.never)
+                                            .autocorrectionDisabled()
+                                    } else {
+                                        SecureField(L.passwordLabel, text: $password)
+                                    }
+                                }
+                                .textContentType(isRegistering ? .newPassword : .password)
+                                .focused($focusedField, equals: .password)
+                                .submitLabel(.done)
+                                .onSubmit { handleMainAction() }
+
+                                Button(action: { passwordVisible.toggle() }) {
+                                    Image(systemName: passwordVisible ? "eye.slash.fill" : "eye.fill")
+                                        .foregroundStyle(.secondary)
+                                        .frame(minWidth: 44, minHeight: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(L.s("accessibility_toggle_password"))
                             }
-                        }
-                        .textContentType(isRegistering ? .newPassword : .password)
-                        .focused($focusedField, equals: .password)
-                        .submitLabel(.done)
-                        .onSubmit { handleMainAction() }
+                            .padding(.leading, 14)
+                            .padding(.trailing, 4)
+                            .padding(.vertical, 4)
+                            .background(Color(.secondarySystemBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(theme.outline.opacity(0.2), lineWidth: 1)
+                            )
 
-                        Button(action: { passwordVisible.toggle() }) {
-                            Image(systemName: passwordVisible ? "eye.slash.fill" : "eye.fill")
-                                .foregroundStyle(.secondary)
+                            // Auth State Content
+                            authStateContent
                         }
-                        .accessibilityLabel(L.s("accessibility_toggle_password"))
+                        .padding(20)
+                        .frame(maxWidth: 520)
+                        .background(
+                            RoundedRectangle(cornerRadius: 32)
+                                .fill(colorScheme == .dark
+                                    ? theme.primaryContainer
+                                    : theme.surface)
+                                .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.08), radius: 12, x: 0, y: 4)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 32)
+                                .stroke(theme.outline.opacity(0.15), lineWidth: 1)
+                        )
+                        .padding(.horizontal, 24)
+
+                        Spacer(minLength: 20)
                     }
-                    .padding(14)
-                    .background(Color(.secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(theme.outline.opacity(0.2), lineWidth: 1)
-                    )
-
-                    // Auth State Content
-                    authStateContent
+                    .frame(minHeight: geo.size.height)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(20)
-                .background(
-                    RoundedRectangle(cornerRadius: 32)
-                        .fill(colorScheme == .dark
-                            ? theme.primaryContainer
-                            : theme.surface)
-                        .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.08), radius: 12, x: 0, y: 4)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 32)
-                        .stroke(theme.outline.opacity(0.15), lineWidth: 1)
-                )
-                .padding(.horizontal, 24)
-
-                Spacer()
+                .scrollDismissesKeyboard(.interactively)
             }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -265,7 +281,7 @@ struct LoginView: View {
                 .font(.headline)
                 .foregroundStyle(theme.primary)
 
-            Text(L.loginVerifyEmailText.replacingOccurrences(of: "%s", with: email))
+            Text(L.loginVerifyEmailText(email))
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
 

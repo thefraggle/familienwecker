@@ -466,4 +466,6 @@
     <string name="shift_normal">Normal</string>
     <string name="shift_off">Hari libur</string>
     <string name="error_no_app_found">Tidak ada aplikasi yang cocok untuk membuka tautan ini.</string>
+    <string name="a11y_schedule_position">%1$s, posisi %2$d dari %3$d</string>
+    <string name="minutes_suffix">%1$d mnt</string>
 </resources>

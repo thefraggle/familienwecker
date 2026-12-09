@@ -269,7 +269,7 @@
     <string name="schedule_message_member_conflict_desc">Prøv at ændre rækkefølgen eller tiderne.</string>
     <string name="schedule_message_buffer_reduced">Buffer reduceret fra %1$d til %2$d min.</string>
     <string name="buffer_after_bath">Buffer efter bad</string>
-    <string name="buffer_between_display">%1$d min buffer</string>
+    <string name="buffer_between_display">%1$d min pause</string>
     <string name="main_fallback_alarm_active">⚠️ Advarsel: Tidsplanen passer ikke lige nu (%1$s). Juster venligst jeres tider!</string>
 
     <string name="error_password_too_short">Din adgangskode skal være mindst 8 tegn lang.</string>
@@ -398,7 +398,7 @@
     <string name="cd_login_button">Log ind eller opret konto</string>
     <string name="cd_donate_button">Donér for at støtte appen</string>
     <string name="cd_start_onboarding">Start hurtig tur</string>
-    <string name="cd_feedback_button">Send feedback</string>
+    <string name="cd_feedback_button">Send tilbagemelding</string>
     <string name="cd_email_developer">Send en e-mail til udvikleren</string>
     <string name="cd_logout_button">Log ud</string>
     <string name="cd_tooltips_toggle">Slå nyttige tips til eller fra</string>
@@ -466,4 +466,6 @@
     <string name="shift_normal">Normal</string>
     <string name="shift_off">Fridag</string>
     <string name="error_no_app_found">Ingen egnet app fundet til at åbne dette link.</string>
+    <string name="a11y_schedule_position">%1$s, placering %2$d af %3$d</string>
+    <string name="minutes_suffix">%1$d min</string>
 </resources>

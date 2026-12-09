@@ -468,4 +468,6 @@
     <string name="shift_normal">सामान्य</string>
     <string name="shift_off">छुट्टी का दिन</string>
     <string name="error_no_app_found">इस लिंक को खोलने के लिए कोई उपयुक्त ऐप नहीं मिला।</string>
+    <string name="a11y_schedule_position">%1$s, %3$d में से स्थान %2$d</string>
+    <string name="minutes_suffix">%1$d मिनट</string>
 </resources>

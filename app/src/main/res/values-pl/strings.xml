@@ -465,4 +465,6 @@
     <string name="shift_normal">Normalna</string>
     <string name="shift_off">Dzień wolny</string>
     <string name="error_no_app_found">Nie znaleziono aplikacji do otwarcia tego linku.</string>
+    <string name="a11y_schedule_position">%1$s, pozycja %2$d z %3$d</string>
+    <string name="minutes_suffix">%1$d min</string>
 </resources>

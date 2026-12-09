@@ -119,6 +119,19 @@ class AppSettingsImpl(private val settings: ObservableSettings) : AppSettings {
             "id", "vi", "bn", "mr", "hi",
             "gsw", "ksh", "swg"
         )
+
+        fun normalizeLanguageCode(raw: String): String {
+            val cleaned = raw.trim().lowercase()
+            if (cleaned.isEmpty() || cleaned == "system") return "system"
+            val primary = cleaned.split('-', '_').firstOrNull().orEmpty()
+            return when {
+                primary == "nb" || primary == "nn" || primary == "no" -> "no"
+                primary == "in" || primary == "id" -> "id"
+                primary == "zh" -> "zh"
+                primary in SUPPORTED_LANGUAGE_CODES -> primary
+                else -> "en"
+            }
+        }
     }
 
 
@@ -179,16 +192,14 @@ class AppSettingsImpl(private val settings: ObservableSettings) : AppSettings {
     }
 
     private val _language = MutableStateFlow(
-        // Normalize stored value: treat unknown codes as "en" on load
-        settings.getString("APP_LANGUAGE", "system").let { stored ->
-            if (stored in SUPPORTED_LANGUAGE_CODES) stored else "en"
-        }
+        // Normalize stored value: preserve "system" and map nb/nn/in/zh variants cleanly
+        normalizeLanguageCode(settings.getString("APP_LANGUAGE", "system"))
     )
     override val language = _language.asStateFlow()
 
     override fun setLanguage(lang: String) {
         // EN is the default/fallback for any unsupported language code
-        val normalized = if (lang in SUPPORTED_LANGUAGE_CODES) lang else "en"
+        val normalized = normalizeLanguageCode(lang)
         _language.value = normalized
         settings["APP_LANGUAGE"] = normalized
     }

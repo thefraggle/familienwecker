@@ -21,6 +21,7 @@ struct OnboardingView: View {
     @State private var isNotificationAuthorized = false
     
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var theme: FamWakeTheme { FamWakeTheme.current(for: colorScheme) }
 
     init(startAtWelcome: Bool = false,
@@ -144,39 +145,44 @@ struct OnboardingView: View {
     // MARK: - Slide Template
     @ViewBuilder
     private func slideView(titleKey: String, bodyKey: String, @ViewBuilder content: @escaping () -> some View) -> some View {
-        VStack(spacing: 0) {
-            Spacer()
+        GeometryReader { geo in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 16)
 
-            content()
-                .frame(maxWidth: 280, maxHeight: 280)
+                    content()
+                        .frame(maxWidth: 280, maxHeight: 280)
 
-            Spacer().frame(height: 28)
+                    Spacer().frame(height: 28)
 
-            Text(L.s(titleKey))
-                .font(.title2).fontWeight(.bold)
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+                    Text(L.s(titleKey))
+                        .font(.title2).fontWeight(.bold)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
 
-            Spacer().frame(height: 12)
+                    Spacer().frame(height: 12)
 
-            Text(L.s(bodyKey))
-                .font(.body)
-                .foregroundStyle(.white.opacity(0.85))
-                .multilineTextAlignment(.center)
-                .lineSpacing(4)
-                .frame(maxWidth: .infinity)
+                    Text(L.s(bodyKey))
+                        .font(.body)
+                        .foregroundStyle(.white.opacity(0.85))
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(4)
+                        .frame(maxWidth: .infinity)
 
-            Spacer()
+                    Spacer(minLength: 16)
+                }
+                .padding(.horizontal, 28)
+                .frame(minHeight: geo.size.height)
+            }
         }
-        .padding(.horizontal, 28)
     }
 
     // MARK: - Lottie View
     @ViewBuilder
     private func lottieView(_ name: String) -> some View {
         LottieView(animation: .named(name))
-            .playing(loopMode: .loop)
+            .playing(loopMode: reduceMotion ? .playOnce : .loop)
             .animationSpeed(0.7)
             .frame(width: 260, height: 260)
     }
@@ -195,7 +201,7 @@ struct OnboardingView: View {
                 }
             }
             .padding(.bottom, 4)
-            .animation(.easeInOut(duration: 0.2), value: currentPage)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: currentPage)
 
             // Tooltips checkbox (last page only)
             if isLastPage {
@@ -211,7 +217,9 @@ struct OnboardingView: View {
                             .foregroundStyle(.white)
                             .font(.subheadline)
                     }
+                    .frame(minHeight: 44)
                 }
+                .accessibilityAddTraits(tooltipsEnabled ? .isSelected : [])
                 .transition(.opacity)
             }
 
@@ -323,7 +331,7 @@ private struct PermissionMockup: View {
     private var theme: FamWakeTheme { FamWakeTheme.current(for: colorScheme) }
 
     var body: some View {
-        MockupCard(height: 275) {
+        MockupCard(height: 275, showBottomFade: false) {
             VStack(spacing: 12) {
                 // Icon
                 ZStack {
@@ -360,17 +368,17 @@ private struct PermissionMockup: View {
                             .foregroundStyle(.white)
                     }
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(Color.green.opacity(0.85))
+                    .frame(minHeight: 44)
+                    .background(Color(red: 0x2E / 255.0, green: 0x6E / 255.0, blue: 0x36 / 255.0))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 } else {
                     Button(action: onRequestPermission) {
                         Text(L.s("notif_permission_button"))
                             .font(.caption).fontWeight(.bold)
-                            .foregroundStyle(Color.nightBlue950)
+                            .foregroundStyle(theme.onPrimary)
                             .padding(.horizontal, 18)
-                            .padding(.vertical, 10)
-                            .background(Color.white)
+                            .frame(minHeight: 44)
+                            .background(theme.primary)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
                 }
@@ -427,6 +435,7 @@ private struct InviteMockup: View {
 
 private struct MockupCard<Content: View>: View {
     var height: CGFloat = 275
+    var showBottomFade: Bool = true
     @Environment(\.colorScheme) private var colorScheme
     private var theme: FamWakeTheme { FamWakeTheme.current(for: colorScheme) }
     @ViewBuilder var content: () -> Content
@@ -446,11 +455,13 @@ private struct MockupCard<Content: View>: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 20))
         .overlay(alignment: .bottom) {
-            // Bottom fade
-            LinearGradient(colors: [.clear, theme.background.opacity(0.85)],
-                          startPoint: .top, endPoint: .bottom)
-                .frame(height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
+            if showBottomFade {
+                LinearGradient(colors: [.clear, theme.background.opacity(0.85)],
+                              startPoint: .top, endPoint: .bottom)
+                    .frame(height: 48)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .allowsHitTesting(false)
+            }
         }
     }
 }

@@ -37,7 +37,7 @@ struct DisplaySettingsCard: View {
                     Text(L.settingsLanguageTitle)
                         .font(.body)
                     Spacer()
-                    Text(languageName(for: familyViewModel.language))
+                    Text(languageName(for: appState.language))
                         .font(.subheadline)
                         .foregroundStyle(theme.onSurfaceVariant)
                     Image(systemName: "chevron.right")

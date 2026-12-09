@@ -22,6 +22,7 @@ struct SoundPickerSheetView: View {
         NavigationStack {
             List {
                 ForEach(sounds, id: \.id) { sound in
+                    let isSelected = (familyViewModel.alarmSoundUri ?? "alarm_sound_v3.caf") == sound.id
                     Button(action: {
                         familyViewModel.setAlarmSoundUri(sound.id)
                         playPreview(sound.filename)
@@ -31,14 +32,16 @@ struct SoundPickerSheetView: View {
                                 .font(.body)
                                 .foregroundStyle(theme.onSurface)
                             Spacer()
-                            if (familyViewModel.alarmSoundUri ?? "alarm_sound_v3.caf") == sound.id {
+                            if isSelected {
                                 Image(systemName: "checkmark")
                                     .foregroundStyle(theme.tertiary)
                                     .fontWeight(.semibold)
                             }
                         }
+                        .frame(minHeight: 44)
                     }
                     .accessibilityLabel(L.s(sound.nameKey))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
             .navigationTitle(L.settingsAlarmTitle)
@@ -55,7 +58,12 @@ struct SoundPickerSheetView: View {
                     }
                     .buttonStyle(.borderless)
                     .foregroundStyle(theme.primary)
+                    .accessibilityLabel(L.s("accessibility_close_button"))
                 }
+            }
+            .onDisappear {
+                previewPlayer?.stop()
+                previewPlayer = nil
             }
         }
     }

@@ -142,14 +142,11 @@ struct ScheduleSection: View {
                                     .foregroundStyle(familyViewModel.isAlarmEnabled ? theme.onPrimaryContainer : theme.onSurfaceVariant)
                             }
                             
-                            if familyViewModel.isAlarmEnabled, let targetDate = sched.targetDate {
-                                Text(targetDate.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(LanguageManager.shared.currentLocale)))
-                                    .font(.subheadline).fontWeight(.bold)
-                                    .foregroundStyle(theme.primary)
-                            } else if !familyViewModel.isAlarmEnabled, let targetDate = sched.targetDate {
+                            if let targetDate = sched.targetDate, !Calendar.current.isDateInToday(targetDate) {
                                 Text(targetDate.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(LanguageManager.shared.currentLocale)))
                                     .font(.subheadline)
-                                    .foregroundStyle(theme.primary.opacity(0.8))
+                                    .fontWeight(familyViewModel.isAlarmEnabled ? .bold : .regular)
+                                    .foregroundStyle(familyViewModel.isAlarmEnabled ? theme.primary : theme.primary.opacity(0.8))
                             }
                             
                             let msgText: String? = {
@@ -198,7 +195,7 @@ struct ScheduleSection: View {
                         // Drag & Drop schedule tiles
                         ForEach(Array(sched.memberSchedules.enumerated()), id: \.element.id) { index, memberSched in
                             VStack(spacing: 0) {
-                                scheduleCard(memberSched)
+                                scheduleCard(memberSched, index: index, totalCount: sched.memberSchedules.count)
                                 
                                 if index < sched.memberSchedules.count - 1 && memberSched.bufferAfter > 0 {
                                     HStack(alignment: .center) {
@@ -209,11 +206,11 @@ struct ScheduleSection: View {
                                         HStack(spacing: 4) {
                                             Image(systemName: "timer")
                                                 .font(.caption2)
-                                                .foregroundStyle(theme.outline.opacity(0.5))
+                                                .foregroundStyle(theme.onSurfaceVariant)
                                             Text(L.bufferBetweenDisplay(Int(memberSched.bufferAfter)))
                                                 .font(.caption2)
                                                 .fontWeight(.medium)
-                                                .foregroundStyle(theme.outline.opacity(0.6))
+                                                .foregroundStyle(theme.onSurfaceVariant)
                                         }
                                         .padding(.horizontal, 4)
                                         
@@ -258,12 +255,19 @@ struct ScheduleSection: View {
     // MARK: - Weekday-Chips (extrahiert für ViewThatFits)
     private var weekdayPills: some View {
         HStack(spacing: 4) {
-            let calendar = Calendar.current
+            let calendar: Calendar = {
+                var cal = Calendar.current
+                cal.locale = LanguageManager.shared.currentLocale
+                return cal
+            }()
             let symbols = calendar.shortWeekdaySymbols
+            let fullSymbols = calendar.weekdaySymbols
             let daysOfWeek = [symbols[1], symbols[2], symbols[3], symbols[4], symbols[5], symbols[6], symbols[0]]
+            let fullDaysOfWeek = [fullSymbols[1], fullSymbols[2], fullSymbols[3], fullSymbols[4], fullSymbols[5], fullSymbols[6], fullSymbols[0]]
             
             ForEach(1...7, id: \.self) { dayValue in
                 let dayName = daysOfWeek[dayValue - 1]
+                let fullDayName = fullDaysOfWeek[dayValue - 1]
                 let isSelected = familyViewModel.selectedDayOfWeek == dayValue
                 
                 Button(action: {
@@ -276,8 +280,8 @@ struct ScheduleSection: View {
                     Text(dayName.prefix(2).uppercased())
                         .font(.caption)
                         .fontWeight(isSelected ? .bold : .semibold)
-                        .frame(minWidth: 38, maxWidth: .infinity)
-                        .frame(height: 38)
+                        .frame(minWidth: 42, maxWidth: .infinity)
+                        .frame(minHeight: 44)
                         .background(isSelected ? theme.primary : (colorScheme == .dark ? theme.surfaceVariant.opacity(0.3) : theme.surfaceVariant.opacity(0.6)))
                         .foregroundStyle(isSelected ? theme.onPrimary : theme.onSurfaceVariant)
                         .clipShape(Circle())
@@ -287,7 +291,8 @@ struct ScheduleSection: View {
                         )
                 }
                 .buttonStyle(BounceButtonStyle())
-                .accessibilityLabel("\(dayName)\(isSelected ? L.s("accessibility_selected") : "")")
+                .accessibilityLabel(fullDayName)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
     }
@@ -329,15 +334,15 @@ struct ScheduleSection: View {
     }
 
     @ViewBuilder
-    private func scheduleCard(_ sched: MemberSchedule) -> some View {
+    private func scheduleCard(_ sched: MemberSchedule, index: Int, totalCount: Int) -> some View {
         let isSnoozed = sched.member.snoozeUntil != nil && sched.member.snoozeUntil! > Date()
         let isOtherMember = sched.member.id != familyViewModel.myMemberId
         let isMe = !isOtherMember
-        HStack(spacing: 12) {
+        let baseCard = HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Image(systemName: "alarm")
-                        .foregroundStyle(theme.error)
+                        .foregroundStyle(theme.primary)
                     Text("\(sched.wakeUpTime.formatted()) \u{2013} \(sched.member.name)")
                         .font(.headline).fontWeight(.bold)
                         .foregroundStyle(theme.onPrimaryContainer)
@@ -399,5 +404,35 @@ struct ScheduleSection: View {
             : "\(sched.member.name), \(sched.wakeUpTime.formatted())"
         )
         .accessibilityIdentifier("member_card_\(sched.member.id)")
+
+        if totalCount > 1 && index > 0 && index < totalCount - 1 {
+            baseCard
+                .accessibilityAction(named: L.s("accessibility_move_up")) {
+                    pendingReorderFrom = index
+                    pendingReorderTo = index - 1
+                    showReorderConfirmation = true
+                }
+                .accessibilityAction(named: L.s("accessibility_move_down")) {
+                    pendingReorderFrom = index
+                    pendingReorderTo = index + 2
+                    showReorderConfirmation = true
+                }
+        } else if totalCount > 1 && index > 0 {
+            baseCard
+                .accessibilityAction(named: L.s("accessibility_move_up")) {
+                    pendingReorderFrom = index
+                    pendingReorderTo = index - 1
+                    showReorderConfirmation = true
+                }
+        } else if totalCount > 1 && index < totalCount - 1 {
+            baseCard
+                .accessibilityAction(named: L.s("accessibility_move_down")) {
+                    pendingReorderFrom = index
+                    pendingReorderTo = index + 2
+                    showReorderConfirmation = true
+                }
+        } else {
+            baseCard
+        }
     }
 }

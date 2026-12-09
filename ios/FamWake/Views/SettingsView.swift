@@ -86,11 +86,13 @@ struct SettingsView: View {
                         showFeedbackSheet: $showFeedbackSheet
                     )
 
-                    // Card 5: Account Actions (Logout, Delete Account)
-                    AccountActionsSettingsCard(
-                        showLogoutAlert: $showLogoutAlert,
-                        showDeleteAccountAlert: $showDeleteAccountAlert
-                    )
+                    // Card 5: Account Actions (Logout, Delete Account) – nur für registrierte Nutzer (Gäste sehen "Konto verknüpfen")
+                    if !authViewModel.isAnonymous {
+                        AccountActionsSettingsCard(
+                            showLogoutAlert: $showLogoutAlert,
+                            showDeleteAccountAlert: $showDeleteAccountAlert
+                        )
+                    }
 
                     // Footer
                     SettingsFooterSection(
@@ -102,18 +104,6 @@ struct SettingsView: View {
         }
         .navigationTitle(L.settingsTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button(action: { dismiss() }) {
-                    Image(systemName: "chevron.backward")
-                        .font(.body.weight(.semibold))
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(theme.primary)
-                .accessibilityLabel(L.backDesc)
-            }
-        }
         .settingsSheets(
             showProfilePicker: $showProfilePicker,
             showSoundPicker: $showSoundPicker,
@@ -171,9 +161,14 @@ private extension View {
                 DonationSheetView(showDonationSheet: showDonationSheet)
             }
             .sheet(isPresented: showTourSheet) {
-                OnboardingView(startAtWelcome: false, onFinished: { _ in
-                    showTourSheet.wrappedValue = false
-                })
+                OnboardingView(
+                    startAtWelcome: false,
+                    onFinished: { tooltipsEnabled in
+                        familyViewModel.setTooltipsEnabled(tooltipsEnabled)
+                        showTourSheet.wrappedValue = false
+                    },
+                    isLoggedIn: familyViewModel.isLoggedIn
+                )
             }
             .sheet(isPresented: showFeedbackSheet) {
                 FeedbackView()
@@ -225,6 +220,12 @@ private struct SettingsFamilyAlertsModifier: ViewModifier {
     @Binding var showDeleteFamilyAlert: Bool
     let dismiss: DismissAction
 
+    @State private var showDeleteFamilySecondWarning = false
+
+    private var otherMembersCount: Int {
+        familyViewModel.members.filter { $0.id != familyViewModel.myMemberId }.count
+    }
+
     func body(content: Content) -> some View {
         content
             .alert(L.settingsLeaveFamily, isPresented: $showLeaveFamilyAlert) {
@@ -241,6 +242,22 @@ private struct SettingsFamilyAlertsModifier: ViewModifier {
             }
             .alert(L.settingsDeleteFamilyDialogTitle, isPresented: $showDeleteFamilyAlert) {
                 Button(L.settingsDeleteFamilyDialogConfirm, role: .destructive) {
+                    if otherMembersCount > 0 {
+                        showDeleteFamilySecondWarning = true
+                    } else {
+                        familyViewModel.deleteFamily { success in
+                            if success {
+                                dismiss()
+                            }
+                        }
+                    }
+                }
+                Button(L.cancelButton, role: .cancel) {}
+            } message: {
+                Text(L.settingsDeleteFamilyDialogText)
+            }
+            .alert(L.settingsDeleteFamilyWarningTitle, isPresented: $showDeleteFamilySecondWarning) {
+                Button(L.s("settings_delete_family_warning_confirm"), role: .destructive) {
                     familyViewModel.deleteFamily { success in
                         if success {
                             dismiss()
@@ -249,7 +266,7 @@ private struct SettingsFamilyAlertsModifier: ViewModifier {
                 }
                 Button(L.cancelButton, role: .cancel) {}
             } message: {
-                Text(L.settingsDeleteFamilyDialogText)
+                Text(L.s("settings_delete_family_warning_text", otherMembersCount))
             }
     }
 }
@@ -260,6 +277,8 @@ private struct SettingsAccountAlertsModifier: ViewModifier {
     @Binding var showLogoutAlert: Bool
     @Binding var showDeleteAccountAlert: Bool
     let dismiss: DismissAction
+
+    @State private var deleteAccountError: String? = nil
 
     func body(content: Content) -> some View {
         content
@@ -284,7 +303,14 @@ private struct SettingsAccountAlertsModifier: ViewModifier {
                                 familyViewModel.logout()
                                 dismiss()
                             } catch {
-                                familyViewModel.errorMessage = FirebaseErrorMapper.mapOrNil(error)
+                                let nsError = error as NSError
+                                if nsError.domain == AuthErrorDomain && nsError.code == AuthErrorCode.requiresRecentLogin.rawValue {
+                                    if let url = URL(string: "https://familienwecker.de/account-deletion.html") {
+                                        await UIApplication.shared.open(url)
+                                    }
+                                } else {
+                                    deleteAccountError = FirebaseErrorMapper.mapOrNil(error)
+                                }
                             }
                         } else {
                             familyViewModel.logout()
@@ -295,6 +321,14 @@ private struct SettingsAccountAlertsModifier: ViewModifier {
                 Button(L.cancelButton, role: .cancel) {}
             } message: {
                 Text(L.settingsDeleteAccountMessage)
+            }
+            .alert(L.errorGeneric, isPresented: Binding(
+                get: { deleteAccountError != nil },
+                set: { if !$0 { deleteAccountError = nil } }
+            )) {
+                Button(L.okButton, role: .cancel) { deleteAccountError = nil }
+            } message: {
+                Text(deleteAccountError ?? "")
             }
     }
 }

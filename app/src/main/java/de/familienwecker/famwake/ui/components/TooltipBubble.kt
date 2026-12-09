@@ -80,7 +80,7 @@ fun TooltipBubble(
                 Spacer(modifier = Modifier.width(8.dp))
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.size(24.dp).padding(top = 2.dp)
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,

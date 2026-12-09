@@ -471,4 +471,6 @@
     <string name="shift_normal">Звичайний</string>
     <string name="shift_off">Вихідний</string>
     <string name="error_no_app_found">Не знайдено відповідного додатка для відкриття цього посилання.</string>
+    <string name="a11y_schedule_position">%1$s, позиція %2$d з %3$d</string>
+    <string name="minutes_suffix">%1$d хв</string>
 </resources>

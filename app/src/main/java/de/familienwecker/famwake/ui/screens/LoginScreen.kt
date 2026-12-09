@@ -114,7 +114,7 @@ fun LoginScreen(
                     Text(
                         buildAnnotatedString {
                             val appShortName = stringResource(R.string.app_name_short)
-                            val prefix = "FamWake"
+                            val prefix = stringResource(R.string.app_name_brand_prefix)
                             val suffix = appShortName.removePrefix(prefix).trim()
                             withStyle(style = SpanStyle(fontWeight = FontWeight.ExtraBold)) {
                                 append(prefix)
@@ -159,6 +159,8 @@ fun LoginScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
 
+                        val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+
                         OutlinedTextField(
                             value = email,
                             onValueChange = { email = it },
@@ -167,6 +169,9 @@ fun LoginScreen(
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Email,
                                 imeAction = ImeAction.Next
+                            ),
+                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                                onNext = { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
                             ),
                             shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                             modifier = Modifier
@@ -195,6 +200,18 @@ fun LoginScreen(
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Password,
                                 imeAction = ImeAction.Done
+                            ),
+                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                    if (email.isNotBlank() && password.isNotBlank()) {
+                                        if (isRegistering) {
+                                            authViewModel.register(email, password)
+                                        } else {
+                                            authViewModel.login(email, password)
+                                        }
+                                    }
+                                }
                             ),
                             shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                             modifier = Modifier

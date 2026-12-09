@@ -471,4 +471,6 @@
     <string name="shift_normal">Normal</string>
     <string name="shift_off">İzin günü</string>
     <string name="error_no_app_found">Bu bağlantıyı açmak için uygun uygulama bulunamadı.</string>
+    <string name="a11y_schedule_position">%1$s, sıra %2$d / %3$d</string>
+    <string name="minutes_suffix">%1$d dk</string>
 </resources>

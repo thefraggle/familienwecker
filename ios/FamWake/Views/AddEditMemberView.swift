@@ -171,13 +171,10 @@ struct AddEditMemberView: View {
                     let isSaveDisabled = hasAnyError
                     Button(action: {
                         if name.trimmingCharacters(in: .whitespaces).isEmpty {
-                            withAnimation(.spring(response: 0.2, dampingFraction: 0.2, blendDuration: 0)) {
+                            withAnimation(.easeOut(duration: 0.15)) {
                                 showNameError = true
                             }
                             UINotificationFeedbackGenerator().notificationOccurred(.error)
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                withAnimation { showNameError = false }
-                            }
                         } else {
                             saveMember()
                         }
@@ -207,18 +204,20 @@ struct AddEditMemberView: View {
             }
             .navigationTitle(memberId == nil ? L.addMemberTitleAdd : L.addMemberTitleEdit)
             .navigationBarTitleDisplayMode(.inline)
-            .navigationBarBackButtonHidden(true)
+            .navigationBarBackButtonHidden(hasChanges)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button(action: {
-                        if hasChanges { showDiscardAlert = true } else { onDone() }
-                    }) {
-                        Image(systemName: "chevron.backward")
-                            .font(.body.weight(.semibold))
+                if hasChanges {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button(action: {
+                            showDiscardAlert = true
+                        }) {
+                            Image(systemName: "chevron.backward")
+                                .font(.body.weight(.semibold))
+                        }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(theme.primary)
+                        .accessibilityLabel(L.s("accessibility_discard_changes"))
                     }
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(theme.primary)
-                    .accessibilityLabel(L.s("accessibility_discard_changes"))
                 }
             }
             .alert(L.unsavedChangesTitle, isPresented: $showDiscardAlert) {
@@ -268,6 +267,7 @@ struct AddEditMemberView: View {
                 )
         }
         .accessibilityLabel(isActive ? L.s("accessibility_weekday_active", L.weekday(day)) : L.s("accessibility_weekday_inactive", L.weekday(day)))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func chipBgColor(isSelected: Bool, isActive: Bool, hasError: Bool) -> Color {
@@ -466,14 +466,20 @@ private struct DayProfileCard: View {
                         Text(L.addMemberBathroomDuration)
                             .font(.body)
                         Spacer()
-                        HStack(spacing: 12) {
+                        HStack(spacing: 4) {
                             Button {
                                 if profile.bathroomDurationMinutes > 5 {
                                     onChange(profile.withBathroom(profile.bathroomDurationMinutes - 5))
                                 }
                             } label: {
-                                Image(systemName: "minus.circle.fill").font(.title2).foregroundStyle(theme.primary)
+                                Image(systemName: "minus.circle.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(profile.bathroomDurationMinutes > 5 ? theme.primary : Color.gray.opacity(0.5))
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
+                            .disabled(profile.bathroomDurationMinutes <= 5)
                             .accessibilityLabel(L.s("accessibility_bathroom_minus"))
                             Text(L.minutesSuffix(profile.bathroomDurationMinutes))
                                 .font(.headline).fontWeight(.semibold)
@@ -484,8 +490,14 @@ private struct DayProfileCard: View {
                                     onChange(profile.withBathroom(profile.bathroomDurationMinutes + 5))
                                 }
                             } label: {
-                                Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(theme.primary)
+                                Image(systemName: "plus.circle.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(profile.bathroomDurationMinutes < 120 ? theme.primary : Color.gray.opacity(0.5))
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
+                            .disabled(profile.bathroomDurationMinutes >= 120)
                             .accessibilityLabel(L.s("accessibility_bathroom_plus"))
                         }
                     }
@@ -502,7 +514,7 @@ private struct DayProfileCard: View {
                         Text(L.bufferAfterBath)
                             .font(.body)
                         Spacer()
-                        HStack(spacing: 12) {
+                        HStack(spacing: 4) {
                             let effectiveValue = profile.bufferMinutes ?? globalBufferMinutes
                             Button {
                                 let newVal = max(0, effectiveValue - 5)
@@ -515,7 +527,10 @@ private struct DayProfileCard: View {
                                 Image(systemName: "minus.circle.fill")
                                     .font(.title2)
                                     .foregroundStyle(effectiveValue > 0 ? theme.primary : Color.gray.opacity(0.5))
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
                             .disabled(effectiveValue <= 0)
                             .accessibilityLabel(L.s("accessibility_buffer_minus"))
                             
@@ -538,7 +553,10 @@ private struct DayProfileCard: View {
                                 Image(systemName: "plus.circle.fill")
                                     .font(.title2)
                                     .foregroundStyle(effectiveValue < 15 ? theme.primary : Color.gray.opacity(0.5))
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
                             .disabled(effectiveValue >= 15)
                             .accessibilityLabel(L.s("accessibility_buffer_plus"))
                         }
@@ -549,52 +567,7 @@ private struct DayProfileCard: View {
                         TooltipBubble(text: L.tooltipBuffer, onDismiss: onDismissBuffer)
                     }
 
-                    // Frühstück
-                    Toggle(L.addMemberWantsBreakfast, isOn: Binding(
-                        get: { profile.wantsBreakfast },
-                        set: { onChange(profile.withBreakfast($0)) }
-                    ))
-                    .accessibilityLabel(L.s("accessibility_breakfast_toggle"))
-
-                    if profile.wantsBreakfast {
-                        HStack {
-                            Text(L.memberBreakfastDuration)
-                                .font(.body)
-                            Spacer()
-                            HStack(spacing: 12) {
-                                let currentBf = profile.breakfastDurationMinutes ?? 30
-                                Button {
-                                    if currentBf > 10 {
-                                        onChange(profile.withBreakfastDuration(currentBf - 5))
-                                    }
-                                } label: {
-                                    Image(systemName: "minus.circle.fill")
-                                        .font(.title2)
-                                        .foregroundStyle(currentBf > 10 ? theme.primary : Color.gray.opacity(0.5))
-                                }
-                                .disabled(currentBf <= 10)
-
-                                Text(L.minutesSuffix(currentBf))
-                                    .font(.headline)
-                                    .frame(minWidth: 64)
-                                    .multilineTextAlignment(.center)
-
-                                Button {
-                                    if currentBf < 60 {
-                                        onChange(profile.withBreakfastDuration(currentBf + 5))
-                                    }
-                                } label: {
-                                    Image(systemName: "plus.circle.fill")
-                                        .font(.title2)
-                                        .foregroundStyle(currentBf < 60 ? theme.primary : Color.gray.opacity(0.5))
-                                }
-                                .disabled(currentBf >= 60)
-                            }
-                        }
-                        .padding(.leading, 12)
-                    }
-
-                    // Abfahrtszeit – Mitternachts-Wraparound analog zu validateDayProfile()
+                    // Abfahrtszeit – 1:1 Reihenfolge mit Android AddMemberScreen.kt (vor Frühstück)
                     let inlineLeaveT = (profile.leaveHomeTime?.hour ?? 8) * 60 + (profile.leaveHomeTime?.minute ?? 0)
                     let inlineEarliestT = (profile.earliestWakeUp.hour ?? 6) * 60 + (profile.earliestWakeUp.minute ?? 0)
                     let inlineBathEndRaw = (profile.latestWakeUp.hour ?? 7) * 60 + (profile.latestWakeUp.minute ?? 30) + profile.bathroomDurationMinutes
@@ -614,6 +587,60 @@ private struct DayProfileCard: View {
                         if leaveError {
                             Text(L.validationLeaveTooEarly).font(.caption).foregroundStyle(.red)
                         }
+                    }
+
+                    // Frühstück (zuletzt – 1:1 Parität mit Android)
+                    Toggle(L.addMemberWantsBreakfast, isOn: Binding(
+                        get: { profile.wantsBreakfast },
+                        set: { onChange(profile.withBreakfast($0)) }
+                    ))
+                    .tint(theme.secondary)
+                    .accessibilityLabel(L.s("accessibility_breakfast_toggle"))
+
+                    if profile.wantsBreakfast {
+                        HStack {
+                            Text(L.memberBreakfastDuration)
+                                .font(.body)
+                            Spacer()
+                            HStack(spacing: 4) {
+                                let currentBf = profile.breakfastDurationMinutes ?? 30
+                                Button {
+                                    if currentBf > 10 {
+                                        onChange(profile.withBreakfastDuration(currentBf - 5))
+                                    }
+                                } label: {
+                                    Image(systemName: "minus.circle.fill")
+                                        .font(.title2)
+                                        .foregroundStyle(currentBf > 10 ? theme.primary : Color.gray.opacity(0.5))
+                                        .frame(minWidth: 44, minHeight: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(currentBf <= 10)
+                                .accessibilityLabel(L.s("accessibility_breakfast_minus"))
+
+                                Text(L.minutesSuffix(currentBf))
+                                    .font(.headline)
+                                    .frame(minWidth: 64)
+                                    .multilineTextAlignment(.center)
+
+                                Button {
+                                    if currentBf < 60 {
+                                        onChange(profile.withBreakfastDuration(currentBf + 5))
+                                    }
+                                } label: {
+                                    Image(systemName: "plus.circle.fill")
+                                        .font(.title2)
+                                        .foregroundStyle(currentBf < 60 ? theme.primary : Color.gray.opacity(0.5))
+                                        .frame(minWidth: 44, minHeight: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(currentBf >= 60)
+                                .accessibilityLabel(L.s("accessibility_breakfast_plus"))
+                            }
+                        }
+                        .padding(.leading, 12)
                     }
                 }
             }
@@ -662,18 +689,24 @@ struct CopyToOtherDaysSheet: View {
             List {
                 ForEach(Array(1...7), id: \.self) { day in
                     if day != sourceDay {
-                        HStack {
-                            Text(L.weekday(day))
-                            Spacer()
-                            if selected.contains(day) {
-                                Image(systemName: "checkmark").foregroundStyle(theme.primary)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            if selected.contains(day) { selected.remove(day) }
+                        let isSelected = selected.contains(day)
+                        Button(action: {
+                            if isSelected { selected.remove(day) }
                             else { selected.insert(day) }
+                        }) {
+                            HStack {
+                                Text(L.weekday(day))
+                                    .foregroundStyle(theme.onSurface)
+                                Spacer()
+                                if isSelected {
+                                    Image(systemName: "checkmark").foregroundStyle(theme.primary)
+                                }
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
                     }
                 }
             }
@@ -696,6 +729,7 @@ struct CopyToOtherDaysSheet: View {
                     }
                     .buttonStyle(.borderless)
                     .foregroundStyle(theme.primary)
+                    .accessibilityLabel(L.s("accessibility_close_button"))
                 }
             }
         }

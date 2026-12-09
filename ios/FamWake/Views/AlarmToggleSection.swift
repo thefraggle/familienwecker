@@ -25,11 +25,13 @@ struct AlarmToggleSection: View {
                             Text(L.vacationModeEndButton)
                                 .font(.caption).fontWeight(.semibold)
                                 .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
+                                .padding(.vertical, 8)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                                         .stroke(theme.primary.opacity(0.4), lineWidth: 1)
                                 )
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                         }
                         .foregroundStyle(theme.primary)
                     }

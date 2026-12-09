@@ -15,7 +15,9 @@ struct SettingsFooterSection: View {
         VStack(spacing: 16) {
             // Version & Copyright Info
             VStack(spacing: 4) {
-                Text("FamWake \(L.appNameShort) v\(appVersion)")
+                let prefix = L.s("app_name_brand_prefix")
+                let brand = (prefix.isEmpty || prefix == "app_name_brand_prefix") ? "FamWake" : prefix
+                Text("\(brand) \(L.appNameShort) v\(appVersion)")
                     .font(.footnote)
                     .foregroundStyle(theme.onSurfaceVariant)
                     .multilineTextAlignment(.center)
@@ -27,28 +29,41 @@ struct SettingsFooterSection: View {
             }
             .padding(.top, 8)
 
-            // Links: Nutzungsbedingungen · Datenschutzerklärung · Impressum
-            HStack(spacing: 16) {
-                if let url = URL(string: L.settingsTermsOfUseUrl) {
-                    Link(L.settingsTermsOfUse, destination: url)
-                        .font(.footnote)
-                        .foregroundStyle(theme.primary)
+            // Links: Nutzungsbedingungen · Datenschutzerklärung · Impressum (mit Umbruch & >=44pt Höhe)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    legalLinks
                 }
-
-                if let url = URL(string: L.settingsPrivacyPolicyUrl) {
-                    Link(L.settingsPrivacyPolicy, destination: url)
-                        .font(.footnote)
-                        .foregroundStyle(theme.primary)
-                }
-
-                if let url = URL(string: L.settingsImprintUrl) {
-                    Link(L.settingsImprint, destination: url)
-                        .font(.footnote)
-                        .foregroundStyle(theme.primary)
+                VStack(spacing: 4) {
+                    legalLinks
                 }
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 28)
+    }
+
+    @ViewBuilder
+    private var legalLinks: some View {
+        if let url = URL(string: L.settingsTermsOfUseUrl) {
+            Link(L.settingsTermsOfUse, destination: url)
+                .font(.footnote)
+                .foregroundStyle(theme.primary)
+                .frame(minHeight: 44)
+        }
+
+        if let url = URL(string: L.settingsPrivacyPolicyUrl) {
+            Link(L.settingsPrivacyPolicy, destination: url)
+                .font(.footnote)
+                .foregroundStyle(theme.primary)
+                .frame(minHeight: 44)
+        }
+
+        if let url = URL(string: L.settingsImprintUrl) {
+            Link(L.settingsImprint, destination: url)
+                .font(.footnote)
+                .foregroundStyle(theme.primary)
+                .frame(minHeight: 44)
+        }
     }
 }

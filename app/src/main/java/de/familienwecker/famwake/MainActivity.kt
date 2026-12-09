@@ -302,7 +302,13 @@ fun FamilienweckerApp(familyViewModel: FamilyViewModel, authViewModel: AuthViewM
         if (currentLanguage == "system" || currentLanguage.isEmpty()) {
             baseContext
         } else {
-            val locale = Locale.forLanguageTag(currentLanguage)
+            val languageTag = when (currentLanguage) {
+                "zh" -> "zh-CN"
+                "nb", "nn" -> "no"
+                "in" -> "id"
+                else -> currentLanguage
+            }
+            val locale = Locale.forLanguageTag(languageTag)
             val config = Configuration(baseContext.resources.configuration)
             config.setLocale(locale)
             val localizedResources = baseContext.createConfigurationContext(config).resources
@@ -315,13 +321,15 @@ fun FamilienweckerApp(familyViewModel: FamilyViewModel, authViewModel: AuthViewM
     // System-Level Locale-Präferenz setzen (persistiert über Cold Starts,
     // löst auf Android ≤12 zusätzlich eine Activity-Recreation aus)
     LaunchedEffect(currentLanguage) {
+        val normalized = de.familienwecker.famwake.data.AppSettingsImpl.normalizeLanguageCode(currentLanguage)
         when {
-            currentLanguage == "system" || currentLanguage.isEmpty() ->
+            normalized == "system" ->
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
-            currentLanguage in de.familienwecker.famwake.data.AppSettingsImpl.SUPPORTED_LANGUAGE_CODES ->
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(currentLanguage))
+            normalized == "zh" ->
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("zh-CN"))
+            normalized in de.familienwecker.famwake.data.AppSettingsImpl.SUPPORTED_LANGUAGE_CODES ->
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(normalized))
             else ->
-                // Unknown code – fall back to English so valid strings are shown
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"))
         }
     }
@@ -382,12 +390,20 @@ fun FamilienweckerApp(familyViewModel: FamilyViewModel, authViewModel: AuthViewM
                     onStartAnonymously = { tooltipsEnabled ->
                         familyViewModel.setTooltipsEnabled(tooltipsEnabled)
                         familyViewModel.setOnboardingCompleted(true)
-                        Aptabase.instance.trackEvent("onboarding_completed", mapOf("mode" to "anonymous"))
-                        authViewModel.signInAnonymously {
+                        if (isLoggedIn) {
                             val dest = if (familyViewModel.familyId.value != null) Routes.MAIN else Routes.SETUP
                             navController.navigate(dest) {
                                 popUpTo(Routes.ONBOARDING) { inclusive = true }
                                 launchSingleTop = true
+                            }
+                        } else {
+                            Aptabase.instance.trackEvent("onboarding_completed", mapOf("mode" to "anonymous"))
+                            authViewModel.signInAnonymously {
+                                val dest = if (familyViewModel.familyId.value != null) Routes.MAIN else Routes.SETUP
+                                navController.navigate(dest) {
+                                    popUpTo(Routes.ONBOARDING) { inclusive = true }
+                                    launchSingleTop = true
+                                }
                             }
                         }
                     },
@@ -545,7 +561,6 @@ fun FamilienweckerApp(familyViewModel: FamilyViewModel, authViewModel: AuthViewM
                         }
                     },
                     onStartOnboarding = {
-                        familyViewModel.setOnboardingCompleted(false)
                         navController.navigate(Routes.ONBOARDING) {
                             // Pop SETTINGS so that we don't have MAIN -> SETTINGS -> MAIN after finishing tour
                             popUpTo(Routes.SETTINGS) { inclusive = true }

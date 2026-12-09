@@ -175,7 +175,7 @@
     <string name="settings_terms_of_use_url">https://www.familienwecker.de/terms-sv.html</string>
     <string name="settings_privacy_policy">Integritetspolicy</string>
     <string name="settings_privacy_policy_url">https://www.familienwecker.de/privacy-policy-sv.html</string>
-    <string name="settings_imprint">Impressum</string>
+    <string name="settings_imprint">Kolofon</string>
     <string name="settings_imprint_url">https://www.familienwecker.de/imprint-sv.html</string>
     <string name="settings_delete_account_url">https://www.familienwecker.de/account-deletion-sv.html</string>
 
@@ -210,7 +210,7 @@
         <item>Morgonfågeln har badrummet helt för sig själv.</item>
     </string-array>
     <string name="ringing_stop">Stoppa larm</string>
-    <string name="ringing_snooze">Snooze (5 min)</string>
+    <string name="ringing_snooze">Snooza (5 min)</string>
     <string name="pause_today_desc">Pausa för idag</string>
     <string name="awake_today_desc">Jag är redan vaken</string>
     <string name="awake_active_desc">Redan vaken</string>
@@ -466,4 +466,6 @@
     <string name="shift_normal">Normal</string>
     <string name="shift_off">Ledig dag</string>
     <string name="error_no_app_found">Ingen lämplig app hittades för att öppna denna länk.</string>
+    <string name="a11y_schedule_position">%1$s, plats %2$d av %3$d</string>
+    <string name="minutes_suffix">%1$d min</string>
 </resources>

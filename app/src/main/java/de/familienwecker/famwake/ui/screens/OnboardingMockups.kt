@@ -337,8 +337,7 @@ fun Slide3DaySettingsMockup() {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("−", color = MockPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        // Mockup-Wert, nicht lokalisiert da rein visuell
-                        Text("20 min", color = MockAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(stringResource(R.string.minutes_suffix, 20), color = MockAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text("+", color = MockPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
@@ -508,7 +507,7 @@ fun SlidePermissionMockup(
                         containerColor = Color.White,
                         contentColor = Color(0xFF1A237E)
                     ),
-                    modifier = Modifier.height(44.dp)
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.notif_permission_button),

@@ -465,4 +465,6 @@
     <string name="shift_normal">Normal</string>
     <string name="shift_off">Folga</string>
     <string name="error_no_app_found">Nenhum aplicativo adequado encontrado para abrir este link.</string>
+    <string name="a11y_schedule_position">%1$s, posição %2$d de %3$d</string>
+    <string name="minutes_suffix">%1$d min</string>
 </resources>

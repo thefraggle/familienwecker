@@ -137,7 +137,7 @@ class AuthViewModel: ObservableObject {
             authState = .error(L.errorInvalidEmail)
             return
         }
-        guard !password.isEmpty else {
+        guard password.count >= 8 else {
             authState = .error(L.errorWeakPassword)
             return
         }
@@ -205,7 +205,7 @@ class AuthViewModel: ObservableObject {
         authState = .loading
         Task {
             do {
-                let language = UserDefaults.standard.string(forKey: "language") ?? "de"
+                let language = LanguageManager.shared.currentLanguage
                 let data: [String: Any] = ["email": trimmed, "language": language]
                 _ = try await Functions.functions(region: "europe-west3").httpsCallable("sendBrandedResetEmail").call(data)
                 authState = .passwordResetSuccess
@@ -259,7 +259,7 @@ class AuthViewModel: ObservableObject {
     }
 
     private func sendVerificationEmailViaFunction(email: String) async throws {
-        let language = UserDefaults.standard.string(forKey: "language") ?? "de"
+        let language = LanguageManager.shared.currentLanguage
         let data: [String: Any] = ["email": email.trimmingCharacters(in: .whitespacesAndNewlines), "language": language]
         do {
             _ = try await Functions.functions(region: "europe-west3").httpsCallable("sendVerificationEmail").call(data)

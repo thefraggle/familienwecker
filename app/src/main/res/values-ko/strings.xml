@@ -466,4 +466,6 @@
     <string name="shift_normal">일반</string>
     <string name="shift_off">휴무일</string>
     <string name="error_no_app_found">이 링크를 열 수 있는 앱이 없습니다.</string>
+    <string name="a11y_schedule_position">%1$s, %3$d명 중 %2$d번째</string>
+    <string name="minutes_suffix">%1$d분</string>
 </resources>

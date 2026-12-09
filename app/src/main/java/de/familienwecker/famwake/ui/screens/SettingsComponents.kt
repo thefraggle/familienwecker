@@ -38,7 +38,7 @@ fun DonationDialog(
     purchaseState: PurchaseState
 ) {
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (purchaseState !is PurchaseState.Loading) onDismiss() },
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -205,45 +205,57 @@ fun SettingsLegalFooter(
             verticalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
         ) {
-            Text(
-                text = stringResource(R.string.settings_terms_of_use),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable {
+            TextButton(
+                onClick = {
                     val url = context.getString(R.string.settings_terms_of_use_url)
                     try {
                         context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
                     } catch (_: android.content.ActivityNotFoundException) {
                         android.widget.Toast.makeText(context, context.getString(R.string.error_no_app_found), android.widget.Toast.LENGTH_SHORT).show()
                     }
-                }
-            )
-            Text(
-                text = stringResource(R.string.settings_privacy_policy),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable {
+                },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_terms_of_use),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            TextButton(
+                onClick = {
                     val url = context.getString(R.string.settings_privacy_policy_url)
                     try {
                         context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
                     } catch (_: android.content.ActivityNotFoundException) {
                         android.widget.Toast.makeText(context, context.getString(R.string.error_no_app_found), android.widget.Toast.LENGTH_SHORT).show()
                     }
-                }
-            )
-            Text(
-                text = stringResource(R.string.settings_imprint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable {
+                },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_privacy_policy),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            TextButton(
+                onClick = {
                     val url = context.getString(R.string.settings_imprint_url)
                     try {
                         context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
                     } catch (_: android.content.ActivityNotFoundException) {
                         android.widget.Toast.makeText(context, context.getString(R.string.error_no_app_found), android.widget.Toast.LENGTH_SHORT).show()
                     }
-                }
-            )
+                },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_imprint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }

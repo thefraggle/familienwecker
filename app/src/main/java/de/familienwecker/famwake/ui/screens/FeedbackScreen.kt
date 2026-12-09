@@ -82,7 +82,13 @@ fun FeedbackScreen(
     val isEmailValid = email.isBlank() || android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
     val canSend = message.isNotBlank() && isEmailValid && !isLoading
 
-    // Auto-Close nach Erfolg
+    // Auto-Close nach Erfolg + Cleanup beim Verlassen
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.resetFeedbackState()
+        }
+    }
+
     LaunchedEffect(submitted) {
         if (submitted) {
             delay(2500)
@@ -104,7 +110,7 @@ fun FeedbackScreen(
                     title = { Text(stringResource(R.string.feedback_title)) },
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back_desc))
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -115,6 +121,7 @@ fun FeedbackScreen(
                 modifier = Modifier
                     .padding(padding)
                     .fillMaxSize()
+                    .imePadding()
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)

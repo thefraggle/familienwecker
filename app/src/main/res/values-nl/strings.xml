@@ -260,7 +260,7 @@
     <string name="schedule_message_member_conflict_desc">Probeer de volgorde te wijzigen of pas je tijden aan.</string>
     <string name="schedule_message_buffer_reduced">Buffer verkort van %1$d naar %2$d min.</string>
     <string name="buffer_after_bath">Buffer na badkamer</string>
-    <string name="buffer_between_display">%1$d min buffer</string>
+    <string name="buffer_between_display">%1$d min pauze</string>
     <string name="main_fallback_alarm_active">⚠️ Let op: Het schema past momenteel niet (%1$s). Pas a.u.b. je tijden aan!</string>
 
     <string name="error_password_too_short">Je wachtwoord moet uit minstens 8 tekens bestaan.</string>
@@ -465,4 +465,6 @@
     <string name="shift_normal">Normaal</string>
     <string name="shift_off">Vrije dag</string>
     <string name="error_no_app_found">Geen geschikte app gevonden om deze link te openen.</string>
+    <string name="a11y_schedule_position">%1$s, positie %2$d van %3$d</string>
+    <string name="minutes_suffix">%1$d min</string>
 </resources>

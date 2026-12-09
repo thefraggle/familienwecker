@@ -628,7 +628,7 @@ fun SettingsVacationSection(
                 ) {
                     OutlinedButton(
                         onClick = { viewModel.setVacationPreset(7) },
-                        modifier = Modifier.weight(1f).height(46.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
@@ -642,7 +642,7 @@ fun SettingsVacationSection(
                     }
                     OutlinedButton(
                         onClick = { viewModel.setVacationPreset(14) },
-                        modifier = Modifier.weight(1f).height(46.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
@@ -662,7 +662,7 @@ fun SettingsVacationSection(
                 ) {
                     OutlinedButton(
                         onClick = { viewModel.setVacationPresetEndOfMonth() },
-                        modifier = Modifier.weight(1f).height(46.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
@@ -676,7 +676,7 @@ fun SettingsVacationSection(
                     }
                     Button(
                         onClick = { showVacationDatePicker = true },
-                        modifier = Modifier.weight(1f).height(46.dp),
+                        modifier = Modifier.weight(1f).height(48.dp),
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
@@ -807,9 +807,10 @@ fun SettingsAccountSection(
                 }
             }
 
+            var showLeaveDialog by remember { mutableStateOf(false) }
             val leaveInteractionSource = remember { MutableInteractionSource() }
             OutlinedButton(
-                onClick = onLeaveFamily,
+                onClick = { showLeaveDialog = true },
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(leaveInteractionSource),
                 interactionSource = leaveInteractionSource
@@ -817,6 +818,29 @@ fun SettingsAccountSection(
                 Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = stringResource(R.string.cd_leave_family), modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.settings_leave_family))
+            }
+            if (showLeaveDialog) {
+                AlertDialog(
+                    onDismissRequest = { showLeaveDialog = false },
+                    title = { Text(stringResource(R.string.settings_leave_family)) },
+                    text = { Text(stringResource(R.string.settings_leave_family_confirm)) },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showLeaveDialog = false
+                                onLeaveFamily()
+                            },
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        ) {
+                            Text(stringResource(R.string.settings_leave_family))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showLeaveDialog = false }) {
+                            Text(stringResource(R.string.cancel_button))
+                        }
+                    }
+                )
             }
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -970,7 +994,9 @@ fun SettingsPreferencesSection(
             }
             Spacer(modifier = Modifier.height(6.dp))
 
+            val systemLanguageLabel = stringResource(R.string.settings_language_system)
             val languageLabel = when (currentLanguage) {
+                "system", "" -> systemLanguageLabel
                 "da"  -> "Dansk"
                 "de"  -> "Deutsch"
                 "en"  -> "English"
@@ -1071,10 +1097,22 @@ fun SettingsPreferencesSection(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = PaddingValues(bottom = 24.dp)
                     ) {
+                        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(2) }) {
+                            FilterChip(
+                                selected = currentLanguage == "system" || currentLanguage.isEmpty(),
+                                onClick = {
+                                    viewModel.setLanguage("system")
+                                    showLanguagePicker = false
+                                },
+                                label = { Text(systemLanguageLabel, style = MaterialTheme.typography.bodyMedium) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
                         items(mainLanguages.size) { i ->
                             val entry = mainLanguages[i]
                             val isSelected = currentLanguage == entry.code ||
-                                (entry.code == "en" && currentLanguage !in knownCodes)
+                                (entry.code == "en" && currentLanguage !in knownCodes && currentLanguage != "system" && currentLanguage.isNotEmpty())
                             FilterChip(
                                 selected = isSelected,
                                 onClick = {
@@ -1384,9 +1422,10 @@ fun SettingsLogoutSection(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            var showLogoutDialog by remember { mutableStateOf(false) }
             val logoutInteractionSource = remember { MutableInteractionSource() }
             OutlinedButton(
-                onClick = onLogout,
+                onClick = { showLogoutDialog = true },
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(logoutInteractionSource),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -1395,6 +1434,29 @@ fun SettingsLogoutSection(
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = stringResource(R.string.cd_logout_button), modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(stringResource(R.string.settings_logout))
+            }
+            if (showLogoutDialog) {
+                AlertDialog(
+                    onDismissRequest = { showLogoutDialog = false },
+                    title = { Text(stringResource(R.string.settings_logout)) },
+                    text = { Text(stringResource(R.string.settings_logout_message)) },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showLogoutDialog = false
+                                onLogout()
+                            },
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        ) {
+                            Text(stringResource(R.string.settings_logout))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showLogoutDialog = false }) {
+                            Text(stringResource(R.string.cancel_button))
+                        }
+                    }
+                )
             }
 
             val deleteAccountUrl = stringResource(R.string.settings_delete_account_url)

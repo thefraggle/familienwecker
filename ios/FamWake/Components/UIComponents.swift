@@ -5,20 +5,24 @@ import Lottie
 /// Renders "FamWake" bold + rest of the localized app name regular.
 /// Input: "FamWake Familienwecker" → **FamWake** Familienwecker
 func famWakeTitle(_ fullName: String) -> Text {
-    if fullName.hasPrefix("FamWake") {
-        let suffix = String(fullName.dropFirst("FamWake".count))
-        return Text("FamWake").font(.headline).bold() +
+    let brandPrefix = L.s("app_name_brand_prefix")
+    let prefix = (brandPrefix.isEmpty || brandPrefix == "app_name_brand_prefix") ? "FamWake" : brandPrefix
+    if fullName.hasPrefix(prefix) {
+        let suffix = String(fullName.dropFirst(prefix.count))
+        return Text(prefix).font(.headline).bold() +
                Text(suffix).font(.headline).fontWeight(.regular)
     }
     return Text(fullName).font(.headline)
 }
 
-// MARK: - BounceButton Modifier (analog bounceClick)
+// MARK: - BounceButton Modifier (analog bounceClick, ohne Bounce-Easing & mit Reduce Motion)
 struct BounceButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.96 : 1.0)
-            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: configuration.isPressed)
+            .scaleEffect(!reduceMotion && configuration.isPressed ? 0.96 : 1.0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
@@ -99,11 +103,13 @@ struct TooltipBubble: View {
             Spacer()
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
-                    .foregroundStyle(Color.nightBlue150.opacity(0.8))
+                    .foregroundStyle(Color.nightBlue150.opacity(0.85))
                     .font(.caption)
-                    .padding(.top, 2)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(L.s("accessibility_close_button"))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
@@ -120,6 +126,7 @@ struct RotatingIcon: View {
     let systemName: String
     var color: Color = .accentColor
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var rotation: Double = 0
 
     var body: some View {
@@ -127,6 +134,7 @@ struct RotatingIcon: View {
             .foregroundStyle(color)
             .rotationEffect(.degrees(rotation))
             .onAppear {
+                guard !reduceMotion else { return }
                 withAnimation(.linear(duration: 1).repeatForever(autoreverses: false)) {
                     rotation = 360
                 }
@@ -139,6 +147,8 @@ struct EmptyStateView: View {
     var title: String
     var description: String
     var lottieName: String
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 20) {
@@ -154,7 +164,7 @@ struct EmptyStateView: View {
                 .lineSpacing(4)
 
             LottieView(animation: .named(lottieName))
-                .playing(loopMode: .loop)
+                .playing(loopMode: reduceMotion ? .playOnce : .loop)
                 .animationSpeed(0.7)
                 .frame(width: 240, height: 240)
         }

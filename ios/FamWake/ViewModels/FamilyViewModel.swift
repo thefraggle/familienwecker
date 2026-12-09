@@ -68,8 +68,8 @@ class FamilyViewModel: ObservableObject {
 
 
     /// IDs von Members deren Pause-Toggle noch auf Firestore-Bestätigung wartet.
-    /// Verhindert visuelles Flackern durch vorzeitige Snapshot-Überschreibung.
-    private var pendingPauseToggleIds: Set<String> = []
+    /// Verhindert visuelles Flackern und Doppelklicks.
+    @Published var pendingPauseToggleIds: Set<String> = []
 
     /// Letzte bekannte Weckzeit – für Shift-Notification bei Snooze anderer Member
     var lastKnownWakeUpTime: Date?
@@ -564,6 +564,7 @@ class FamilyViewModel: ObservableObject {
     }
 
     func togglePauseMember(_ memberId: String) {
+        guard !pendingPauseToggleIds.contains(memberId) else { return }
         guard let fid = familyId else { return }
         guard let member = members.first(where: { $0.id == memberId }) else { return }
         if member.claimedByUserId != nil { return }

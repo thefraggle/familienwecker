@@ -46,7 +46,7 @@ enum L {
     static var registrationTermsOfUse: String { s("registration_terms_of_use") }
     static var registrationPrivacyPolicy: String { s("registration_privacy_policy") }
     static func registrationDisclaimer(_ terms: String, _ privacy: String) -> String { String(format: s("registration_disclaimer"), terms, privacy) }
-    static var loginVerifyEmailText: String { s("login_verify_email_text") }
+    static func loginVerifyEmailText(_ email: String) -> String { s("login_verify_email_text", email) }
 
         // MARK: - App Name
     static var appNameShort: String { s("app_name_short") }
@@ -63,7 +63,6 @@ enum L {
     static var settingsEveningReminderTitle: String { s("settings_evening_reminder_title") }
     static var settingsEveningReminderDesc: String { s("settings_evening_reminder_desc") }
     static var settingsAccountTitle: String { s("settings_account_title") }
-    static var settingsJoinCode: String { s("settings_join_code") }
     static func settingsJoinCodeName(_ name: String) -> String { s("settings_join_code", name) }
     static var settingsShareCode: String { s("settings_share_code") }
     static func settingsShareMessage(_ familyName: String, _ code: String) -> String { s("settings_share_message", code, code, familyName) }

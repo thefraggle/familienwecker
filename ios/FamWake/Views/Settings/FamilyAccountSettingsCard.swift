@@ -9,7 +9,12 @@ struct FamilyAccountSettingsCard: View {
     @Binding var showLeaveFamilyAlert: Bool
     @Binding var showDeleteFamilyAlert: Bool
 
+    @State private var draftVacationDate: Date = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+
     private var theme: FamWakeTheme { FamWakeTheme.current(for: colorScheme) }
+    private var canDeleteFamily: Bool {
+        familyViewModel.isAdmin || !familyViewModel.members.contains(where: { $0.id != familyViewModel.myMemberId })
+    }
 
     var body: some View {
         SettingsCardContainer {
@@ -133,7 +138,7 @@ struct FamilyAccountSettingsCard: View {
                                 Text(L.vacationModePreset1Week)
                                     .font(.caption).fontWeight(.medium)
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 38)
+                                    .frame(minHeight: 44)
                                     .background(theme.surfaceVariant.opacity(0.5))
                                     .clipShape(RoundedRectangle(cornerRadius: 10))
                             }
@@ -144,7 +149,7 @@ struct FamilyAccountSettingsCard: View {
                                 Text(L.vacationModePreset2Weeks)
                                     .font(.caption).fontWeight(.medium)
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 38)
+                                    .frame(minHeight: 44)
                                     .background(theme.surfaceVariant.opacity(0.5))
                                     .clipShape(RoundedRectangle(cornerRadius: 10))
                             }
@@ -157,7 +162,7 @@ struct FamilyAccountSettingsCard: View {
                                 Text(L.vacationModePresetMonthEnd)
                                     .font(.caption).fontWeight(.medium)
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 38)
+                                    .frame(minHeight: 44)
                                     .background(theme.surfaceVariant.opacity(0.5))
                                     .clipShape(RoundedRectangle(cornerRadius: 10))
                             }
@@ -166,22 +171,33 @@ struct FamilyAccountSettingsCard: View {
                     .buttonStyle(.plain)
                     .foregroundStyle(theme.onSurface)
 
-                    DatePicker(
-                        L.vacationModeSelectDate,
-                        selection: Binding(
-                            get: { Date() },
-                            set: { selectedDate in
-                                let f = DateFormatter()
-                                f.calendar = Calendar(identifier: .gregorian)
-                                f.locale = Locale(identifier: "en_US_POSIX")
-                                f.dateFormat = "yyyy-MM-dd"
-                                familyViewModel.setVacationUntil(f.string(from: selectedDate))
-                            }
-                        ),
-                        in: Date()...,
-                        displayedComponents: .date
-                    )
-                    .datePickerStyle(.compact)
+                    HStack(spacing: 8) {
+                        DatePicker(
+                            L.vacationModeSelectDate,
+                            selection: $draftVacationDate,
+                            in: Calendar.current.startOfDay(for: Date())...,
+                            displayedComponents: .date
+                        )
+                        .datePickerStyle(.compact)
+
+                        Button(action: {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            let f = DateFormatter()
+                            f.calendar = Calendar(identifier: .gregorian)
+                            f.locale = Locale(identifier: "en_US_POSIX")
+                            f.dateFormat = "yyyy-MM-dd"
+                            familyViewModel.setVacationUntil(f.string(from: draftVacationDate))
+                        }) {
+                            Text(L.okButton)
+                                .font(.caption).fontWeight(.bold)
+                                .padding(.horizontal, 14)
+                                .frame(minHeight: 44)
+                                .background(theme.primary)
+                                .foregroundStyle(theme.onPrimary)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
             .padding(.bottom, 8)
@@ -203,7 +219,7 @@ struct FamilyAccountSettingsCard: View {
 
                 // Delete Family
                 Button(action: {
-                    if familyViewModel.isAdmin {
+                    if canDeleteFamily {
                         showDeleteFamilyAlert = true
                     } else {
                         familyViewModel.errorMessage = L.errorDeleteNotAdmin
@@ -216,8 +232,8 @@ struct FamilyAccountSettingsCard: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 56)
                 }
-                .foregroundStyle(familyViewModel.isAdmin ? theme.error : theme.outline)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke((familyViewModel.isAdmin ? theme.error : theme.outline).opacity(0.6), lineWidth: 1))
+                .foregroundStyle(canDeleteFamily ? theme.error : theme.outline)
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke((canDeleteFamily ? theme.error : theme.outline).opacity(0.6), lineWidth: 1))
                 .accessibilityLabel(L.s("accessibility_delete_family"))
             }
         }

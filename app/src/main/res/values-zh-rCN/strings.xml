@@ -466,4 +466,6 @@
     <string name="shift_normal">正常</string>
     <string name="shift_off">休息日</string>
     <string name="error_no_app_found">未找到可打开此链接的应用。</string>
+    <string name="a11y_schedule_position">%1$s，第 %2$d 位（共 %3$d 位）</string>
+    <string name="minutes_suffix">%1$d 分钟</string>
 </resources>

@@ -117,6 +117,9 @@ struct MainView: View {
                                         .clipShape(Circle())
                                         .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 2)
                                 }
+                                .simultaneousGesture(TapGesture().onEnded {
+                                    Aptabase.shared.trackEvent("family_invite_shared")
+                                })
                                 .accessibilityLabel(L.settingsShareCode)
                             }
                             
@@ -136,7 +139,7 @@ struct MainView: View {
                                     .background(theme.primary)
                                     .clipShape(Capsule())
                                     .shadow(color: .black.opacity(0.2), radius: 6, x: 0, y: 3)
-                                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: familyViewModel.members.isEmpty)
+                                    .animation(.easeOut(duration: 0.2), value: familyViewModel.members.isEmpty)
                                 }
                                 .accessibilityLabel(L.addMemberTitleAdd)
                                 .accessibilityHint(L.s("accessibility_add_member_hint"))
@@ -174,9 +177,11 @@ struct MainView: View {
                         Image(systemName: "icloud.slash")
                             .font(.caption)
                             .foregroundStyle(theme.outline)
+                            .accessibilityLabel(L.s("accessibility_offline_indicator"))
                     } else if familyViewModel.isSyncing {
                         RotatingIcon(systemName: "arrow.triangle.2.circlepath", color: theme.tertiary)
                             .font(.caption)
+                            .accessibilityLabel(L.s("accessibility_sync_indicator"))
                     }
 
                     Button(action: { navPath.append(NavigationRoute.settings) }) {

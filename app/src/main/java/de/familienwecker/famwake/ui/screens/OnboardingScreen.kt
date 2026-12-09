@@ -182,7 +182,7 @@ fun OnboardingScreen(
                             )
                             LottieAnimation(
                                 composition = composition,
-                                iterations  = LottieConstants.IterateForever,
+                                iterations  = if (de.familienwecker.famwake.ui.components.isReducedMotionEnabled()) 1 else LottieConstants.IterateForever,
                                 speed       = 0.7f,
                                 modifier    = Modifier
                                     .sizeIn(maxWidth = 220.dp, maxHeight = 220.dp)
