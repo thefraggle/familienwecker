@@ -133,15 +133,22 @@ fun DocumentSnapshot.toFamilyMember(): FamilyMember {
 }
 
 /**
+ * Formatiert ein LocalTime-Objekt strikt als "HH:mm", damit Sekunden/Nanosekunden
+ * nicht nach Firestore gelangen.
+ */
+private fun LocalTime.toFirestoreTimeString(): String =
+    "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
+
+/**
  * Mapper: DayProfile → Firestore Map
  */
 fun DayProfile.toFirestoreMap(): Map<String, Any?> = buildMap {
     put("isActive", isActive)
-    put("earliestWakeUp", earliestWakeUp.toString())
-    put("latestWakeUp", latestWakeUp.toString())
+    put("earliestWakeUp", earliestWakeUp.toFirestoreTimeString())
+    put("latestWakeUp", latestWakeUp.toFirestoreTimeString())
     put("bathroomDurationMinutes", bathroomDurationMinutes)
     put("wantsBreakfast", wantsBreakfast)
-    leaveHomeTime?.let { put("leaveHomeTime", it.toString()) }
+    leaveHomeTime?.let { put("leaveHomeTime", it.toFirestoreTimeString()) }
     bufferMinutes?.let { put("bufferMinutes", it) }
     breakfastDurationMinutes?.let { put("breakfastDurationMinutes", it) }
     put("isSimpleMode", isSimpleMode)
@@ -158,11 +165,11 @@ fun FamilyMember.toFirestoreMap(): Map<String, Any?> {
 
     return hashMapOf(
         "name" to name,
-        "earliestWakeUp" to earliestWakeUp.toString(),
-        "latestWakeUp" to latestWakeUp.toString(),
+        "earliestWakeUp" to earliestWakeUp.toFirestoreTimeString(),
+        "latestWakeUp" to latestWakeUp.toFirestoreTimeString(),
         "bathroomDurationMinutes" to bathroomDurationMinutes,
         "wantsBreakfast" to wantsBreakfast,
-        "leaveHomeTime" to leaveHomeTime?.toString(),
+        "leaveHomeTime" to leaveHomeTime?.toFirestoreTimeString(),
         "breakfastDurationMinutes" to breakfastDurationMinutes,
         "isPaused" to isPaused,
         "isAwakeToday" to isAwakeToday,

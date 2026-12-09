@@ -30,6 +30,9 @@ class AppErrorMappingTest {
 
         val permissionDeniedEx = Exception("PERMISSION_DENIED: missing rules")
         assertTrue(appErrorFromException(permissionDeniedEx) is AppError.PermissionDenied)
+
+        val insufficientPermEx = Exception("Missing or insufficient permissions.")
+        assertTrue(appErrorFromException(insufficientPermEx) is AppError.PermissionDenied)
     }
 
     @Test
@@ -42,6 +45,7 @@ class AppErrorMappingTest {
         assertEquals(R.string.error_too_many_requests, (AppError.TooManyRequests.toUiText() as UiText.StringResource).resId)
         assertEquals(R.string.error_family_not_found, (AppError.FamilyNotFound.toUiText() as UiText.StringResource).resId)
         assertEquals(R.string.error_code_generation_failed, (AppError.CodeGenerationFailed.toUiText() as UiText.StringResource).resId)
+        assertEquals(R.string.error_permission_denied, (AppError.PermissionDenied().toUiText() as UiText.StringResource).resId)
     }
 
     @Test

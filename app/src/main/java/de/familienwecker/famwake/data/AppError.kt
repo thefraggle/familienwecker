@@ -51,7 +51,10 @@ fun appErrorFromException(e: Throwable): AppError {
                 || msg.contains("INVALID_ARGUMENT")        -> AppError.InvalidEmail
         msg.contains("RESOURCE_EXHAUSTED")
                 || msg.contains("TOO_MANY")                -> AppError.TooManyRequests
-        msg.contains("PERMISSION_DENIED")                  -> AppError.PermissionDenied(e.localizedMessage)
+        (e is com.google.firebase.firestore.FirebaseFirestoreException &&
+                e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED)
+                || msg.contains("PERMISSION_DENIED")
+                || msg.contains("INSUFFICIENT PERMISSIONS") -> AppError.PermissionDenied(e.localizedMessage)
         else -> {
             if (de.familienwecker.famwake.BuildConfig.DEBUG) {
                 AppError.Unknown(e.localizedMessage ?: e.toString())

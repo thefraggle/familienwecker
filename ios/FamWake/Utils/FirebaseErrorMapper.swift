@@ -14,6 +14,9 @@ enum FirebaseErrorMapper {
         if msg.contains("network") || msg.contains("offline") || msg.contains("internet") {
             return L.errorNetwork
         }
+        if msg.contains("permission-denied") || msg.contains("permission_denied") || msg.contains("insufficient permissions") {
+            return L.errorPermissionDenied
+        }
         return "\(L.errorGeneric) (\(error.localizedDescription))"
     }
 }

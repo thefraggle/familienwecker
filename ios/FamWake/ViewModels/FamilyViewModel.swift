@@ -270,7 +270,7 @@ class FamilyViewModel: ObservableObject {
             LocalMemberStore.shared.save(members: members, familyId: familyId)
             recalculateSchedule()
             
-            guard !isLocalOnlyFamily else { return }
+            guard !isLocalOnlyFamily, Auth.auth().currentUser != nil else { return }
             // Auf Firestore synchronisieren
             Task {
                 do {
@@ -575,7 +575,7 @@ class FamilyViewModel: ObservableObject {
                         self.members[idx].isPaused = oldPausedState
                         self.recalculateSchedule()
                     }
-                    self.errorMessage = L.errorGeneric
+                    self.errorMessage = FirebaseErrorMapper.map(error)
                 }
             }
         }
@@ -640,7 +640,7 @@ class FamilyViewModel: ObservableObject {
                         self.members[idx].isAwakeToday = oldState
                     }
                     self.recalculateSchedule()
-                    self.errorMessage = L.errorGeneric
+                    self.errorMessage = FirebaseErrorMapper.map(error)
                 }
             }
         }
@@ -882,17 +882,6 @@ class FamilyViewModel: ObservableObject {
                         "familyId": fid,
                         "timestamp": FieldValue.serverTimestamp()
                     ])
-                
-                // Legacy Map Field support
-                try? await db.collection("users").document(uid)
-                    .setData([
-                        "pushMeta": [
-                            "reorder": [
-                                "familyId": fid,
-                                "timestamp": FieldValue.serverTimestamp()
-                            ]
-                        ]
-                    ], merge: true)
             }
             
             do {

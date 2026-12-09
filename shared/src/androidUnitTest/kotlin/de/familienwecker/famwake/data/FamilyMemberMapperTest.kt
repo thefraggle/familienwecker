@@ -91,4 +91,33 @@ class FamilyMemberMapperTest {
         assertEquals(35L, dayProfilesMap?.get("1")?.get("breakfastDurationMinutes"))
         assertEquals("Frühschicht", dayProfilesMap?.get("1")?.get("shiftName"))
     }
+
+    @Test
+    fun toFirestoreMap_formatsLocalTimeWithSecondsAsHHmm() {
+        val profile = DayProfile(
+            earliestWakeUp = LocalTime(6, 5, 31, 778612000),
+            latestWakeUp = LocalTime(7, 30, 45, 123000000),
+            leaveHomeTime = LocalTime(8, 0, 12, 999000000)
+        )
+        val member = FamilyMember(
+            id = "m-4",
+            name = "Test 4",
+            earliestWakeUp = LocalTime(6, 5, 31, 778612000),
+            latestWakeUp = LocalTime(7, 30, 45, 123000000),
+            leaveHomeTime = LocalTime(8, 0, 12, 999000000),
+            bathroomDurationMinutes = 15L,
+            wantsBreakfast = true,
+            dayProfiles = mapOf(1 to profile)
+        )
+        val map = member.toFirestoreMap()
+        assertEquals("06:05", map["earliestWakeUp"])
+        assertEquals("07:30", map["latestWakeUp"])
+        assertEquals("08:00", map["leaveHomeTime"])
+
+        @Suppress("UNCHECKED_CAST")
+        val dayProfilesMap = map["dayProfiles"] as? Map<String, Map<String, Any?>>
+        assertEquals("06:05", dayProfilesMap?.get("1")?.get("earliestWakeUp"))
+        assertEquals("07:30", dayProfilesMap?.get("1")?.get("latestWakeUp"))
+        assertEquals("08:00", dayProfilesMap?.get("1")?.get("leaveHomeTime"))
+    }
 }

@@ -2,6 +2,11 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.4 – 2026-12-09
+🔧 Stability & Reliability:
+• Clearer Messages & Smoother Daily Resets: Missing permissions or wake-up status updates now show clear messages instead of "Unknown", and automatic daily resets run more reliably without unexpected error banners.
+• More Reliable Schedules: Saved wake-up times are consistently stored in a clean hour-minute format so existing and new family profiles can always be updated without issues.
+
 ## 2.3.3 – 2026-12-08
 🔧 Stability & Reliability:
 • Reliable Schedule Notifications: Automated daily updates no longer block immediately following manual changes, ensuring family members are notified reliably.

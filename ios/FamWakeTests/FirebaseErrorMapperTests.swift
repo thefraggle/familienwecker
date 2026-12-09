@@ -39,6 +39,18 @@ final class FirebaseErrorMapperTests: XCTestCase {
         XCTAssertEqual(FirebaseErrorMapper.map(err2), L.errorNetwork)
     }
 
+    func testMap_permissionDeniedErrors_returnsPermissionDenied() {
+        struct MockError: LocalizedError {
+            var errorDescription: String?
+        }
+
+        let err1 = MockError(errorDescription: "Missing or insufficient permissions.")
+        XCTAssertEqual(FirebaseErrorMapper.map(err1), L.errorPermissionDenied)
+
+        let err2 = MockError(errorDescription: "PERMISSION_DENIED: Caller does not have permission")
+        XCTAssertEqual(FirebaseErrorMapper.map(err2), L.errorPermissionDenied)
+    }
+
     func testMap_unknownErrors_returnsGenericErrorWithDescription() {
         struct MockError: LocalizedError {
             var errorDescription: String?

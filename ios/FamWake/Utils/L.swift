@@ -336,6 +336,7 @@ enum L {
     static var errorWeakPassword: String { s("error_weak_password") }
     static var errorInvalidEmail: String { s("error_invalid_email") }
     static var errorNetwork: String { s("error_network") }
+    static var errorPermissionDenied: String { s("error_permission_denied") }
     static var errorAlarmPermission: String { s("error_alarm_permission") }
     static var errorOffline: String { s("error_offline") }
     static var offlineWriteHint: String { s("offline_write_hint") }

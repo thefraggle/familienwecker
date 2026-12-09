@@ -51,9 +51,9 @@ service cloud.firestore {
         && p.get('isPaused', false) is bool
         && p.get('isSimpleMode', false) is bool
         && p.get('wantsBreakfast', true) is bool
-        && (ew == null || (ew is string && ew.size() <= 10))
-        && (lw == null || (lw is string && lw.size() <= 10))
-        && (lh == null || (lh is string && lh.size() <= 10))
+        && (ew == null || (ew is string && ew.size() <= 20))
+        && (lw == null || (lw is string && lw.size() <= 20))
+        && (lh == null || (lh is string && lh.size() <= 20))
         && (sn == null || (sn is string && sn.size() <= 100))
         && (bd is number && bd >= 0 && bd <= 180)
         && (bf == null || (bf is number && bf >= 0 && bf <= 60))
@@ -95,9 +95,9 @@ service cloud.firestore {
         && (!('claimedByUserId' in d) || d.claimedByUserId == null || (d.claimedByUserId is string && d.claimedByUserId.size() <= 128))
         && (!('claimedByUserName' in d) || d.claimedByUserName == null || (d.claimedByUserName is string && d.claimedByUserName.size() <= 100))
         && (!('claimedByDeviceId' in d) || d.claimedByDeviceId == null || (d.claimedByDeviceId is string && d.claimedByDeviceId.size() <= 100))
-        && (!('earliestWakeUp' in d) || d.earliestWakeUp == null || (d.earliestWakeUp is string && d.earliestWakeUp.size() <= 10))
-        && (!('latestWakeUp' in d) || d.latestWakeUp == null || (d.latestWakeUp is string && d.latestWakeUp.size() <= 10))
-        && (!('leaveHomeTime' in d) || d.leaveHomeTime == null || (d.leaveHomeTime is string && d.leaveHomeTime.size() <= 10))
+        && (!('earliestWakeUp' in d) || d.earliestWakeUp == null || (d.earliestWakeUp is string && d.earliestWakeUp.size() <= 20))
+        && (!('latestWakeUp' in d) || d.latestWakeUp == null || (d.latestWakeUp is string && d.latestWakeUp.size() <= 20))
+        && (!('leaveHomeTime' in d) || d.leaveHomeTime == null || (d.leaveHomeTime is string && d.leaveHomeTime.size() <= 20))
         && (!('lastResetDate' in d) || d.lastResetDate == null || (d.lastResetDate is string && d.lastResetDate.size() <= 20))
         && (!('soundUri' in d) || d.soundUri == null || (d.soundUri is string && d.soundUri.size() <= 500))
         && (!('dayProfiles' in d) || d.dayProfiles == null || isValidDayProfiles(d.dayProfiles))

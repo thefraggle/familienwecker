@@ -2,6 +2,11 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.4 – 2026-12-09
+🔧 Stabilität & Zuverlässigkeit:
+• Verständliche Hinweise & reibungslose Tageswechsel: Fehlende Zugriffsrechte oder Statusänderungen beim Aufwachen werden nun mit klaren Hinweisen statt „Unbekannt“ angezeigt, und automatische Tageswechsel greifen zuverlässiger ohne störende Fehlermeldungen.
+• Zuverlässigere Zeitpläne: Gespeicherte Weckzeiten werden einheitlich im kurzen Stunden-Minuten-Format abgelegt, sodass bestehende und neue Familienprofile jederzeit problemlos aktualisiert werden können.
+
 ## 2.3.3 – 2026-12-08
 🔧 Stabilität & Zuverlässigkeit:
 • Verlässliche Zeitplan-Benachrichtigungen: Automatische Tagesaktualisierungen blockieren keine direkt folgenden manuellen Änderungen mehr, sodass Familienmitglieder wieder zuverlässig informiert werden.

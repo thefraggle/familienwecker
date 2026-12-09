@@ -5,6 +5,8 @@ import com.aptabase.Aptabase
 import de.familienwecker.famwake.BuildConfig
 import de.familienwecker.famwake.alarm.AlarmBackupPrefs
 import de.familienwecker.famwake.R
+import de.familienwecker.famwake.data.appErrorFromException
+import de.familienwecker.famwake.data.toUiText
 import de.familienwecker.famwake.model.DayProfile
 import de.familienwecker.famwake.model.FamilyMember
 import de.familienwecker.famwake.model.toJavaLocalTime
@@ -112,7 +114,7 @@ fun FamilyViewModel.addOrUpdateMember(member: FamilyMember) {
             if (BuildConfig.DEBUG) {
                 Log.e("FamilyViewModel", "Fehler beim Speichern von Member ${member.id}: ${e.message}")
             }
-            _errorMessage.value = UiText.StringResource(R.string.error_sync_failed, e.localizedMessage ?: app.getString(R.string.add_member_unknown))
+            _errorMessage.value = appErrorFromException(e).toUiText()
         }
     }
 }
@@ -145,7 +147,7 @@ internal fun FamilyViewModel.addOrUpdateMemberDebounced(member: FamilyMember, on
             if (BuildConfig.DEBUG) {
                 Log.e("FamilyViewModel", "addOrUpdateMemberDebounced failed for ${member.id}: ${e.message}")
             }
-            _errorMessage.value = UiText.StringResource(R.string.error_sync_failed, e.localizedMessage ?: app.getString(R.string.add_member_unknown))
+            _errorMessage.value = appErrorFromException(e).toUiText()
         } finally {
             memberDebounceJobs.remove(member.id)
         }
@@ -267,7 +269,7 @@ fun FamilyViewModel.togglePauseMember(memberId: String) {
             if (BuildConfig.DEBUG) {
                 Log.e("FamilyViewModel", "togglePauseMember failed for $memberId: ${e.message}")
             }
-            _errorMessage.value = UiText.StringResource(R.string.error_sync_failed, e.localizedMessage ?: app.getString(R.string.add_member_unknown))
+            _errorMessage.value = appErrorFromException(e).toUiText()
         } finally {
             _pendingPauseIds.value = _pendingPauseIds.value - memberId
         }
@@ -315,7 +317,26 @@ fun FamilyViewModel.toggleAwakeMember(memberId: String) {
             }
         }
     }
-    addOrUpdateMemberDebounced(updatedMember)
+    if (currentFamilyId != null && !appSettings.isLocalOnlyFamily.value) {
+        memberDebounceJobs[member.id]?.cancel()
+        memberDebounceJobs[member.id] = scope.launch {
+            delay(2000)
+            try {
+                // Gezieltes Update nur für koordinative Felder – verhindert, dass ein volles .set()
+                // serverseitige Felder wie systemResetAt löscht und Rules verletzt.
+                repository.updateMembersBatch(currentFamilyId, listOf(updatedMember))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (BuildConfig.DEBUG) {
+                    Log.e("FamilyViewModel", "toggleAwakeMember sync failed for ${member.id}: ${e.message}")
+                }
+                _errorMessage.value = appErrorFromException(e).toUiText()
+            } finally {
+                memberDebounceJobs.remove(member.id)
+            }
+        }
+    }
 
     if (newAwakeState) {
         appSettings.setSnoozeUntil(null)
@@ -402,8 +423,7 @@ fun FamilyViewModel.saveMemberOrder() {
             if (BuildConfig.DEBUG) {
                 Log.e("FamilyViewModel", "saveMemberOrder failed: ${e.message}")
             }
-            _errorMessage.value = UiText.StringResource(R.string.error_sync_failed,
-                e.localizedMessage ?: app.getString(R.string.add_member_unknown))
+            _errorMessage.value = appErrorFromException(e).toUiText()
         }
     }
 }
@@ -465,7 +485,7 @@ internal fun FamilyViewModel.checkAndResetMembers(members: List<FamilyMember>): 
                 if (BuildConfig.DEBUG) {
                     Log.e("FamilyViewModel", "Failed to reset member status batch: ${e.message}")
                 }
-                _errorMessage.value = UiText.StringResource(R.string.error_sync_failed, e.localizedMessage ?: app.getString(R.string.add_member_unknown))
+                _errorMessage.value = appErrorFromException(e).toUiText()
             }
         }
     }
