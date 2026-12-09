@@ -57,7 +57,7 @@ platform :ios do
     )
 
     # 4. Read EN changelog for TestFlight "What's New"
-    changelog_file = File.join(Dir.pwd, "..", "docs", "CHANGELOG.en.md")
+    changelog_file = File.expand_path("../../docs/CHANGELOG.en.md", __dir__)
     changelog_text = ""
     if File.exist?(changelog_file)
       content = File.read(changelog_file)
@@ -96,7 +96,7 @@ platform :ios do
     version_name = options[:version_name].to_s.strip
     version_name = ENV["APP_VERSION"].to_s.strip if version_name.empty?
     if version_name.empty?
-      changelog_file = File.join(Dir.pwd, "..", "docs", "CHANGELOG.md")
+      changelog_file = File.expand_path("../../docs/CHANGELOG.md", __dir__)
       if File.exist?(changelog_file)
         match = File.read(changelog_file).match(/^##\s+([\d.]+)/)
         version_name = match[1] if match
