@@ -1322,7 +1322,7 @@ class FamilyViewModel: ObservableObject {
             }
     }
 
-    private func updateAwakeState() {
+    func updateAwakeState() {
         guard let mid = myMemberId else { return }
         let memberAwake = members.first(where: { $0.id == mid })?.isAwakeToday ?? false
         if memberAwake || isAwakeTodayEffective() {

@@ -105,6 +105,7 @@ struct SettingsView: View {
         .navigationTitle(L.settingsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .settingsSheets(
+            familyViewModel: familyViewModel,
             showProfilePicker: $showProfilePicker,
             showSoundPicker: $showSoundPicker,
             showDonationSheet: $showDonationSheet,
@@ -138,6 +139,7 @@ struct SettingsView: View {
 
 private extension View {
     func settingsSheets(
+        familyViewModel: FamilyViewModel,
         showProfilePicker: Binding<Bool>,
         showSoundPicker: Binding<Bool>,
         showDonationSheet: Binding<Bool>,

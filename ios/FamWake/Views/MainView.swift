@@ -2,6 +2,7 @@ import SwiftUI
 import AlarmKit
 import UserNotifications
 import Lottie
+import Aptabase
 
 enum NavigationRoute: Hashable {
     case settings
