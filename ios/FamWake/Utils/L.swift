@@ -321,7 +321,7 @@ enum L {
     static var joinLoadingText: String { s("join_loading_text") }
 
     // MARK: - Errors
-    static var errorGeneric: String { s("add_member_unknown") }
+    static var errorGeneric: String { s("error_unknown") }
     static var errorFamilyNotFound: String { s("error_family_not_found") }
     static var errorInvalidCode: String {
         s("error_invalid_code", "").replacingOccurrences(of: ": ", with: "").replacingOccurrences(of: "：", with: "").trimmingCharacters(in: .whitespacesAndNewlines)

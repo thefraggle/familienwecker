@@ -87,22 +87,15 @@ extension FamilyMember {
             "snoozeCount": snoozeCount
         ]
 
-        if let leave = leaveHomeTime {
-            data["leaveHomeTime"] = leave.toTimeString()
-        }
+        data["leaveHomeTime"] = leaveHomeTime?.toTimeString() ?? NSNull()
+        data["breakfastDurationMinutes"] = breakfastDurationMinutes ?? NSNull()
 
-        if let bDur = breakfastDurationMinutes {
-            data["breakfastDurationMinutes"] = bDur
-        }
+        data["claimedByUserId"] = claimedByUserId ?? NSNull()
+        data["claimedByUserName"] = claimedByUserName ?? NSNull()
+        data["claimedByDeviceId"] = claimedByDeviceId ?? NSNull()
+        data["deviceAlarmEnabled"] = deviceAlarmEnabled ?? NSNull()
 
-        if let uid = claimedByUserId { data["claimedByUserId"] = uid }
-        if let uname = claimedByUserName { data["claimedByUserName"] = uname }
-        if let deviceId = claimedByDeviceId { data["claimedByDeviceId"] = deviceId }
-        if let alarmEnabled = deviceAlarmEnabled { data["deviceAlarmEnabled"] = alarmEnabled }
-
-        if let snooze = snoozeUntil {
-            data["snoozeUntil"] = Timestamp(date: snooze)
-        }
+        data["snoozeUntil"] = snoozeUntil.map { Timestamp(date: $0) } ?? NSNull()
 
         // Day profiles
         if let profiles = dayProfiles {

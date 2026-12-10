@@ -431,6 +431,7 @@ class FamilyViewModel: ObservableObject {
 
     func addOrUpdateMember(_ member: FamilyMember) {
         guard let fid = familyId else { return }
+        errorMessage = nil
         isSyncing = true
         let previousMembers = self.members
         let isNewMember = !previousMembers.contains(where: { $0.id == member.id })
@@ -501,7 +502,7 @@ class FamilyViewModel: ObservableObject {
         FamilyFirestoreService.shared.trackUserActionNonBlocking(familyId: fid)
         Task {
             do {
-                try await FamilyFirestoreService.shared.addOrUpdateMember(familyId: fid, member: updatedMember)
+                try await FamilyFirestoreService.shared.addOrUpdateMember(familyId: fid, member: updatedMember, isNewMember: isNewMember)
                 await MainActor.run {
                     if isNewMember {
                         Aptabase.shared.trackEvent("member_created")
@@ -784,13 +785,15 @@ class FamilyViewModel: ObservableObject {
                 }
                 
                 if let memberId = memberId {
+                    let fallbackMember = await MainActor.run { self.members.first(where: { $0.id == memberId }) }
                     let success = try await FamilyFirestoreService.shared.claimProfile(
                         familyId: fid,
                         memberId: memberId,
                         uid: uid,
                         userName: userName,
                         deviceId: deviceId,
-                        force: force
+                        force: force,
+                        fallbackMember: fallbackMember
                     )
                     
                     if success {

@@ -51,7 +51,7 @@ final class FirebaseErrorMapperTests: XCTestCase {
         XCTAssertEqual(FirebaseErrorMapper.map(err2), L.errorPermissionDenied)
     }
 
-    func testMap_unknownErrors_returnsGenericErrorWithDescription() {
+    func testMap_unknownErrors_returnsGenericError() {
         struct MockError: LocalizedError {
             var errorDescription: String?
         }
@@ -59,7 +59,29 @@ final class FirebaseErrorMapperTests: XCTestCase {
         let err = MockError(errorDescription: "Something weird happened")
         let result = FirebaseErrorMapper.map(err)
         XCTAssertTrue(result.contains(L.errorGeneric))
+        #if DEBUG
         XCTAssertTrue(result.contains("Something weird happened"))
+        #else
+        XCTAssertEqual(result, L.errorGeneric)
+        #endif
+    }
+
+    func testMap_firestoreErrorDomain_mapsTypedCodes() {
+        let permErr = NSError(domain: "FIRFirestoreErrorDomain", code: 7, userInfo: [
+            NSLocalizedDescriptionKey: "Missing or insufficient permissions"
+        ])
+        XCTAssertEqual(FirebaseErrorMapper.map(permErr), L.errorPermissionDenied)
+
+        let notFoundErr = NSError(domain: "FIRFirestoreErrorDomain", code: 5, userInfo: [
+            NSLocalizedDescriptionKey: "No document to update"
+        ])
+        XCTAssertEqual(FirebaseErrorMapper.map(notFoundErr), L.errorFamilyNotFound)
+
+        let quotaErr = NSError(domain: "FIRFirestoreErrorDomain", code: 8, userInfo: [:])
+        XCTAssertEqual(FirebaseErrorMapper.map(quotaErr), L.errorTooManyRequests)
+
+        let unavailErr = NSError(domain: "FIRFirestoreErrorDomain", code: 14, userInfo: [:])
+        XCTAssertEqual(FirebaseErrorMapper.map(unavailErr), L.errorNetwork)
     }
 
     func testMap_urlErrorDomain_returnsNetworkRegardlessOfLocaleText() {

@@ -30,6 +30,20 @@ enum FirebaseErrorMapper {
                 break
             }
         }
+        if nsError.domain == "FIRFirestoreErrorDomain" {
+            switch nsError.code {
+            case 8: // RESOURCE_EXHAUSTED
+                return L.errorTooManyRequests
+            case 4, 14: // DEADLINE_EXCEEDED, UNAVAILABLE
+                return L.errorNetwork
+            case 7: // PERMISSION_DENIED
+                return L.errorPermissionDenied
+            case 5: // NOT_FOUND
+                return L.errorFamilyNotFound
+            default:
+                break
+            }
+        }
         if nsError.domain == "FIRFunctionsErrorDomain" {
             switch nsError.code {
             case 8: // RESOURCE_EXHAUSTED
@@ -58,6 +72,10 @@ enum FirebaseErrorMapper {
         if msg.contains("permission-denied") || msg.contains("permission_denied") || msg.contains("insufficient permissions") {
             return L.errorPermissionDenied
         }
+        #if DEBUG
         return "\(L.errorGeneric) (\(error.localizedDescription))"
+        #else
+        return L.errorGeneric
+        #endif
     }
 }

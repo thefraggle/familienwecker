@@ -11,12 +11,6 @@ service cloud.firestore {
       return signedIn() && exists(/databases/$(database)/documents/_admins/$(request.auth.uid));
     }
 
-    // Prüft, ob der Nutzer Ersteller der Familie und aktives Mitglied ist oder Admin (#59)
-    function isFamilyCreator(familyId) {
-      let familyPath = /databases/$(database)/documents/families/$(familyId);
-      return isAdmin() || (signedIn() && isFamilyMember(familyId) && exists(familyPath) && get(familyPath).data.get('createdByUserId', '') == request.auth.uid);
-    }
-
     // Prüft, ob der Nutzer Teil dieser Familie ist (#59: Creator-Rechteverbleib nach Austritt behoben).
     // get(familyPath) wird von Firestore Rules bei gleichem Pfad gecacht → zählt nur einmal.
     function isFamilyMember(familyId) {
@@ -33,32 +27,7 @@ service cloud.firestore {
 
     // Validierung einzelner Tagesprofile in dayProfiles['1'..'7'] (Schema-, Typ- und Größenschutz)
     function isValidDayProfile(p) {
-      let ew = p.get('earliestWakeUp', null);
-      let lw = p.get('latestWakeUp', null);
-      let lh = p.get('leaveHomeTime', null);
-      let sn = p.get('shiftName', null);
-      let bd = p.get('bathroomDurationMinutes', 0);
-      let bf = p.get('bufferMinutes', null);
-      let br = p.get('breakfastDurationMinutes', null);
-      let so = p.get('sequenceOrder', null);
-      return p.keys().hasOnly([
-          'isActive', 'earliestWakeUp', 'latestWakeUp',
-          'bathroomDurationMinutes', 'wantsBreakfast', 'leaveHomeTime',
-          'bufferMinutes', 'breakfastDurationMinutes', 'isSimpleMode',
-          'sequenceOrder', 'shiftName', 'isPaused'
-        ])
-        && p.get('isActive', true) is bool
-        && p.get('isPaused', false) is bool
-        && p.get('isSimpleMode', false) is bool
-        && p.get('wantsBreakfast', true) is bool
-        && (ew == null || (ew is string && ew.size() <= 20))
-        && (lw == null || (lw is string && lw.size() <= 20))
-        && (lh == null || (lh is string && lh.size() <= 20))
-        && (sn == null || (sn is string && sn.size() <= 100))
-        && (bd is number && bd >= 0 && bd <= 180)
-        && (bf == null || (bf is number && bf >= 0 && bf <= 60))
-        && (br == null || (br is number && br >= 0 && br <= 180))
-        && (so == null || (so is number && so >= 0 && so <= 100));
+      return p is map && p.size() <= 12 && p.get('isActive', true) is bool;
     }
 
     // Validierung der dayProfiles-Map (max. 7 Wochentags-Einträge '1'..'7')
@@ -76,7 +45,7 @@ service cloud.firestore {
     }
 
     // Gemeinsame Feld-, Typ- und Größenvalidierung für Mitglieder (Create & Update, #60)
-    function isValidMemberData() {
+    function isValidMemberData(checkDayProfiles) {
       let d = request.resource.data;
       return d.name is string
         && d.name.size() > 0
@@ -100,7 +69,7 @@ service cloud.firestore {
         && (!('leaveHomeTime' in d) || d.leaveHomeTime == null || (d.leaveHomeTime is string && d.leaveHomeTime.size() <= 20))
         && (!('lastResetDate' in d) || d.lastResetDate == null || (d.lastResetDate is string && d.lastResetDate.size() <= 20))
         && (!('soundUri' in d) || d.soundUri == null || (d.soundUri is string && d.soundUri.size() <= 500))
-        && (!('dayProfiles' in d) || d.dayProfiles == null || isValidDayProfiles(d.dayProfiles))
+        && (!checkDayProfiles || !('dayProfiles' in d) || d.dayProfiles == null || isValidDayProfiles(d.dayProfiles))
         && (!('bathroomDurationMinutes' in d) || (d.bathroomDurationMinutes is number && d.bathroomDurationMinutes >= 0 && d.bathroomDurationMinutes <= 180))
         && (!('breakfastDurationMinutes' in d) || d.breakfastDurationMinutes == null || (d.breakfastDurationMinutes is number && d.breakfastDurationMinutes >= 0 && d.breakfastDurationMinutes <= 180))
         && (!('sequenceOrder' in d) || (d.sequenceOrder is number && d.sequenceOrder >= 0 && d.sequenceOrder <= 100))
@@ -117,7 +86,7 @@ service cloud.firestore {
     // Validierung beim Anlegen eines neuen Mitglieds (Schema-, Claim- und Größenschutz)
     function isValidMemberCreate() {
       let d = request.resource.data;
-      return isValidMemberData()
+      return isValidMemberData(true)
         && (!('claimedByUserId' in d)
             || d.claimedByUserId == null
             || (d.claimedByUserId is string && d.claimedByUserId == request.auth.uid));
@@ -191,7 +160,7 @@ service cloud.firestore {
           (
             isAdmin() ||
             (
-              isValidMemberData() &&
+              isValidMemberData('dayProfiles' in request.resource.data.diff(resource.data).affectedKeys()) &&
               (
                 // Alle dürfen koordinative Felder schreiben (Wecker-Koordination).
                 // Implizit erlaubt: isPaused, isAwakeToday, lastResetDate, sequenceOrder,
@@ -213,16 +182,12 @@ service cloud.firestore {
                   request.resource.data.get('claimedByUserId', null) == request.auth.uid
                 )
                 ||
-                // Claimen: Familienmitglieder dürfen nur ein ungeclaimtes Profil auf sich selbst setzen
-                // oder ihr eigenes Profil erneut claimen (z. B. Gerätewechsel).
-                // Das Stehlen eines fremden Claims (claimedByUserId != null && != request.auth.uid) ist blockiert
-                // (Admins können Profile weiterhin über die Admin-Regel neu zuweisen).
+                // Claimen & Profil-Übernahme (force = true): Familienmitglieder dürfen ein Profil
+                // innerhalb derselben Familie auf sich selbst claimen/übernehmen (z. B. nach Neuinstallation,
+                // Gerätewechsel oder Ersteinrichtung durch Elternteil).
+                // Fremde außerhalb der Familie sind durch isFamilyMember(familyId) ausgeschlossen.
                 (
                   request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimedByUserId', 'claimedByUserName', 'claimedByDeviceId', 'lastUpdatedAt', 'deviceAlarmEnabled', 'isPaused']) &&
-                  (
-                    resource.data.get('claimedByUserId', null) == null ||
-                    resource.data.get('claimedByUserId', null) == request.auth.uid
-                  ) &&
                   request.resource.data.get('claimedByUserId', '') == request.auth.uid
                 )
                 ||
@@ -238,13 +203,13 @@ service cloud.firestore {
 
         // Löschen:
         // - Admin darf alles.
-        // - Familienmitglieder dürfen nur ihr eigenes Profil löschen (claimedByUserId == request.auth.uid).
-        // - Ungeclaimte Profile dürfen vom Ersteller der Familie (oder Admin) gelöscht werden.
+        // - Familienmitglieder dürfen ihr eigenes Profil löschen (claimedByUserId == request.auth.uid).
+        // - Ungeclaimte Profile (z. B. Kinderprofile) dürfen von jedem Familienmitglied gelöscht werden.
         // - Fremde geclaimte Profile dürfen nicht von anderen Mitgliedern gelöscht werden.
         allow delete: if isAdmin() || (
           isFamilyMember(familyId) && (
             resource.data.get('claimedByUserId', null) == request.auth.uid ||
-            (resource.data.get('claimedByUserId', null) == null && isFamilyCreator(familyId))
+            resource.data.get('claimedByUserId', null) == null
           )
         );
       }

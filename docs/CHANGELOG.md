@@ -2,6 +2,12 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.6 – 2026-12-10
+🔧 Stabilität & Bedienkomfort:
+• Zuverlässiges Speichern & Übernehmen von Profilen: Verschlankte Firestore-Sicherheitsregeln verhindern das Überschreiten des Server-Ausdruckslimits beim Anlegen und Bearbeiten von Mitgliedern mit vollständigen Wochenprofilen; neue und bestehende Profile werden auf Android und iOS robust per Merge-Upsert geschrieben, Profile lassen sich innerhalb der Familie nahtlos übernehmen und ungeclaimte Kinderprofile von allen Familienmitgliedern verwalten.
+• Klarere Fehlermeldungen: Native Firestore-Fehlercodes werden unter iOS präzise lokalisiert und zeigen im Release-Build verständliche Hinweise statt technischer Rohmeldungen.
+• Einfacheres Kopieren auf andere Wochentage: Die Aktion „Auf andere Tage kopieren“ sitzt nun direkt am Ende der aktiven Tageskarte, ergänzt um 1-Tap-Schnellauswahlen für Werktage (Mo–Fr), Wochenende (Sa–So) und alle Tage.
+
 ## 2.3.5 – 2026-12-09
 ✨ Neu & Verbessert:
 • Zuverlässigere Weck- & Nachtschicht-Planung: Zeitfenster über Mitternacht hinweg, freie Zwischentage (bis zu 7 Tage im Voraus) sowie Sommer-/Winterzeitwechsel werden auf Android und iOS einheitlich berechnet; unter Android schützt der Klingelbildschirm zuverlässig vor versehentlichem Wegwischen ohne Folge-Alarm.

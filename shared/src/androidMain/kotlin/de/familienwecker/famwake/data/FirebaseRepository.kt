@@ -380,27 +380,19 @@ class FirebaseRepository : IFirebaseRepository {
         }
     }.distinctUntilChanged()
 
-    override suspend fun addOrUpdateMember(familyId: String, member: FamilyMember) {
+    override suspend fun addOrUpdateMember(familyId: String, member: FamilyMember, isNewMember: Boolean) {
         try {
             val nativeDb = com.google.firebase.firestore.FirebaseFirestore.getInstance()
             val docRef = nativeDb.collection(COLLECTION_FAMILIES).document(familyId)
                 .collection(COLLECTION_MEMBERS).document(member.id)
             val currentUid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
             val isOtherUserClaim = member.claimedByUserId != null && member.claimedByUserId != currentUid
-            val updateMap = if (isOtherUserClaim) {
-                member.toCoordinativeUpdateMap()
-            } else {
-                member.toOwnerOrUnclaimedUpdateMap()
+            val data = when {
+                isNewMember -> member.toCreateFirestoreMap()
+                isOtherUserClaim -> member.toCoordinativeUpdateMap()
+                else -> member.toOwnerOrUnclaimedUpdateMap()
             }
-            try {
-                docRef.update(updateMap).await()
-            } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
-                if (e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.NOT_FOUND) {
-                    docRef.set(member.toCreateFirestoreMap()).await()
-                } else {
-                    throw e
-                }
-            }
+            docRef.set(data, com.google.firebase.firestore.SetOptions.merge()).await()
             if (debugLogging) Log.i(TAG, "Mitglied ${member.id} erfolgreich gespeichert")
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -423,16 +415,31 @@ class FirebaseRepository : IFirebaseRepository {
         }
     }
 
-    override suspend fun claimMember(familyId: String, memberId: String, userId: String, userName: String?, deviceId: String, force: Boolean): Boolean {
+    override suspend fun claimMember(familyId: String, memberId: String, userId: String, userName: String?, deviceId: String, force: Boolean, fallbackMember: FamilyMember?): Boolean {
         return try {
-            val docRef = db.collection(COLLECTION_FAMILIES).document(familyId)
+            val nativeDb = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+            val docRef = nativeDb.collection(COLLECTION_FAMILIES).document(familyId)
                 .collection(COLLECTION_MEMBERS).document(memberId)
-            db.runTransaction {
-                val snapshot = get(docRef)
-                @Suppress("UNCHECKED_CAST")
-                val existingClaim = (snapshot.get("claimedByUserId") as? String)
+            nativeDb.runTransaction { transaction ->
+                val snapshot = transaction.get(docRef)
+                if (!snapshot.exists()) {
+                    if (fallbackMember != null) {
+                        val healed = fallbackMember.copy(
+                            claimedByUserId = userId,
+                            claimedByUserName = userName,
+                            claimedByDeviceId = deviceId,
+                            deviceAlarmEnabled = true,
+                            isPaused = false
+                        )
+                        transaction.set(docRef, healed.toCreateFirestoreMap(), com.google.firebase.firestore.SetOptions.merge())
+                        return@runTransaction true
+                    } else {
+                        return@runTransaction false
+                    }
+                }
+                val existingClaim = snapshot.getString("claimedByUserId")
                 if (force || existingClaim == null || existingClaim == userId) {
-                    update(docRef, mapOf(
+                    transaction.update(docRef, mapOf(
                         "claimedByUserId" to userId,
                         "claimedByUserName" to userName,
                         "claimedByDeviceId" to deviceId,
@@ -440,13 +447,13 @@ class FirebaseRepository : IFirebaseRepository {
                         "isPaused" to false,
                         // lastUpdatedAt setzen damit distinctUntilChanged den Snapshot nicht herausfiltert
                         // und Room den Claim-Status korrekt übernimmt.
-                        "lastUpdatedAt" to dev.gitlive.firebase.firestore.FieldValue.serverTimestamp
+                        "lastUpdatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
                     ))
                     true
                 } else {
                     false
                 }
-            }
+            }.await()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -2,6 +2,7 @@ package de.familienwecker.famwake.ui.screens
  
 import androidx.activity.compose.BackHandler
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.filled.Bathtub
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.FreeBreakfast
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -187,18 +189,53 @@ fun AddMemberScreen(
         val otherDays = WEEKDAY_KEYS.filter { it != selectedDay }
         val selectedTargets = remember { mutableStateMapOf<Int, Boolean>().apply { otherDays.forEach { put(it, false) } } }
 
+        val workdays = (1..5).filter { it != selectedDay }.toSet()
+        val weekend = (6..7).filter { it != selectedDay }.toSet()
+        val allDays = otherDays.toSet()
+
         AlertDialog(
             onDismissRequest = { showCopyDialog = false },
             title = { Text(stringResource(R.string.add_member_copy_dialog_title)) },
             text = {
                 Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            "${dayLabelShort(1)}–${dayLabelShort(5)}" to workdays,
+                            "${dayLabelShort(6)}–${dayLabelShort(7)}" to weekend,
+                            "${dayLabelShort(1)}–${dayLabelShort(7)}" to allDays
+                        ).forEach { (presetLabel, presetDays) ->
+                            val isPresetSelected = presetDays.isNotEmpty() && presetDays.all { selectedTargets[it] == true }
+                            FilterChip(
+                                selected = isPresetSelected,
+                                onClick = {
+                                    val newValue = !isPresetSelected
+                                    presetDays.forEach { selectedTargets[it] = newValue }
+                                },
+                                label = {
+                                    Text(
+                                        text = presetLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
                     otherDays.forEach { day ->
+                        val isChecked = selectedTargets[day] == true
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 44.dp)
+                                .clickable { selectedTargets[day] = !isChecked },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Checkbox(
-                                checked = selectedTargets[day] == true,
+                                checked = isChecked,
                                 onCheckedChange = { selectedTargets[day] = it }
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -528,28 +565,13 @@ fun AddMemberScreen(
                     }
                 }
 
-                // Tooltip + Copy-Link als kompakte Einheit (Sub-Column vermeidet 16dp-Abstand der Parent-Column)
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    // Tooltip G – Wochentage
-                    if (tooltipsEnabled && !tooltipWeekdaysSeen) {
-                        TooltipBubble(
-                            visible = true,
-                            text = stringResource(R.string.tooltip_weekdays),
-                            onDismiss = { viewModel.markTooltipSeen(viewModel.tooltipKeyWeekdays) }
-                        )
-                    }
-
-                    // Copy-Link
-                    TextButton(
-                        onClick = { showCopyDialog = true },
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
-                    ) {
-                        Text(stringResource(R.string.add_member_copy_to_days, dayLabel(selectedDay)))
-                    }
+                // Tooltip G – Wochentage
+                if (tooltipsEnabled && !tooltipWeekdaysSeen) {
+                    TooltipBubble(
+                        visible = true,
+                        text = stringResource(R.string.tooltip_weekdays),
+                        onDismiss = { viewModel.markTooltipSeen(viewModel.tooltipKeyWeekdays) }
+                    )
                 }
 
                 // Tages-Card für selectedDay
@@ -566,7 +588,8 @@ fun AddMemberScreen(
                     showTooltipBathroom = tooltipsEnabled && !tooltipBathroomSeen,
                     onDismissTooltipBathroom = { viewModel.markTooltipSeen(viewModel.tooltipKeyBathroom) },
                     showTooltipBuffer = tooltipsEnabled && !tooltipBufferSeen,
-                    onDismissTooltipBuffer = { viewModel.markTooltipSeen(viewModel.tooltipKeyBuffer) }
+                    onDismissTooltipBuffer = { viewModel.markTooltipSeen(viewModel.tooltipKeyBuffer) },
+                    onCopyToOtherDays = { showCopyDialog = true }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -621,7 +644,8 @@ private fun DayProfileCard(
     showTooltipBathroom: Boolean = false,
     onDismissTooltipBathroom: () -> Unit = {},
     showTooltipBuffer: Boolean = false,
-    onDismissTooltipBuffer: () -> Unit = {}
+    onDismissTooltipBuffer: () -> Unit = {},
+    onCopyToOtherDays: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val isDarkTheme = LocalDarkTheme.current
@@ -968,6 +992,23 @@ private fun DayProfileCard(
                                 }
                             }
                         }
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
+                    OutlinedButton(
+                        onClick = onCopyToOtherDays,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ContentCopy,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.add_member_copy_to_days, dayLabel))
                     }
                 }
             }

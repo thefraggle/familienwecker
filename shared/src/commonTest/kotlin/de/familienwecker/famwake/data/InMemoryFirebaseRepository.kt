@@ -91,7 +91,7 @@ class InMemoryFirebaseRepository : IFirebaseRepository {
     override fun getFamilyMembersFlow(familyId: String): Flow<List<FamilyMember>> =
         membersByFamily.map { it[familyId].orEmpty() }
 
-    override suspend fun addOrUpdateMember(familyId: String, member: FamilyMember) {
+    override suspend fun addOrUpdateMember(familyId: String, member: FamilyMember, isNewMember: Boolean) {
         val current = membersByFamily.value[familyId].orEmpty()
         val updated = if (current.any { it.id == member.id }) {
             current.map { if (it.id == member.id) member else it }
@@ -113,10 +113,26 @@ class InMemoryFirebaseRepository : IFirebaseRepository {
         userId: String,
         userName: String?,
         deviceId: String,
-        force: Boolean
+        force: Boolean,
+        fallbackMember: FamilyMember?
     ): Boolean {
         val current = membersByFamily.value[familyId].orEmpty()
-        val target = current.find { it.id == memberId } ?: return false
+        val target = current.find { it.id == memberId }
+        if (target == null) {
+            val fallback = fallbackMember ?: return false
+            addOrUpdateMember(
+                familyId,
+                fallback.copy(
+                    claimedByUserId = userId,
+                    claimedByUserName = userName,
+                    claimedByDeviceId = deviceId,
+                    isPaused = false,
+                    deviceAlarmEnabled = true
+                ),
+                isNewMember = true
+            )
+            return true
+        }
         if (!force && target.claimedByUserId != null && target.claimedByUserId != userId) return false
         updateMember(familyId, memberId) {
             it.copy(

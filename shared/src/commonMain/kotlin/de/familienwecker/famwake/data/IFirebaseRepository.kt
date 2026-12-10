@@ -50,11 +50,11 @@ interface IFirebaseRepository {
 
     fun getFamilyMembersFlow(familyId: String): Flow<List<FamilyMember>>
 
-    suspend fun addOrUpdateMember(familyId: String, member: FamilyMember)
+    suspend fun addOrUpdateMember(familyId: String, member: FamilyMember, isNewMember: Boolean = false)
 
     suspend fun removeMember(familyId: String, id: String): Result<Unit>
 
-    suspend fun claimMember(familyId: String, memberId: String, userId: String, userName: String?, deviceId: String, force: Boolean = false): Boolean
+    suspend fun claimMember(familyId: String, memberId: String, userId: String, userName: String?, deviceId: String, force: Boolean = false, fallbackMember: FamilyMember? = null): Boolean
 
     /** Offline-Variante ohne Transaction: schreibt claimedByUserId direkt damit Firestore es queuen kann. */
     suspend fun claimMemberOffline(familyId: String, memberId: String, userId: String, userName: String?, deviceId: String)

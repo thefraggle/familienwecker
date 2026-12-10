@@ -132,18 +132,6 @@ struct AddEditMemberView: View {
                             }
                         }
 
-                        // Copy Button
-                        Button(action: { showCopyDialog = true }) {
-                            HStack {
-                                Image(systemName: "doc.on.doc")
-                                Text(L.addMemberCopyToDays(L.weekday(selectedDay)))
-                            }
-                            .font(.subheadline).fontWeight(.semibold)
-                            .foregroundStyle(theme.primary)
-                            .padding(.vertical, 4)
-                        }
-                        .accessibilityLabel(L.s("accessibility_copy_to_days"))
-
                         // DayProfile für selectedDay
                         let profile = dayProfiles[selectedDay] ?? DayProfile()
                         DayProfileCard(
@@ -155,7 +143,8 @@ struct AddEditMemberView: View {
                             showTooltipBathroom: familyViewModel.tooltipsEnabled && !familyViewModel.tooltipBathroomSeen,
                             onDismissBathroom: { familyViewModel.markTooltipSeen(familyViewModel.tooltipKeyBathroom) },
                             showTooltipBuffer: familyViewModel.tooltipsEnabled && !familyViewModel.tooltipBufferSeen,
-                            onDismissBuffer: { familyViewModel.markTooltipSeen(familyViewModel.tooltipKeyBuffer) }
+                            onDismissBuffer: { familyViewModel.markTooltipSeen(familyViewModel.tooltipKeyBuffer) },
+                            onCopyTapped: { showCopyDialog = true }
                         ) { updated in
                             dayProfiles[selectedDay] = updated
                         }
@@ -374,6 +363,7 @@ private struct DayProfileCard: View {
     var onDismissBathroom: () -> Void = {}
     var showTooltipBuffer: Bool = false
     var onDismissBuffer: () -> Void = {}
+    var onCopyTapped: () -> Void = {}
     var onChange: (DayProfile) -> Void
 
     var body: some View {
@@ -643,6 +633,28 @@ private struct DayProfileCard: View {
                         .padding(.leading, 12)
                     }
                 }
+
+                Divider()
+                    .padding(.top, 4)
+
+                Button(action: onCopyTapped) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "doc.on.doc")
+                        Text(L.addMemberCopyToDays(dayLabel))
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.primary)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 44)
+                    .background(theme.primary.opacity(0.08))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(theme.primary.opacity(0.35), lineWidth: 1)
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L.s("accessibility_copy_to_days"))
             }
         }
         .padding(16)
@@ -685,28 +697,43 @@ struct CopyToOtherDaysSheet: View {
     private var theme: FamWakeTheme { FamWakeTheme.current(for: colorScheme) }
 
     var body: some View {
+        let workdays = Set(1...5).subtracting([sourceDay])
+        let weekend = Set(6...7).subtracting([sourceDay])
+        let allDays = Set(1...7).subtracting([sourceDay])
+
         NavigationStack {
             List {
-                ForEach(Array(1...7), id: \.self) { day in
-                    if day != sourceDay {
-                        let isSelected = selected.contains(day)
-                        Button(action: {
-                            if isSelected { selected.remove(day) }
-                            else { selected.insert(day) }
-                        }) {
-                            HStack {
-                                Text(L.weekday(day))
-                                    .foregroundStyle(theme.onSurface)
-                                Spacer()
-                                if isSelected {
-                                    Image(systemName: "checkmark").foregroundStyle(theme.primary)
+                Section {
+                    HStack(spacing: 8) {
+                        presetChip(label: "\(L.weekdayShort(1))–\(L.weekdayShort(5))", days: workdays)
+                        presetChip(label: "\(L.weekdayShort(6))–\(L.weekdayShort(7))", days: weekend)
+                        presetChip(label: "\(L.weekdayShort(1))–\(L.weekdayShort(7))", days: allDays)
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                Section {
+                    ForEach(Array(1...7), id: \.self) { day in
+                        if day != sourceDay {
+                            let isSelected = selected.contains(day)
+                            Button(action: {
+                                if isSelected { selected.remove(day) }
+                                else { selected.insert(day) }
+                            }) {
+                                HStack {
+                                    Text(L.weekday(day))
+                                        .foregroundStyle(theme.onSurface)
+                                    Spacer()
+                                    if isSelected {
+                                        Image(systemName: "checkmark").foregroundStyle(theme.primary)
+                                    }
                                 }
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                             }
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(isSelected ? .isSelected : [])
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
                     }
                 }
             }
@@ -733,6 +760,32 @@ struct CopyToOtherDaysSheet: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func presetChip(label: String, days: Set<Int>) -> some View {
+        let isActive = !days.isEmpty && selected.isSuperset(of: days)
+        Button(action: {
+            if isActive {
+                selected.subtract(days)
+            } else {
+                selected.formUnion(days)
+            }
+        }) {
+            Text(label)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(isActive ? theme.onPrimary : theme.primary)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 36)
+                .background(isActive ? theme.primary : theme.primary.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(isActive ? theme.primary : theme.primary.opacity(0.35), lineWidth: 1)
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }
 

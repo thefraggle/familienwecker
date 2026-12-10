@@ -50,17 +50,20 @@ final class FamilyFirestoreService {
         _ = try await functions.httpsCallable("deleteFamily").call(["familyId": familyId])
     }
 
-    func addOrUpdateMember(familyId: String, member: FamilyMember) async throws {
+    func addOrUpdateMember(familyId: String, member: FamilyMember, isNewMember: Bool = false) async throws {
         let docRef = db.collection("families").document(familyId)
             .collection("members").document(member.id)
         let currentUid = Auth.auth().currentUser?.uid
         let isOtherUserClaim = member.claimedByUserId != nil && member.claimedByUserId != currentUid
-        let updateData = isOtherUserClaim ? member.toCoordinativeUpdateData() : member.toOwnerOrUnclaimedUpdateData()
-        do {
-            try await docRef.updateData(updateData)
-        } catch let nsError as NSError where nsError.domain == FirestoreErrorDomain && nsError.code == FirestoreErrorCode.notFound.rawValue {
-            try await docRef.setData(member.toFirestoreMap())
+        let data: [String: Any]
+        if isNewMember {
+            data = member.toFirestoreMap()
+        } else if isOtherUserClaim {
+            data = member.toCoordinativeUpdateData()
+        } else {
+            data = member.toOwnerOrUnclaimedUpdateData()
         }
+        try await docRef.setData(data, merge: true)
     }
 
     func deleteMember(familyId: String, memberId: String) async throws {
@@ -209,7 +212,7 @@ final class FamilyFirestoreService {
         }
     }
 
-    func claimProfile(familyId: String, memberId: String, uid: String, userName: String, deviceId: String, force: Bool) async throws -> Bool {
+    func claimProfile(familyId: String, memberId: String, uid: String, userName: String, deviceId: String, force: Bool, fallbackMember: FamilyMember? = nil) async throws -> Bool {
         let docRef = db.collection("families").document(familyId).collection("members").document(memberId)
         let success = try await db.runTransaction({ (transaction, errorPointer) -> Any? in
             let snapshot: DocumentSnapshot
@@ -218,6 +221,22 @@ final class FamilyFirestoreService {
             } catch let error as NSError {
                 errorPointer?.pointee = error
                 return false
+            }
+
+            if !snapshot.exists {
+                if var fallback = fallbackMember {
+                    fallback.claimedByUserId = uid
+                    fallback.claimedByUserName = userName
+                    fallback.claimedByDeviceId = deviceId
+                    fallback.deviceAlarmEnabled = true
+                    fallback.isPaused = false
+                    transaction.setData(fallback.toFirestoreMap(), forDocument: docRef, merge: true)
+                    return true
+                } else {
+                    let err = NSError(domain: FirestoreErrorDomain, code: FirestoreErrorCode.notFound.rawValue, userInfo: [NSLocalizedDescriptionKey: "Member document does not exist"])
+                    errorPointer?.pointee = err
+                    return false
+                }
             }
             
             let existingClaim = snapshot.data()?["claimedByUserId"] as? String

@@ -24,6 +24,7 @@ import kotlinx.datetime.toLocalDateTime
 
 fun FamilyViewModel.addOrUpdateMember(member: FamilyMember) {
     checkOfflineAndHint()
+    _errorMessage.value = null
     val currentFamilyId = familyId.value ?: return
     if (member.name.isBlank()) {
         if (de.familienwecker.famwake.BuildConfig.DEBUG) {
@@ -127,13 +128,18 @@ fun FamilyViewModel.addOrUpdateMember(member: FamilyMember) {
             }
             try {
                 kotlinx.coroutines.withTimeoutOrNull(4000L) {
-                    repository.addOrUpdateMember(currentFamilyId, safeMember)
+                    repository.addOrUpdateMember(currentFamilyId, safeMember, isNewMember = isNewMember)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // Echter Serverfehler (z.B. PERMISSION_DENIED) → Rollback auf vorherigen Zustand
                 _members.value = previousList
+                if (willAutoClaim) {
+                    appSettings.setMyMemberId(null)
+                    appSettings.setMyMemberName(null)
+                    appSettings.setAlarmEnabled(false)
+                }
                 if (oldMember != null) {
                     runCatching { memberRepository.upsertMember(oldMember) }
                 } else {
@@ -235,7 +241,8 @@ fun FamilyViewModel.setMyMemberId(id: String?, force: Boolean = false, onComplet
                 repository.unclaimMember(currentFamilyId, currentMyMemberId, userId, appSettings.deviceId)
             }
             if (id != null) {
-                val success = repository.claimMember(currentFamilyId, id, userId, userName, appSettings.deviceId, force)
+                val fallbackMember = _members.value.find { it.id == id }
+                val success = repository.claimMember(currentFamilyId, id, userId, userName, appSettings.deviceId, force, fallbackMember)
                 if (success) {
                     // Sofortiges lokales Update in Room, um Race-Conditions mit langsamen Snapshots zu verhindern.
                     val currentMember = _members.value.find { it.id == id }
