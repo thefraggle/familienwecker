@@ -3,10 +3,9 @@
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
 ## 2.3.6 – 2026-12-10
-🔧 Stability & Usability:
-• Reliable Member Saving & Profile Takeover: Streamlined Firestore security rules stay well below the server expression limit when creating or editing members with full 7-day schedules; both iOS and Android now use merge upserts with self-healing profile claims, allowing family members to take over profiles on new devices and manage unclaimed child profiles smoothly.
-• Clearer Error Messages: Native Firestore error codes on iOS map directly to localized messages and hide raw SDK details in release builds.
-• Improved Copy-to-Other-Days Workflow: Moved the "Copy to other days" button to the bottom of the active day card right below the schedule controls and added one-tap quick presets for weekdays (Mon–Fri), weekend (Sat–Sun), and all days.
+• Reliable Family Profiles: Saving members with full 7-day schedules is now much more reliable, profiles can be taken over on a new phone, and parents can manage child profiles from any device.
+• Clearer Everyday Hints: Connection and permission messages are now explained in plain language.
+• Faster Weekday Copy: "Copy to other days" now sits right below the day's times with one-tap presets for Mon–Fri, Sat–Sun, and all days.
 
 ## 2.3.5 – 2026-12-09
 ✨ New & Improved:

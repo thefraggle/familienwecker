@@ -40,7 +40,7 @@ def get_latest_changelog(file_path):
             # Remove Markdown bold/italic
             line = re.sub(r'(\*\*|\*|__|_)', '', line)
             # Remove leading bullet points
-            line = line.lstrip('- ').strip()
+            line = line.lstrip('-•* ').strip()
             if line:
                 cleaned_lines.append(line)
         

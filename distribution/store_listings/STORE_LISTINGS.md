@@ -40,9 +40,9 @@ Morgenroutine & Badplaner für Familie & Kinder. Sanfter Wecker ohne Werbung.
 Morgenroutine & Badplaner
 ```
 
-### iOS Keywords – App Store (99 / 100 Zeichen)
+### iOS Keywords – App Store (98 / 100 Zeichen)
 ```text
-wecker,timer,adhs,visuell,aufgaben,sanft,tagesplan,kids,familie,frühstück,schule,planer,wach,eltern
+timer,adhs,visuell,tagesabläufe,aufgaben,sanft,tagesplan,kids,familie,frühstück,schule,routine,wach
 ```
 
 ### iOS Promo-Text – App Store (116 / 170 Zeichen)
@@ -52,7 +52,7 @@ Schluss mit Morgenchaos! FamWake koordiniert Weckzeiten, Badezimmer-Reihenfolge 
 
 ### Vollständige Beschreibung – Google Play HTML (3607 / 4000 Zeichen)
 ```html
-<b>Schluss mit Morgen-Chaos! Dein Familienwecker für eine entspannte Morgenroutine.</b>
+<b>Schluss mit Morgen-Chaos! Dein Familienwecker für eine entspannte Morgenroutine — 100% kostenlos, ohne Werbung, ohne Abo.</b>
 
 FamWake ist deine smarte Morgenroutine App und kostenloser Tagesplaner für den perfekten Start — Morgenplanung, Badplaner, Kinderwecker und Zeitplan in einer App.
 
@@ -74,7 +74,7 @@ Auf dem Dashboard siehst du den Zeitplan in Echtzeit: Wer steht wann auf, wer is
 • <b>Ferienmodus:</b> Alarme und Erinnerungen mit einem Klick bis zum Ferienende pausieren — am ersten Schultag startet alles automatisch neu.
 
 <b> Sanftes Wecken, Snooze & lauter Alarm</b>
-Der Wecker klingelt zuverlässig auch bei stummem Gerät — wie ein intelligenter Aufgaben-Planer, der das Aufstehen spielerisch strukturiert. 30 Sekunden Crescendo-Lautstärke und smarte Schlummerfunktion (Snooze) holen deinen Nachwuchs sanft aus dem Schlaf. Als visueller Timer und leiser wie lauter Wecker sorgt die App für einen leichten Start. Für Tiefschläfer gibt es durchsetzungsstarke Töne — ideal für Morgenmuffel.
+Der Wecker klingelt zuverlässig auch bei stummem Gerät — wie ein intelligenter Aufgaben-Planer, der das Aufstehen spielerisch strukturiert. 30 Sekunden Crescendo-Lautstärke und smarte Schlummerfunktion (Snooze) holen deinen Nachwuchs sanft aus dem Schlaf. Als visueller Timer und sanfter wie lauter Wecker sorgt die App für einen leichten Start. Für Tiefschläfer gibt es durchsetzungsstarke Töne — ideal für Morgenmuffel.
 
 <b> Vorabend-Check & „Schon wach?“</b>
 • <b>Check-in um 20:30 Uhr:</b> Kurzer Abend-Hinweis, ob der Ablauf für morgen noch passt.
@@ -103,7 +103,7 @@ FamWake ist ein Herzensprojekt vom Frühstückstisch. Hol dir jetzt den smarten 
 
 ### Vollständige Beschreibung – iOS Plain-Text (3646 / 4000 Zeichen)
 ```text
-Schluss mit Morgen-Chaos! Dein Familienwecker & Kinderwecker für eine entspannte Morgenroutine.
+Schluss mit Morgen-Chaos! Dein Familienwecker & Kinderwecker für eine entspannte Morgenroutine — 100% kostenlos, ohne Werbung, ohne Abo.
 
 FamWake ist deine smarte Morgenroutine App und Wecker App kostenlos für den perfekten Morgen — Morgenplanung, Badplaner, Kinder Wecker und Zeitplaner in einer App.
 
@@ -161,9 +161,9 @@ FamWake ist ein Herzensprojekt vom Frühstückstisch. Hol dir jetzt den Familien
 FamWake: Morning Routine App
 ```
 
-### Kurzbeschreibung – Google Play (74 / 80 Zeichen)
+### Kurzbeschreibung – Google Play (76 / 80 Zeichen)
 ```text
-Visual schedule planner & bathroom queue for ADHD. Smart kids alarm clock.
+Family alarm clock, bathroom queue & visual schedule planner for kids, ADHD.
 ```
 
 ### iOS Untertitel – App Store (28 / 30 Zeichen)
@@ -171,9 +171,9 @@ Visual schedule planner & bathroom queue for ADHD. Smart kids alarm clock.
 Kids Alarm & Visual Schedule
 ```
 
-### iOS Keywords – App Store (97 / 100 Zeichen)
+### iOS Keywords – App Store (98 / 100 Zeichen)
 ```text
-checklist,first,then,autism,habit,adhd,planner,tracker,toddler,shared,timer,bathroom,clock,family
+daily,habit,tracker,autism,adhd,planner,toddler,shared,timer,bathroom,clock,family,checklist,chores
 ```
 
 ### iOS Promo-Text – App Store (109 / 170 Zeichen)
@@ -183,7 +183,7 @@ No more morning chaos! FamWake coordinates wake-up times, bathroom turns, and br
 
 ### Vollständige Beschreibung – Google Play HTML (3348 / 4000 Zeichen)
 ```html
-<b>End the chaos! Your smart family alarm clock for calm, punctual mornings.</b>
+<b>End the chaos! Your smart family alarm clock for calm, punctual mornings — 100% free, no ads, no subscriptions.</b>
 
 FamWake is your all-in-one planner, kids habit tracker, and kids visual schedule & timer — combining wake-up times, bathroom turns, and a visual timer for toddlers and older kids in a single tool.
 
@@ -234,7 +234,7 @@ FamWake is a passion project born at our breakfast table. Download it now as you
 
 ### Vollständige Beschreibung – iOS Plain-Text (3769 / 4000 Zeichen)
 ```text
-End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings.
+End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings — 100% free, no ads, no subscriptions.
 
 FamWake is your all-in-one family routine planner, morning routine app, kids routine app, visual schedule planner, and task assignment app for families — morning schedule, bathroom schedule, and visual timer routine in one simple app.
 
@@ -292,9 +292,9 @@ FamWake is a passion project born at our breakfast table. Download FamWake now a
 FamWake: Morning Routine App
 ```
 
-### Kurzbeschreibung – Google Play (74 / 80 Zeichen)
+### Kurzbeschreibung – Google Play (76 / 80 Zeichen)
 ```text
-Visual schedule planner & bathroom queue for ADHD. Smart kids alarm clock.
+Family alarm clock, bathroom queue & visual schedule planner for kids, ADHD.
 ```
 
 ### iOS Untertitel – App Store (28 / 30 Zeichen)
@@ -302,9 +302,9 @@ Visual schedule planner & bathroom queue for ADHD. Smart kids alarm clock.
 Kids Alarm & Visual Schedule
 ```
 
-### iOS Keywords – App Store (97 / 100 Zeichen)
+### iOS Keywords – App Store (98 / 100 Zeichen)
 ```text
-checklist,first,then,autism,habit,adhd,planner,tracker,toddler,shared,timer,bathroom,clock,family
+daily,habit,tracker,autism,adhd,planner,toddler,shared,timer,bathroom,clock,family,checklist,chores
 ```
 
 ### iOS Promo-Text – App Store (109 / 170 Zeichen)
@@ -314,7 +314,7 @@ No more morning chaos! FamWake coordinates wake-up times, bathroom turns, and br
 
 ### Vollständige Beschreibung – Google Play HTML (3348 / 4000 Zeichen)
 ```html
-<b>End the chaos! Your smart family alarm clock for calm, punctual mornings.</b>
+<b>End the chaos! Your smart family alarm clock for calm, punctual mornings — 100% free, no ads, no subscriptions.</b>
 
 FamWake is your all-in-one planner, kids habit tracker, and kids visual schedule & timer — combining wake-up times, bathroom turns, and a visual timer for toddlers and older kids in a single tool.
 
@@ -365,7 +365,7 @@ FamWake is a passion project born at our breakfast table. Download it now as you
 
 ### Vollständige Beschreibung – iOS Plain-Text (3769 / 4000 Zeichen)
 ```text
-End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings.
+End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings — 100% free, no ads, no subscriptions.
 
 FamWake is your all-in-one family routine planner, morning routine app, kids routine app, visual schedule planner, and task assignment app for families — morning schedule, bathroom schedule, and visual timer routine in one simple app.
 
@@ -423,9 +423,9 @@ FamWake is a passion project born at our breakfast table. Download FamWake now a
 FamWake: Morning Routine App
 ```
 
-### Kurzbeschreibung – Google Play (74 / 80 Zeichen)
+### Kurzbeschreibung – Google Play (76 / 80 Zeichen)
 ```text
-Visual schedule planner & bathroom queue for ADHD. Smart kids alarm clock.
+Family alarm clock, bathroom queue & visual schedule planner for kids, ADHD.
 ```
 
 ### iOS Untertitel – App Store (28 / 30 Zeichen)
@@ -433,9 +433,9 @@ Visual schedule planner & bathroom queue for ADHD. Smart kids alarm clock.
 Kids Alarm & Visual Schedule
 ```
 
-### iOS Keywords – App Store (97 / 100 Zeichen)
+### iOS Keywords – App Store (98 / 100 Zeichen)
 ```text
-checklist,first,then,autism,habit,adhd,planner,tracker,toddler,shared,timer,bathroom,clock,family
+daily,habit,tracker,autism,adhd,planner,toddler,shared,timer,bathroom,clock,family,checklist,chores
 ```
 
 ### iOS Promo-Text – App Store (109 / 170 Zeichen)
@@ -445,7 +445,7 @@ No more morning chaos! FamWake coordinates wake-up times, bathroom turns, and br
 
 ### Vollständige Beschreibung – Google Play HTML (3348 / 4000 Zeichen)
 ```html
-<b>End the chaos! Your smart family alarm clock for calm, punctual mornings.</b>
+<b>End the chaos! Your smart family alarm clock for calm, punctual mornings — 100% free, no ads, no subscriptions.</b>
 
 FamWake is your all-in-one planner, kids habit tracker, and kids visual schedule & timer — combining wake-up times, bathroom turns, and a visual timer for toddlers and older kids in a single tool.
 
@@ -496,7 +496,7 @@ FamWake is a passion project born at our breakfast table. Download it now as you
 
 ### Vollständige Beschreibung – iOS Plain-Text (3769 / 4000 Zeichen)
 ```text
-End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings.
+End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings — 100% free, no ads, no subscriptions.
 
 FamWake is your all-in-one family routine planner, morning routine app, kids routine app, visual schedule planner, and task assignment app for families — morning schedule, bathroom schedule, and visual timer routine in one simple app.
 
