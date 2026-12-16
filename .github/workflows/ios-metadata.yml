@@ -10,6 +10,11 @@ on:
         required: false
         default: ''
         type: string
+      upload_screenshots:
+        description: 'Also generate & upload screenshots (requires editable App Store version)'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -59,3 +64,23 @@ jobs:
         run: |
           cd ios
           bundle exec fastlane upload_metadata version_name:"$INPUT_VERSION_NAME" --verbose
+
+      - name: Set up Node.js for Screenshot Rendering
+        if: inputs.upload_screenshots == true
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate iOS Store Screenshots (8 slides x 25 locales)
+        if: inputs.upload_screenshots == true
+        run: node distribution/scripts/generate_store_screenshots.mjs --platform ios
+
+      - name: Upload Screenshots to App Store Connect
+        if: inputs.upload_screenshots == true
+        env:
+          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
+          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+        run: |
+          cd ios
+          bundle exec fastlane upload_screenshots --verbose

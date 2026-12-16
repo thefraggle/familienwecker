@@ -5,8 +5,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const PACKAGE_NAME = process.env.PLAY_PACKAGE_NAME || 'de.familienwecker.famwake';
-const METADATA_DIR = path.resolve(SCRIPT_DIR, '..', '..', 'android', 'fastlane', 'metadata', 'android');
+const DEFAULT_PACKAGE_NAME = process.env.PLAY_PACKAGE_NAME || 'de.familienwecker.famwake';
+const DEFAULT_METADATA_DIR = path.resolve(SCRIPT_DIR, '..', '..', 'android', 'fastlane', 'metadata', 'android');
+const PNG_SIG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
 const LIMITS = {
   title: 30,
@@ -18,19 +19,35 @@ function utf16Len(str) {
   return Buffer.byteLength(str, 'utf16le') / 2;
 }
 
-function readLocalPlayListings() {
-  if (!fs.existsSync(METADATA_DIR)) {
-    throw new Error(`Missing fastlane metadata directory: ${METADATA_DIR}`);
+function assertValidRgbPng(filePath) {
+  const buf = fs.readFileSync(filePath);
+  if (buf.length < 26 || !buf.subarray(0, 8).equals(PNG_SIG)) {
+    throw new Error(`Invalid PNG file: ${filePath}`);
+  }
+  const ihdrType = buf.subarray(12, 16).toString('ascii');
+  if (ihdrType !== 'IHDR') {
+    throw new Error(`Missing IHDR chunk in ${filePath}`);
+  }
+  const colorType = buf[25];
+  if (colorType === 6 || colorType === 4) {
+    throw new Error(`PNG has alpha channel (colorType=${colorType}), not allowed by Play Console: ${filePath}`);
+  }
+}
+
+function readLocalPlayListings(metadataDir, localeFilter = null) {
+  if (!fs.existsSync(metadataDir)) {
+    throw new Error(`Missing fastlane metadata directory: ${metadataDir}`);
   }
   const locales = fs
-    .readdirSync(METADATA_DIR, { withFileTypes: true })
+    .readdirSync(metadataDir, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name)
+    .filter((loc) => !localeFilter || localeFilter.has(loc))
     .sort();
 
   const listings = {};
   for (const locale of locales) {
-    const dir = path.join(METADATA_DIR, locale);
+    const dir = path.join(metadataDir, locale);
     const titlePath = path.join(dir, 'title.txt');
     const shortPath = path.join(dir, 'short_description.txt');
     const fullPath = path.join(dir, 'full_description.txt');
@@ -53,12 +70,43 @@ function readLocalPlayListings() {
       throw new Error(`[${locale}] full_description exceeds ${LIMITS.fullDescription} UTF-16 units (${utf16Len(fullDescription)})`);
     }
 
-    listings[locale] = { title, shortDescription, fullDescription };
+    const ssDir = path.join(dir, 'images', 'phoneScreenshots');
+    const fgPath = path.join(dir, 'images', 'featureGraphic.png');
+    const screenshots = fs.existsSync(ssDir)
+      ? fs
+          .readdirSync(ssDir)
+          .filter((f) => f.endsWith('.png'))
+          .sort()
+          .map((f) => path.join(ssDir, f))
+      : [];
+
+    listings[locale] = {
+      title,
+      shortDescription,
+      fullDescription,
+      screenshots,
+      featureGraphic: fs.existsSync(fgPath) ? fgPath : null,
+    };
   }
   return listings;
 }
 
-async function getGoogleAccessToken(serviceAccount) {
+function validateListingImages(listings) {
+  for (const [locale, item] of Object.entries(listings)) {
+    if (item.screenshots.length < 2 || item.screenshots.length > 8) {
+      throw new Error(`[${locale}] phoneScreenshots count must be 2..8 (got ${item.screenshots.length})`);
+    }
+    for (const ssPath of item.screenshots) {
+      assertValidRgbPng(ssPath);
+    }
+    if (!item.featureGraphic) {
+      throw new Error(`[${locale}] missing images/featureGraphic.png`);
+    }
+    assertValidRgbPng(item.featureGraphic);
+  }
+}
+
+async function getGoogleAccessToken(serviceAccount, fetchImpl = fetch) {
   const now = Math.floor(Date.now() / 1000);
   const b64u = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
   const header = b64u({ alg: 'RS256', typ: 'JWT' });
@@ -74,7 +122,7 @@ async function getGoogleAccessToken(serviceAccount) {
     .sign('RSA-SHA256', Buffer.from(signingInput), serviceAccount.private_key)
     .toString('base64url');
 
-  const res = await fetch('https://oauth2.googleapis.com/token', {
+  const res = await fetchImpl('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -89,14 +137,20 @@ async function getGoogleAccessToken(serviceAccount) {
   return data.access_token;
 }
 
-async function playApi(token, method, url, { body } = {}) {
+async function playApi(token, method, url, { body, contentType, fetchImpl = fetch } = {}) {
   const headers = { Authorization: `Bearer ${token}` };
-  if (body) headers['Content-Type'] = 'application/json';
+  let payload = body;
+  if (Buffer.isBuffer(body)) {
+    headers['Content-Type'] = contentType || 'image/png';
+  } else if (body !== undefined) {
+    headers['Content-Type'] = contentType || 'application/json';
+    payload = JSON.stringify(body);
+  }
 
-  const res = await fetch(url, {
+  const res = await fetchImpl(url, {
     method,
     headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: payload,
   });
   const text = await res.text();
   if (!res.ok) {
@@ -108,13 +162,13 @@ async function playApi(token, method, url, { body } = {}) {
   return text ? JSON.parse(text) : {};
 }
 
-async function commitEdit(token, baseUrl, editId) {
+async function commitEdit(token, baseUrl, editId, fetchImpl = fetch) {
   try {
-    await playApi(token, 'POST', `${baseUrl}/edits/${editId}:commit`);
+    await playApi(token, 'POST', `${baseUrl}/edits/${editId}:commit`, { fetchImpl });
     console.log(`Committed Google Play edit ${editId} cleanly.`);
   } catch (err) {
     if (err.status === 400 && String(err.responseText || '').includes('changesNotSentForReview')) {
-      await playApi(token, 'POST', `${baseUrl}/edits/${editId}:commit?changesNotSentForReview=true`);
+      await playApi(token, 'POST', `${baseUrl}/edits/${editId}:commit?changesNotSentForReview=true`, { fetchImpl });
       console.log(`Committed Google Play edit ${editId} (changesNotSentForReview=true).`);
     } else {
       throw err;
@@ -122,32 +176,84 @@ async function commitEdit(token, baseUrl, editId) {
   }
 }
 
-export async function runSync() {
-  const dryRun = process.argv.includes('--dry-run');
-  const listings = readLocalPlayListings();
+async function replaceLocaleImages({ token, baseUrl, uploadBaseUrl, editId, locale, imageType, filePaths, fetchImpl }) {
+  const listingImgUrl = `${baseUrl}/edits/${editId}/listings/${encodeURIComponent(locale)}/${imageType}`;
+  try {
+    await playApi(token, 'DELETE', listingImgUrl, { fetchImpl });
+  } catch (err) {
+    if (err.status !== 404) throw err;
+  }
+
+  const uploadUrl = `${uploadBaseUrl}/edits/${editId}/listings/${encodeURIComponent(locale)}/${imageType}?uploadType=media`;
+  for (const filePath of filePaths) {
+    const bytes = fs.readFileSync(filePath);
+    await playApi(token, 'POST', uploadUrl, {
+      body: bytes,
+      contentType: 'image/png',
+      fetchImpl,
+    });
+  }
+}
+
+function parseCliArgs(argv) {
+  const dryRun = argv.includes('--dry-run');
+  const imagesOnly = argv.includes('--images-only');
+  const withImages = imagesOnly || argv.includes('--with-images');
+  let locales = null;
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--locales' && argv[i + 1]) {
+      locales = argv[++i].split(',').map((s) => s.trim()).filter(Boolean);
+    } else if (argv[i].startsWith('--locales=')) {
+      locales = argv[i].split('=')[1].split(',').map((s) => s.trim()).filter(Boolean);
+    }
+  }
+  return { dryRun, withImages, imagesOnly, locales };
+}
+
+export async function runSync(options = {}) {
+  const cli = options.fromCli ? parseCliArgs(process.argv.slice(2)) : {};
+  const dryRun = options.dryRun ?? cli.dryRun ?? false;
+  const imagesOnly = options.imagesOnly ?? cli.imagesOnly ?? false;
+  const withImages = options.withImages ?? cli.withImages ?? imagesOnly;
+  const metadataDir = options.metadataDir || DEFAULT_METADATA_DIR;
+  const packageName = options.packageName || DEFAULT_PACKAGE_NAME;
+  const fetchImpl = options.fetchImpl || fetch;
+  const localeFilter = options.locales || cli.locales ? new Set(options.locales || cli.locales) : null;
+
+  const listings = readLocalPlayListings(metadataDir, localeFilter);
   const localeKeys = Object.keys(listings);
 
   console.log(`Validated ${localeKeys.length} local Play Store listings (UTF-16 limits OK).`);
+  if (withImages) {
+    validateListingImages(listings);
+    console.log(`Validated 24-bit RGB screenshots (8x) + featureGraphic for ${localeKeys.length} locales.`);
+  }
   if (dryRun) {
     console.log('Dry run complete; skipping Google Play API calls.');
     return;
   }
 
-  const saRaw = process.env.SERVICE_ACCOUNT_JSON || process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON;
-  if (!saRaw) {
-    throw new Error('Missing SERVICE_ACCOUNT_JSON (or GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)');
+  let serviceAccount = options.serviceAccount;
+  if (!serviceAccount) {
+    const saRaw = process.env.SERVICE_ACCOUNT_JSON || process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON;
+    if (!saRaw) {
+      throw new Error('Missing SERVICE_ACCOUNT_JSON (or GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)');
+    }
+    serviceAccount = JSON.parse(saRaw);
   }
-  const serviceAccount = JSON.parse(saRaw);
-  const token = await getGoogleAccessToken(serviceAccount);
-  const baseUrl = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(PACKAGE_NAME)}`;
 
-  const edit = await playApi(token, 'POST', `${baseUrl}/edits`, { body: {} });
+  const token = await getGoogleAccessToken(serviceAccount, fetchImpl);
+  const encodedPkg = encodeURIComponent(packageName);
+  const baseUrl = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodedPkg}`;
+  const uploadBaseUrl = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${encodedPkg}`;
+
+  const edit = await playApi(token, 'POST', `${baseUrl}/edits`, { body: {}, fetchImpl });
   const editId = edit.id;
-  console.log(`Opened Google Play edit ${editId} for ${PACKAGE_NAME}`);
+  console.log(`Opened Google Play edit ${editId} for ${packageName}`);
 
   let activePlayLocales = new Set();
   try {
-    const existing = await playApi(token, 'GET', `${baseUrl}/edits/${editId}/listings`);
+    const existing = await playApi(token, 'GET', `${baseUrl}/edits/${editId}/listings`, { fetchImpl });
     for (const item of existing.listings || []) {
       if (item.language) activePlayLocales.add(item.language);
     }
@@ -165,16 +271,45 @@ export async function runSync() {
     }
 
     try {
-      await playApi(token, 'PUT', `${baseUrl}/edits/${editId}/listings/${locale}`, {
-        body: {
-          language: locale,
-          title: listing.title,
-          shortDescription: listing.shortDescription,
-          fullDescription: listing.fullDescription,
-        },
-      });
+      if (!imagesOnly) {
+        await playApi(token, 'PUT', `${baseUrl}/edits/${editId}/listings/${encodeURIComponent(locale)}`, {
+          body: {
+            language: locale,
+            title: listing.title,
+            shortDescription: listing.shortDescription,
+            fullDescription: listing.fullDescription,
+          },
+          fetchImpl,
+        });
+      }
+
+      if (withImages) {
+        await replaceLocaleImages({
+          token,
+          baseUrl,
+          uploadBaseUrl,
+          editId,
+          locale,
+          imageType: 'phoneScreenshots',
+          filePaths: listing.screenshots,
+          fetchImpl,
+        });
+        if (listing.featureGraphic) {
+          await replaceLocaleImages({
+            token,
+            baseUrl,
+            uploadBaseUrl,
+            editId,
+            locale,
+            imageType: 'featureGraphic',
+            filePaths: [listing.featureGraphic],
+            fetchImpl,
+          });
+        }
+      }
+
       updatedCount += 1;
-      console.log(`✓ Updated listing texts (${locale})`);
+      console.log(`✓ Updated ${locale} (${!imagesOnly ? 'texts' : ''}${!imagesOnly && withImages ? ' + ' : ''}${withImages ? `${listing.screenshots.length} screenshots + featureGraphic` : ''})`);
     } catch (err) {
       if (err.status === 400 || err.status === 404) {
         console.warn(`⚠️ Skipping ${locale}: ${err.message}`);
@@ -185,11 +320,11 @@ export async function runSync() {
   }
 
   console.log(`Prepared ${updatedCount} listing updates in edit ${editId}.`);
-  await commitEdit(token, baseUrl, editId);
+  await commitEdit(token, baseUrl, editId, fetchImpl);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  runSync().catch((err) => {
+  runSync({ fromCli: true }).catch((err) => {
     console.error(`::error::${err.message}`);
     process.exit(1);
   });

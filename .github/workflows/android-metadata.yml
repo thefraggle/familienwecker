@@ -1,9 +1,20 @@
 name: Android – Sync Play Store Metadata
 
-# Manual trigger: updates Play Store store listings (title, short_description, full_description)
+# Manual trigger: updates Play Store store listings (texts, 8 screenshots, feature graphics)
 # directly from android/fastlane/metadata/android without building or uploading an AAB.
 on:
   workflow_dispatch:
+    inputs:
+      sync_texts:
+        description: 'Sync store listing texts (title, short & full description)'
+        required: false
+        default: true
+        type: boolean
+      sync_images:
+        description: 'Generate & upload 8 phone screenshots + feature graphics'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -31,7 +42,26 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install CJK & Indic fonts for screenshot rendering
+        if: inputs.sync_images != false
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk
+
+      - name: Generate Android Store Screenshots & Feature Graphics
+        if: inputs.sync_images != false
+        run: node distribution/scripts/generate_store_screenshots.mjs --platform android
+
       - name: Sync Play Store Metadata
         env:
           SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
-        run: node distribution/scripts/sync_playstore_metadata.mjs
+          SYNC_TEXTS: ${{ inputs.sync_texts }}
+          SYNC_IMAGES: ${{ inputs.sync_images }}
+        run: |
+          FLAGS=""
+          if [ "$SYNC_IMAGES" != "false" ] && [ "$SYNC_TEXTS" = "false" ]; then
+            FLAGS="--images-only"
+          elif [ "$SYNC_IMAGES" != "false" ]; then
+            FLAGS="--with-images"
+          fi
+          node distribution/scripts/sync_playstore_metadata.mjs $FLAGS

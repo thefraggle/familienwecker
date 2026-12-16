@@ -1,0 +1,268 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(SCRIPT_DIR, '..', '..');
+
+function makeChunk(type, data) {
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length, 0);
+  const typeBuf = Buffer.from(type, 'ascii');
+  const crcBuf = Buffer.alloc(4);
+  const crc = zlib.crc32(Buffer.concat([typeBuf, data])) >>> 0;
+  crcBuf.writeUInt32BE(crc, 0);
+  return Buffer.concat([len, typeBuf, data, crcBuf]);
+}
+
+function buildTestRgbaPng(width, height, rowsWithFilter) {
+  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; // bitDepth
+  ihdr[9] = 6; // RGBA
+  ihdr[10] = 0;
+  ihdr[11] = 0;
+  ihdr[12] = 0;
+  const raw = Buffer.concat(rowsWithFilter);
+  const compressed = zlib.deflateSync(raw);
+  return Buffer.concat([
+    sig,
+    makeChunk('IHDR', ihdr),
+    makeChunk('IDAT', compressed),
+    makeChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+function parsePngInfo(buf) {
+  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(buf.subarray(0, 8).equals(sig), true, 'Invalid PNG signature');
+  let offset = 8;
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  let colorType = -1;
+  const idats = [];
+  while (offset < buf.length) {
+    const length = buf.readUInt32BE(offset);
+    const type = buf.subarray(offset + 4, offset + 8).toString('ascii');
+    const data = buf.subarray(offset + 8, offset + 8 + length);
+    const expectedCrc = buf.readUInt32BE(offset + 8 + length);
+    const actualCrc = zlib.crc32(buf.subarray(offset + 4, offset + 8 + length)) >>> 0;
+    assert.equal(actualCrc, expectedCrc, `CRC mismatch in chunk ${type}`);
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      bitDepth = data[8];
+      colorType = data[9];
+    } else if (type === 'IDAT') {
+      idats.push(data);
+    }
+    offset += 12 + length;
+  }
+  return { width, height, bitDepth, colorType, idat: Buffer.concat(idats) };
+}
+
+test('rgbaPngToRgbPng converts RGBA (colorType 6) with filters to valid 24-bit RGB (colorType 2)', async () => {
+  const { rgbaPngToRgbPng } = await import('./generate_store_screenshots.mjs');
+  // 2x2 RGBA:
+  // Row 0 (filter 0 None): (10,20,30,255), (40,50,60,128)
+  // Row 1 (filter 1 Sub):  delta (5,5,5,0) -> (5,5,5,0) + (10,10,10,0) = (15,15,15,0)
+  const row0 = Buffer.from([0, 10, 20, 30, 255, 40, 50, 60, 128]);
+  const row1 = Buffer.from([1, 5, 5, 5, 255, 10, 10, 10, 0]);
+  const rgbaPng = buildTestRgbaPng(2, 2, [row0, row1]);
+
+  const rgbPng = rgbaPngToRgbPng(rgbaPng);
+  const info = parsePngInfo(rgbPng);
+  assert.equal(info.width, 2);
+  assert.equal(info.height, 2);
+  assert.equal(info.bitDepth, 8);
+  assert.equal(info.colorType, 2);
+
+  const inflated = zlib.inflateSync(info.idat);
+  // 2 rows * (1 filter byte + 2 * 3 RGB bytes) = 14 bytes
+  assert.equal(inflated.length, 14);
+  assert.deepEqual(
+    [...inflated],
+    [
+      0, 10, 20, 30, 40, 50, 60,
+      0, 5, 5, 5, 15, 15, 15,
+    ]
+  );
+});
+
+test('store_screenshot_copy covers all 29 Play locales, 25 iOS locales, and formats Android strings', async () => {
+  const {
+    ANDROID_LOCALE_TO_BASE,
+    IOS_LOCALE_TO_BASE,
+    BASE_LANG_COPY,
+    loadAndroidStrings,
+    formatAndroidString,
+  } = await import('./store_screenshot_copy.mjs');
+
+  assert.equal(Object.keys(ANDROID_LOCALE_TO_BASE).length, 29);
+  assert.equal(Object.keys(IOS_LOCALE_TO_BASE).length, 25);
+
+  const allBases = new Set([
+    ...Object.values(ANDROID_LOCALE_TO_BASE),
+    ...Object.values(IOS_LOCALE_TO_BASE),
+  ]);
+
+  for (const base of allBases) {
+    const copy = BASE_LANG_COPY[base];
+    assert.ok(copy, `Missing BASE_LANG_COPY for ${base}`);
+    assert.equal(copy.slides.length, 8, `Expected 8 slides for ${base}`);
+    for (const s of copy.slides) {
+      assert.ok(s.headline && s.headline.trim().length > 0, `Missing headline in ${base}`);
+      assert.ok(s.subtitle && s.subtitle.trim().length > 0, `Missing subtitle in ${base}`);
+    }
+    assert.ok(copy.featureGraphic.subtitle && copy.featureGraphic.desc, `Missing featureGraphic copy in ${base}`);
+    assert.ok(copy.familyName && copy.familyName.trim().length >= 2, `Missing familyName in ${base}`);
+    assert.notEqual(copy.familyName.trim().toLowerCase(), 'famille', `Bare "Famille" not allowed in ${base}`);
+    assert.equal(copy.members.length, 4, `Expected 4 members in ${base}`);
+
+    const strings = loadAndroidStrings(base, REPO_ROOT);
+    assert.ok(strings.strings.main_alarm_enabled, `Missing main_alarm_enabled in ${base}`);
+    assert.ok(strings.arrays.ringing_messages?.length > 0, `Missing ringing_messages in ${base}`);
+  }
+
+  assert.equal(
+    formatAndroidString('Badezimmer: %1$s bis %2$s', '06:45', '07:00'),
+    'Badezimmer: 06:45 bis 07:00'
+  );
+  assert.equal(
+    formatAndroidString('Schlummern (%1$d/%2$d)', 1, 3),
+    'Schlummern (1/3)'
+  );
+  assert.equal(
+    formatAndroidString('"Sonntag\\"s &amp; Montag\\\'s %s"', 'Plan'),
+    'Sonntag"s & Montag\'s Plan'
+  );
+});
+
+test('sync_playstore_metadata uploads texts and images sequentially via edits.images.upload', async () => {
+  const { runSync } = await import('./sync_playstore_metadata.mjs');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'famwake-sync-test-'));
+  try {
+    const deDir = path.join(tmpDir, 'de-DE');
+    const ssDir = path.join(deDir, 'images', 'phoneScreenshots');
+    fs.mkdirSync(ssDir, { recursive: true });
+    fs.writeFileSync(path.join(deDir, 'title.txt'), 'FamWake: Familienwecker\n');
+    fs.writeFileSync(path.join(deDir, 'short_description.txt'), 'Smarter Familienwecker.\n');
+    fs.writeFileSync(path.join(deDir, 'full_description.txt'), 'Beschreibung.\n');
+
+    const rgbPng = (() => {
+      const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+      const ihdr = Buffer.alloc(13);
+      ihdr.writeUInt32BE(1, 0);
+      ihdr.writeUInt32BE(1, 4);
+      ihdr[8] = 8;
+      ihdr[9] = 2; // RGB
+      const idat = zlib.deflateSync(Buffer.from([0, 255, 0, 0]));
+      return Buffer.concat([sig, makeChunk('IHDR', ihdr), makeChunk('IDAT', idat), makeChunk('IEND', Buffer.alloc(0))]);
+    })();
+    fs.writeFileSync(path.join(ssDir, '01_Slide.png'), rgbPng);
+    fs.writeFileSync(path.join(ssDir, '02_Slide.png'), rgbPng);
+    fs.writeFileSync(path.join(deDir, 'images', 'featureGraphic.png'), rgbPng);
+
+    const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const sa = {
+      client_email: 'test@example.iam.gserviceaccount.com',
+      private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    };
+
+    const calls = [];
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const mockFetch = async (url, init = {}) => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      calls.push({ method: init.method || 'GET', url, headers: init.headers || {}, body: init.body });
+      await new Promise((r) => setTimeout(r, 2));
+      inFlight -= 1;
+
+      if (url === 'https://oauth2.googleapis.com/token') {
+        return new Response(JSON.stringify({ access_token: 'mock-token' }), { status: 200 });
+      }
+      if (url.endsWith('/edits') && init.method === 'POST') {
+        return new Response(JSON.stringify({ id: 'edit-123' }), { status: 200 });
+      }
+      if (url.endsWith('/edits/edit-123/listings') && (!init.method || init.method === 'GET')) {
+        return new Response(JSON.stringify({ listings: [{ language: 'de-DE' }] }), { status: 200 });
+      }
+      if (init.method === 'DELETE' && url.includes('/phoneScreenshots')) {
+        return new Response(JSON.stringify({ error: { code: 404, message: 'No images' } }), { status: 404 });
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+
+    await runSync({
+      withImages: true,
+      metadataDir: tmpDir,
+      serviceAccount: sa,
+      fetchImpl: mockFetch,
+    });
+
+    assert.equal(maxInFlight, 1, 'API calls on an edit must be strictly sequential');
+    const ops = calls.map((c) => `${c.method} ${c.url}`);
+    const putIdx = ops.findIndex((o) => o.includes('PUT ') && o.endsWith('/listings/de-DE'));
+    const delSsIdx = ops.findIndex((o) => o.includes('DELETE ') && o.endsWith('/listings/de-DE/phoneScreenshots'));
+    const postSs1Idx = ops.findIndex((o) => o.includes('POST ') && o.includes('/listings/de-DE/phoneScreenshots?uploadType=media'));
+    const postSs2Idx = ops.findLastIndex((o) => o.includes('POST ') && o.includes('/listings/de-DE/phoneScreenshots?uploadType=media'));
+    const delFgIdx = ops.findIndex((o) => o.includes('DELETE ') && o.endsWith('/listings/de-DE/featureGraphic'));
+    const postFgIdx = ops.findIndex((o) => o.includes('POST ') && o.includes('/listings/de-DE/featureGraphic?uploadType=media'));
+    const commitIdx = ops.findIndex((o) => o.includes('POST ') && o.endsWith('/edits/edit-123:commit'));
+
+    assert.ok(putIdx > 0);
+    assert.ok(delSsIdx > putIdx);
+    assert.ok(postSs1Idx > delSsIdx);
+    assert.ok(postSs2Idx > postSs1Idx);
+    assert.ok(delFgIdx > postSs2Idx);
+    assert.ok(postFgIdx > delFgIdx);
+    assert.ok(commitIdx > postFgIdx);
+    assert.equal(calls[postFgIdx].headers['Content-Type'], 'image/png');
+    assert.ok(Buffer.isBuffer(calls[postFgIdx].body));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('generate_store_screenshots renders 24-bit RGB PNGs with exact dimensions via Chrome', async () => {
+  const { generateAll } = await import('./generate_store_screenshots.mjs');
+  const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'famwake-render-test-'));
+  try {
+    await generateAll({
+      platform: 'all',
+      locales: ['de-DE', 'en-US'],
+      outDir: tmpOut,
+    });
+
+    const androidSlide1 = path.join(tmpOut, 'android', 'de-DE', 'images', 'phoneScreenshots', '01_Slide.png');
+    const androidFg = path.join(tmpOut, 'android', 'de-DE', 'images', 'featureGraphic.png');
+    const ios17Slide1 = path.join(tmpOut, 'ios', 'en-US', 'iPhone 17 Pro Max-01_Slide.png');
+    const ios11Slide1 = path.join(tmpOut, 'ios', 'en-US', 'iPhone 11 Pro Max-01_Slide.png');
+
+    for (const [file, w, h] of [
+      [androidSlide1, 1080, 1920],
+      [androidFg, 1024, 500],
+      [ios17Slide1, 1290, 2796],
+      [ios11Slide1, 1242, 2688],
+    ]) {
+      assert.ok(fs.existsSync(file), `Missing output: ${file}`);
+      const buf = fs.readFileSync(file);
+      assert.ok(buf.length > 20 * 1024, `File too small (${buf.length} B): ${file}`);
+      const info = parsePngInfo(buf);
+      assert.equal(info.width, w, `Wrong width for ${file}`);
+      assert.equal(info.height, h, `Wrong height for ${file}`);
+      assert.equal(info.colorType, 2, `Alpha channel must be stripped (colorType 2) in ${file}`);
+    }
+  } finally {
+    fs.rmSync(tmpOut, { recursive: true, force: true });
+  }
+});
