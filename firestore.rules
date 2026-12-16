@@ -26,22 +26,29 @@ service cloud.firestore {
     }
 
     // Validierung einzelner Tagesprofile in dayProfiles['1'..'7'] (Schema-, Typ- und Größenschutz)
+    // Keine mehrfach referenzierten let-Lookups verwenden, da CEL let-Variablen im AST expandiert (1000-Expression-Limit).
     function isValidDayProfile(p) {
-      return p is map && p.size() <= 12 && p.get('isActive', true) is bool;
+      return p.keys().hasOnly([
+          'isActive', 'earliestWakeUp', 'latestWakeUp', 'bathroomDurationMinutes',
+          'wantsBreakfast', 'leaveHomeTime', 'bufferMinutes', 'breakfastDurationMinutes',
+          'isSimpleMode', 'sequenceOrder', 'shiftName', 'isPaused'
+        ])
+        && p.get('isActive', true) is bool
+        && p.get('wantsBreakfast', true) is bool
+        && p.get('bathroomDurationMinutes', 0) is number
+        && (p.get('shiftName', '') is string ? p.get('shiftName', '').size() <= 100 : p.get('shiftName', '') == null);
     }
 
     // Validierung der dayProfiles-Map (max. 7 Wochentags-Einträge '1'..'7')
     function isValidDayProfiles(dp) {
-      return dp is map
-        && dp.size() <= 7
-        && dp.keys().hasOnly(['1', '2', '3', '4', '5', '6', '7'])
-        && (!('1' in dp) || (dp['1'] is map && isValidDayProfile(dp['1'])))
-        && (!('2' in dp) || (dp['2'] is map && isValidDayProfile(dp['2'])))
-        && (!('3' in dp) || (dp['3'] is map && isValidDayProfile(dp['3'])))
-        && (!('4' in dp) || (dp['4'] is map && isValidDayProfile(dp['4'])))
-        && (!('5' in dp) || (dp['5'] is map && isValidDayProfile(dp['5'])))
-        && (!('6' in dp) || (dp['6'] is map && isValidDayProfile(dp['6'])))
-        && (!('7' in dp) || (dp['7'] is map && isValidDayProfile(dp['7'])));
+      return dp.keys().hasOnly(['1', '2', '3', '4', '5', '6', '7'])
+        && (!('1' in dp) || isValidDayProfile(dp['1']))
+        && (!('2' in dp) || isValidDayProfile(dp['2']))
+        && (!('3' in dp) || isValidDayProfile(dp['3']))
+        && (!('4' in dp) || isValidDayProfile(dp['4']))
+        && (!('5' in dp) || isValidDayProfile(dp['5']))
+        && (!('6' in dp) || isValidDayProfile(dp['6']))
+        && (!('7' in dp) || isValidDayProfile(dp['7']));
     }
 
     // Gemeinsame Feld-, Typ- und Größenvalidierung für Mitglieder (Create & Update, #60)
@@ -61,35 +68,37 @@ service cloud.firestore {
           'soundUri', 'wakeWindowMinutes', 'bathroomMinutes',
           'systemResetAt'
         ])
-        && (!('claimedByUserId' in d) || d.claimedByUserId == null || (d.claimedByUserId is string && d.claimedByUserId.size() <= 128))
-        && (!('claimedByUserName' in d) || d.claimedByUserName == null || (d.claimedByUserName is string && d.claimedByUserName.size() <= 100))
-        && (!('claimedByDeviceId' in d) || d.claimedByDeviceId == null || (d.claimedByDeviceId is string && d.claimedByDeviceId.size() <= 100))
-        && (!('earliestWakeUp' in d) || d.earliestWakeUp == null || (d.earliestWakeUp is string && d.earliestWakeUp.size() <= 20))
-        && (!('latestWakeUp' in d) || d.latestWakeUp == null || (d.latestWakeUp is string && d.latestWakeUp.size() <= 20))
-        && (!('leaveHomeTime' in d) || d.leaveHomeTime == null || (d.leaveHomeTime is string && d.leaveHomeTime.size() <= 20))
-        && (!('lastResetDate' in d) || d.lastResetDate == null || (d.lastResetDate is string && d.lastResetDate.size() <= 20))
-        && (!('soundUri' in d) || d.soundUri == null || (d.soundUri is string && d.soundUri.size() <= 500))
-        && (!checkDayProfiles || !('dayProfiles' in d) || d.dayProfiles == null || isValidDayProfiles(d.dayProfiles))
-        && (!('bathroomDurationMinutes' in d) || (d.bathroomDurationMinutes is number && d.bathroomDurationMinutes >= 0 && d.bathroomDurationMinutes <= 180))
-        && (!('breakfastDurationMinutes' in d) || d.breakfastDurationMinutes == null || (d.breakfastDurationMinutes is number && d.breakfastDurationMinutes >= 0 && d.breakfastDurationMinutes <= 180))
-        && (!('sequenceOrder' in d) || (d.sequenceOrder is number && d.sequenceOrder >= 0 && d.sequenceOrder <= 100))
-        && (!('snoozeCount' in d) || (d.snoozeCount is number && d.snoozeCount >= 0 && d.snoozeCount <= 10))
-        && (!('wantsBreakfast' in d) || d.wantsBreakfast is bool)
-        && (!('isPaused' in d) || d.isPaused is bool)
-        && (!('isAwakeToday' in d) || d.isAwakeToday is bool)
-        && (!('isSimpleMode' in d) || d.isSimpleMode is bool)
-        && (!('deviceAlarmEnabled' in d) || d.deviceAlarmEnabled == null || d.deviceAlarmEnabled is bool)
-        && (!('systemResetAt' in d) || d.systemResetAt == null || d.systemResetAt is timestamp)
-        && (!('snoozeUntil' in d) || d.snoozeUntil == null || d.snoozeUntil is timestamp);
+        && (d.get('claimedByUserId', '') is string ? d.get('claimedByUserId', '').size() <= 128 : d.get('claimedByUserId', '') == null)
+        && (d.get('claimedByUserName', '') is string ? d.get('claimedByUserName', '').size() <= 100 : d.get('claimedByUserName', '') == null)
+        && (d.get('claimedByDeviceId', '') is string ? d.get('claimedByDeviceId', '').size() <= 100 : d.get('claimedByDeviceId', '') == null)
+        && (d.get('earliestWakeUp', '') is string ? d.get('earliestWakeUp', '').size() <= 20 : d.get('earliestWakeUp', '') == null)
+        && (d.get('latestWakeUp', '') is string ? d.get('latestWakeUp', '').size() <= 20 : d.get('latestWakeUp', '') == null)
+        && (d.get('leaveHomeTime', '') is string ? d.get('leaveHomeTime', '').size() <= 20 : d.get('leaveHomeTime', '') == null)
+        && (d.get('lastResetDate', '') is string ? d.get('lastResetDate', '').size() <= 20 : d.get('lastResetDate', '') == null)
+        && (d.get('soundUri', '') is string ? d.get('soundUri', '').size() <= 500 : d.get('soundUri', '') == null)
+        && (!checkDayProfiles || d.get('dayProfiles', null) == null || isValidDayProfiles(d.dayProfiles))
+        && (d.get('bathroomDurationMinutes', 0) >= 0 && d.get('bathroomDurationMinutes', 0) <= 180)
+        && ((d.get('breakfastDurationMinutes', 0) is number && d.get('breakfastDurationMinutes', 0) >= 0 && d.get('breakfastDurationMinutes', 0) <= 180) || d.get('breakfastDurationMinutes', 0) == null)
+        && (d.get('sequenceOrder', 0) >= 0 && d.get('sequenceOrder', 0) <= 100)
+        && (d.get('snoozeCount', 0) >= 0 && d.get('snoozeCount', 0) <= 10)
+        && d.get('wantsBreakfast', false) is bool
+        && d.get('isPaused', false) is bool
+        && d.get('isAwakeToday', false) is bool
+        && d.get('isSimpleMode', false) is bool
+        && (d.get('deviceAlarmEnabled', false) is bool || d.get('deviceAlarmEnabled', false) == null)
+        && (d.get('systemResetAt', null) is timestamp || d.get('systemResetAt', null) == null)
+        && (d.get('snoozeUntil', null) is timestamp || d.get('snoozeUntil', null) == null)
+        && (d.get('createdAt', null) is timestamp || d.get('createdAt', null) is number || d.get('createdAt', null) == null)
+        && (d.get('lastUpdatedAt', null) is timestamp || d.get('lastUpdatedAt', null) is number || d.get('lastUpdatedAt', null) == null)
+        && ((d.get('wakeWindowMinutes', 0) is number && d.get('wakeWindowMinutes', 0) >= 0 && d.get('wakeWindowMinutes', 0) <= 1440) || d.get('wakeWindowMinutes', 0) == null)
+        && ((d.get('bathroomMinutes', 0) is number && d.get('bathroomMinutes', 0) >= 0 && d.get('bathroomMinutes', 0) <= 180) || d.get('bathroomMinutes', 0) == null);
     }
 
     // Validierung beim Anlegen eines neuen Mitglieds (Schema-, Claim- und Größenschutz)
     function isValidMemberCreate() {
       let d = request.resource.data;
       return isValidMemberData(true)
-        && (!('claimedByUserId' in d)
-            || d.claimedByUserId == null
-            || (d.claimedByUserId is string && d.claimedByUserId == request.auth.uid));
+        && (d.get('claimedByUserId', null) == null || d.get('claimedByUserId', '') == request.auth.uid);
     }
 
     // Validierung für Familien-Updates (Schutz serververwalteter/unveränderlicher Felder + Typ-/Größengrenzen + Whitelist #46)
@@ -132,8 +141,10 @@ service cloud.firestore {
 
     // Familien-Dokumente
     match /families/{familyId} {
-      // isFamilyMember prüft userIds intern bereits (Option C) – kein zweiter Check nötig.
-      allow read: if isFamilyMember(familyId);
+      // get erlaubt direkten userIds-Check (inkl. resource != null) oder isFamilyMember;
+      // list nutzt direkt request.auth.uid in resource.data.userIds für statische Collection-Query-Kompatibilität.
+      allow get: if (resource != null && signedIn() && request.auth.uid in resource.data.get('userIds', [])) || isFamilyMember(familyId);
+      allow list: if isAdmin() || (signedIn() && request.auth.uid in resource.data.userIds);
 
       // Kein direkter Client-Zugriff für Create (nur Cloud Functions)
       allow create: if false;
@@ -166,7 +177,7 @@ service cloud.firestore {
                 // Implizit erlaubt: isPaused, isAwakeToday, lastResetDate, sequenceOrder,
                 // dayProfiles, deviceAlarmEnabled, snoozeUntil, snoozeCount, lastUpdatedAt, etc.
                 !request.resource.data.diff(resource.data).affectedKeys()
-                  .hasAny(['name', 'claimedByUserId', 'claimedByUserName', 'claimedByDeviceId', 'soundUri', 'wakeWindowMinutes', 'bathroomMinutes', 'systemResetAt', 'deviceAlarmEnabled'])
+                  .hasAny(['name', 'claimedByUserId', 'claimedByUserName', 'claimedByDeviceId', 'soundUri', 'wakeWindowMinutes', 'bathroomMinutes', 'systemResetAt', 'deviceAlarmEnabled', 'createdAt'])
                 ||
                 // Ungeclaimte Profile bearbeiten (z.B. Eltern benennen Kinderprofile um oder passen Einstellungen an).
                 // Profil bleibt ungeclaimt.

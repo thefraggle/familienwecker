@@ -1375,19 +1375,27 @@ class FamilyViewModel: ObservableObject {
             #endif
         }
         
-        // Fallback: Direkter Lesezugriff wie in Android
+        // Fallback: Direkter Lesezugriff wie in Android (inkl. userIds-Query wenn familyId fehlt)
         do {
             let userDoc = try await db.collection("users").document(uid).getDocument()
-            guard let data = userDoc.data(),
-                  let fid = data["familyId"] as? String else { return }
-            
-            let familyDoc = try await db.collection("families").document(fid).getDocument()
-            guard let familyData = familyDoc.data(),
-                  let code = familyData["joinCode"] as? String else { return }
-            
-            let name = familyData["name"] as? String ?? ""
-            saveFamilyLocally(id: fid, name: name, code: code)
-            listenToFamily(id: fid)
+            if let fid = userDoc.data()?["familyId"] as? String, !fid.isEmpty {
+                let familyDoc = try await db.collection("families").document(fid).getDocument()
+                guard let familyData = familyDoc.data(),
+                      let code = familyData["joinCode"] as? String else { return }
+                let name = familyData["name"] as? String ?? ""
+                saveFamilyLocally(id: fid, name: name, code: code)
+                listenToFamily(id: fid)
+            } else {
+                let snap = try await db.collection("families")
+                    .whereField("userIds", arrayContains: uid)
+                    .limit(to: 1)
+                    .getDocuments()
+                guard let familyDoc = snap.documents.first,
+                      let code = familyDoc.data()["joinCode"] as? String else { return }
+                let name = familyDoc.data()["name"] as? String ?? ""
+                saveFamilyLocally(id: familyDoc.documentID, name: name, code: code)
+                listenToFamily(id: familyDoc.documentID)
+            }
         } catch {
             #if DEBUG
             print("Fallback also failed: \(error.localizedDescription)")

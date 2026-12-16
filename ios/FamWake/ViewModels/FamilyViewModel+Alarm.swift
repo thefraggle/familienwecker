@@ -261,7 +261,7 @@ extension FamilyViewModel {
             return
         }
 
-        if let snoozeUntil = snoozeUntil, snoozeUntil > Date() {
+        if !isAwakeToday, let snoozeUntil = snoozeUntil, snoozeUntil > Date() {
             if let myId = myMemberId,
                let mySched = schedule.memberSchedules.first(where: { $0.member.id == myId }) {
                 AlarmService.shared.scheduleWakeUp(

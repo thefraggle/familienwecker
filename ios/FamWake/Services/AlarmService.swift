@@ -35,25 +35,25 @@ struct OpenFamWakeIntent: LiveActivityIntent {
         let isAlarmEnabled = UserDefaults.standard.bool(forKey: "alarm_enabled")
         if !isAlarmEnabled {
             await AlarmService.shared.cancelWakeUp(memberId: memberId)
+            SnoozeController.shared.reset()
             return .result()
         }
         
-        if SnoozeController.shared.activeSnoozeUntil == nil {
-            await AlarmService.shared.cancelWakeUp(memberId: memberId)
-            SnoozeController.shared.reset()
-            let formatter = DateFormatter()
-            formatter.calendar = Calendar(identifier: .gregorian)
-            formatter.locale = Locale(identifier: "en_US_POSIX")
-            formatter.dateFormat = "yyyy-MM-dd"
-            UserDefaults.standard.set(true, forKey: "awake_today")
-            UserDefaults.standard.set(formatter.string(from: Date()), forKey: "awake_today_date")
+        // Auch bei laufendem Snooze-Countdown muss ein Stopp alles abräumen und den Folgewecker planen
+        await AlarmService.shared.cancelWakeUp(memberId: memberId)
+        SnoozeController.shared.reset()
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        UserDefaults.standard.set(true, forKey: "awake_today")
+        UserDefaults.standard.set(formatter.string(from: Date()), forKey: "awake_today_date")
 
-            // Folgewecker sofort im Hintergrund planen (auch wenn App noch nicht/nicht mehr aktiv ist)
-            await AlarmService.rescheduleFromLocalCache()
+        // Folgewecker sofort im Hintergrund planen (auch wenn App noch nicht/nicht mehr aktiv ist)
+        await AlarmService.rescheduleFromLocalCache()
 
-            DispatchQueue.main.async {
-                NotificationCenter.default.post(name: .showGreetingView, object: nil, userInfo: ["memberId": memberId, "memberName": memberName])
-            }
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: .showGreetingView, object: nil, userInfo: ["memberId": memberId, "memberName": memberName])
         }
         
         return .result()
@@ -387,7 +387,7 @@ final class AlarmService: ObservableObject {
             && UserDefaults.standard.string(forKey: "awake_today_date") == todayStr
         let vacationUntil = UserDefaults.standard.string(forKey: "vacation_until")
         let globalBuffer = UserDefaults.standard.integer(forKey: "global_buffer_minutes")
-        let soundUri = UserDefaults.standard.string(forKey: "alarm_sound")
+        let soundUri = UserDefaults.standard.string(forKey: "alarm_sound_uri")
         let scheduler = Scheduler()
 
         func resolveMembers(for date: Date) -> [FamilyMember] {
@@ -486,6 +486,7 @@ final class AlarmService: ObservableObject {
         schedulingTasks[memberId]?.cancel()
         let previousTask = schedulingTasks[memberId]
         _ = await previousTask?.result
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["snooze_fallback_\(memberId)"])
         let uuid = Self.deterministicUUID(for: memberId)
         try? await AlarmManager.shared.cancel(id: uuid)
         let key = "alarm_uuid_\(memberId)"
@@ -497,6 +498,7 @@ final class AlarmService: ObservableObject {
     func cancelWakeUp(memberId: String) {
         schedulingTasks[memberId]?.cancel()
         let previousTask = schedulingTasks[memberId]
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["snooze_fallback_\(memberId)"])
         schedulingTasks[memberId] = Task {
             _ = await previousTask?.result
             let uuid = Self.deterministicUUID(for: memberId)

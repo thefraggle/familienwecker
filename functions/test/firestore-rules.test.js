@@ -173,6 +173,134 @@ test("firestore.rules passes worst-case member create/update/claim/delete under 
       resource: { data: baseDoc },
       functionMocks: memberMocks("creatorUid"),
     },
+    {
+      expectation: "ALLOW",
+      request: {
+        auth: { uid: "memberUid", token: { sub: "memberUid" } },
+        path: "/databases/(default)/documents/families/fam1/members/m_num",
+        method: "create",
+        time: "2026-12-10T10:30:00Z",
+        resource: {
+          data: {
+            ...baseDoc,
+            createdAt: 1765362600000,
+            lastUpdatedAt: 1765362600000,
+          },
+        },
+      },
+      functionMocks: memberMocks("memberUid"),
+    },
+    {
+      expectation: "DENY",
+      request: {
+        auth: { uid: "memberUid", token: { sub: "memberUid" } },
+        path: "/databases/(default)/documents/families/fam1/members/m_bad_dp_key",
+        method: "create",
+        time: "2026-12-10T10:30:00Z",
+        resource: {
+          data: {
+            ...baseDoc,
+            dayProfiles: {
+              ...baseDoc.dayProfiles,
+              "1": { ...baseDoc.dayProfiles["1"], evilKey: "x" },
+            },
+          },
+        },
+      },
+      functionMocks: memberMocks("memberUid"),
+    },
+    {
+      expectation: "DENY",
+      request: {
+        auth: { uid: "memberUid", token: { sub: "memberUid" } },
+        path: "/databases/(default)/documents/families/fam1/members/m_bad_dp_len",
+        method: "create",
+        time: "2026-12-10T10:30:00Z",
+        resource: {
+          data: {
+            ...baseDoc,
+            dayProfiles: {
+              ...baseDoc.dayProfiles,
+              "1": { ...baseDoc.dayProfiles["1"], shiftName: "x".repeat(101) },
+            },
+          },
+        },
+      },
+      functionMocks: memberMocks("memberUid"),
+    },
+    {
+      expectation: "DENY",
+      request: {
+        auth: { uid: "memberUid", token: { sub: "memberUid" } },
+        path: "/databases/(default)/documents/families/fam1/members/m_bad_member_fields",
+        method: "create",
+        time: "2026-12-10T10:30:00Z",
+        resource: {
+          data: {
+            ...baseDoc,
+            createdAt: "not-a-timestamp",
+            bathroomMinutes: 250,
+          },
+        },
+      },
+      functionMocks: memberMocks("memberUid"),
+    },
+    {
+      expectation: "DENY",
+      request: {
+        auth: { uid: "creatorUid", token: { sub: "creatorUid" } },
+        path: "/databases/(default)/documents/families/fam1/members/m1",
+        method: "update",
+        time: "2026-12-10T10:35:00Z",
+        resource: {
+          data: {
+            ...baseDoc,
+            createdAt: 12345,
+            lastUpdatedAt: "2026-12-10T10:35:00Z",
+          },
+        },
+      },
+      resource: { data: baseDoc },
+      functionMocks: memberMocks("creatorUid"),
+    },
+    {
+      expectation: "ALLOW",
+      request: {
+        auth: { uid: "orphanUid", token: { sub: "orphanUid" } },
+        path: "/databases/(default)/documents/families/fam1",
+        method: "list",
+        time: "2026-12-10T10:40:00Z",
+      },
+      resource: {
+        data: {
+          name: "Test",
+          userIds: ["creatorUid", "orphanUid"],
+          createdByUserId: "creatorUid",
+        },
+      },
+      functionMocks: [
+        { function: "exists", args: [{ exactValue: "/databases/(default)/documents/_admins/orphanUid" }], result: { value: false } },
+      ],
+    },
+    {
+      expectation: "DENY",
+      request: {
+        auth: { uid: "outsiderUid", token: { sub: "outsiderUid" } },
+        path: "/databases/(default)/documents/families/fam1",
+        method: "list",
+        time: "2026-12-10T10:40:00Z",
+      },
+      resource: {
+        data: {
+          name: "Test",
+          userIds: ["creatorUid", "orphanUid"],
+          createdByUserId: "creatorUid",
+        },
+      },
+      functionMocks: [
+        { function: "exists", args: [{ exactValue: "/databases/(default)/documents/_admins/outsiderUid" }], result: { value: false } },
+      ],
+    },
   ];
 
   const res = await fetch("https://firebaserules.googleapis.com/v1/projects/familienwecker:test", {

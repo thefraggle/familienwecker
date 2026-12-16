@@ -259,4 +259,135 @@ class AlarmPlannerTest {
 
         assertIs<AlarmDecision.KeepGracePeriod>(decision)
     }
+
+    @Test
+    fun planSchedules_myProfileInactiveTodayWhileOtherMemberPending_looksAhead7Days() {
+        // 2026-09-10 = Donnerstag (4). m1 (ich) nur montags (1) aktiv; m2 (Papa) heute um 09:00 aktiv.
+        val m1 = member(id = "m1", name = "Mama", activeDays = setOf(1))
+        val m2 = member(
+            id = "m2",
+            name = "Papa",
+            earliest = LocalTime(8, 30),
+            latest = LocalTime(9, 0),
+            leave = LocalTime(9, 30),
+            activeDays = setOf(4)
+        )
+        val now = LocalDateTime(2026, 9, 10, 8, 0)
+
+        val result = AlarmPlanner.planSchedules(
+            members = listOf(m1, m2),
+            myMemberId = "m1",
+            selectedDate = null,
+            globalBufferMinutes = 0,
+            vacationUntil = null,
+            isAwakeToday = false,
+            now = now,
+            timeZone = tz
+        )
+
+        assertEquals(LocalDate(2026, 9, 14), result.deviceSchedule.targetDate)
+        val decision = AlarmPlanner.decideAlarmAction(
+            schedule = result.deviceSchedule,
+            myMemberId = "m1",
+            isAwakeToday = false,
+            vacationUntil = null,
+            snoozeUntil = null,
+            now = now,
+            timeZone = tz
+        )
+        val regular = assertIs<AlarmDecision.ScheduleRegular>(decision)
+        assertEquals(LocalDate(2026, 9, 14), regular.targetDate)
+        assertEquals("m1", regular.memberId)
+    }
+
+    @Test
+    fun planSchedules_unclaimedDeviceWhileOtherMemberPending_staysToday() {
+        val m1 = member(id = "m1", name = "Mama", activeDays = setOf(1))
+        val m2 = member(
+            id = "m2",
+            name = "Papa",
+            earliest = LocalTime(8, 30),
+            latest = LocalTime(9, 0),
+            leave = LocalTime(9, 30),
+            activeDays = setOf(4)
+        )
+        val now = LocalDateTime(2026, 9, 10, 8, 0)
+
+        val result = AlarmPlanner.planSchedules(
+            members = listOf(m1, m2),
+            myMemberId = null,
+            selectedDate = null,
+            globalBufferMinutes = 0,
+            vacationUntil = null,
+            isAwakeToday = false,
+            now = now,
+            timeZone = tz
+        )
+
+        assertEquals(LocalDate(2026, 9, 10), result.deviceSchedule.targetDate)
+    }
+
+    @Test
+    fun decideAlarmAction_awakeTodayWithFutureTargetDate_ignoresActiveSnooze() {
+        val m = member()
+        val now = LocalDateTime(2026, 9, 10, 7, 1)
+        val plan = AlarmPlanner.planSchedules(
+            members = listOf(m),
+            myMemberId = "m1",
+            selectedDate = null,
+            globalBufferMinutes = 0,
+            vacationUntil = null,
+            isAwakeToday = true,
+            now = now,
+            timeZone = tz
+        )
+        val snoozeUntil = LocalDateTime(2026, 9, 10, 7, 6)
+
+        val decision = AlarmPlanner.decideAlarmAction(
+            schedule = plan.deviceSchedule,
+            myMemberId = "m1",
+            isAwakeToday = true,
+            vacationUntil = null,
+            snoozeUntil = snoozeUntil,
+            now = now,
+            timeZone = tz
+        )
+
+        val regular = assertIs<AlarmDecision.ScheduleRegular>(decision)
+        assertEquals(LocalDate(2026, 9, 11), regular.targetDate)
+    }
+
+    @Test
+    fun decideRebootAlarm_activeSnoozeIn30MinMissedWindow_prioritizesSnooze() {
+        val saved = LocalDateTime(2026, 9, 10, 7, 0)
+        val now = LocalDateTime(2026, 9, 10, 7, 2)
+        val snooze = LocalDateTime(2026, 9, 10, 7, 5)
+
+        val decision = AlarmPlanner.decideRebootAlarm(
+            savedDateTime = saved,
+            now = now,
+            snoozeUntilDateTime = snooze
+        )
+
+        assertTrue(decision.isSnooze)
+        assertTrue(!decision.isImmediateMissed)
+        assertTrue(!decision.notifyMissed)
+        assertEquals(snooze, decision.targetDateTime)
+    }
+
+    @Test
+    fun decideRebootAlarm_expiredSnooze_fallsBackToMissedMainAlarm() {
+        val saved = LocalDateTime(2026, 9, 10, 7, 0)
+        val now = LocalDateTime(2026, 9, 10, 7, 10)
+        val snooze = LocalDateTime(2026, 9, 10, 7, 5)
+
+        val decision = AlarmPlanner.decideRebootAlarm(
+            savedDateTime = saved,
+            now = now,
+            snoozeUntilDateTime = snooze
+        )
+
+        assertTrue(!decision.isSnooze)
+        assertTrue(decision.isImmediateMissed)
+    }
 }

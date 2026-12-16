@@ -49,7 +49,8 @@ data class RebootAlarmDecision(
     val targetDateTime: LocalDateTime,
     val isImmediateMissed: Boolean,
     val missedAlarmTime: LocalTime? = null,
-    val notifyMissed: Boolean = false
+    val notifyMissed: Boolean = false,
+    val isSnooze: Boolean = false
 )
 
 /**
@@ -173,7 +174,7 @@ object AlarmPlanner {
             return AlarmDecision.CancelAll(AlarmCancelReason.VACATION)
         }
 
-        if (snoozeUntil != null && snoozeUntil > now) {
+        if (!isAwakeToday && snoozeUntil != null && snoozeUntil > now) {
             val memberName = myMemberSchedule?.member?.name ?: ""
             return AlarmDecision.ScheduleSnooze(
                 wakeUpTime = snoozeUntil,
@@ -214,8 +215,17 @@ object AlarmPlanner {
     fun decideRebootAlarm(
         savedDateTime: LocalDateTime,
         now: LocalDateTime,
-        timeZone: TimeZone = TimeZone.currentSystemDefault()
+        timeZone: TimeZone = TimeZone.currentSystemDefault(),
+        snoozeUntilDateTime: LocalDateTime? = null
     ): RebootAlarmDecision {
+        if (snoozeUntilDateTime != null && snoozeUntilDateTime > now) {
+            return RebootAlarmDecision(
+                targetDateTime = snoozeUntilDateTime,
+                isImmediateMissed = false,
+                isSnooze = true
+            )
+        }
+
         if (savedDateTime > now) {
             return RebootAlarmDecision(
                 targetDateTime = savedDateTime,
@@ -370,7 +380,7 @@ object AlarmPlanner {
 
         val stayToday = when {
             myTodaySchedule != null -> nowTime < myTodaySchedule.wakeUpTime
-            latestAlarm != null -> nowTime < latestAlarm
+            myMemberId == null && latestAlarm != null -> nowTime < latestAlarm
             else -> false
         }
         return if (stayToday) today else findNextActiveDate(members, myMemberId, today, startOffset = 1, maxOffset = 7, timeZone = timeZone)

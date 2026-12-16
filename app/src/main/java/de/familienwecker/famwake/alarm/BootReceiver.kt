@@ -52,11 +52,34 @@ class BootReceiver : BroadcastReceiver() {
             val savedMillis = backup.wakeUpMillis
             if (savedMillis == 0L) continue
 
+            val snoozeMillis = backup.snoozeUntilMillis
+            val snoozeDateTime = if (snoozeMillis > 0L) {
+                LocalDateTime.ofInstant(Instant.ofEpochMilli(snoozeMillis), zone)
+            } else null
+            if (snoozeDateTime != null && !snoozeDateTime.isAfter(now)) {
+                AlarmBackupPrefs.clearSnooze(context, backup.memberId)
+            }
+
             val savedDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(savedMillis), zone)
             val rebootDecision = de.familienwecker.famwake.algorithm.AlarmPlanner.decideRebootAlarm(
                 savedDateTime = savedDateTime.toKmpLocalDateTime(),
-                now = now.toKmpLocalDateTime()
+                now = now.toKmpLocalDateTime(),
+                snoozeUntilDateTime = snoozeDateTime?.toKmpLocalDateTime()
             )
+            if (rebootDecision.isSnooze) {
+                // Aktiver Snooze hat Vorrang vor verpasstem Hauptalarm (kein now+10s, Haupt-Backup bleibt für Direct-Boot erhalten)
+                scheduler.scheduleWakeUp(
+                    wakeUpTime = rebootDecision.targetDateTime,
+                    memberId   = backup.memberId,
+                    memberName = backup.memberName,
+                    soundUri   = backup.soundUri,
+                    isSnooze   = true,
+                    snoozeCount = backup.snoozeCount.coerceAtLeast(1),
+                    persistBackup = false
+                )
+                continue
+            }
+
             val isMissedAndShouldRingNow = rebootDecision.isImmediateMissed
             if (rebootDecision.notifyMissed && rebootDecision.missedAlarmTime != null) {
                 val alarmTime = rebootDecision.missedAlarmTime!!
@@ -88,27 +111,6 @@ class BootReceiver : BroadcastReceiver() {
                 soundUri   = backup.soundUri,
                 persistBackup = !isMissedAndShouldRingNow
             )
-
-            // Snooze-Alarm wiederherstellen, falls einer aktiv war
-            val snoozeMillis = backup.snoozeUntilMillis
-            if (snoozeMillis > 0L) {
-                val snoozeDateTime = LocalDateTime.ofInstant(
-                    Instant.ofEpochMilli(snoozeMillis), zone
-                )
-                if (snoozeDateTime.isAfter(now)) {
-                    // Snooze liegt noch in der Zukunft → als Snooze-Alarm planen
-                    scheduler.scheduleWakeUp(
-                        wakeUpTime = snoozeDateTime.toKmpLocalDateTime(),
-                        memberId   = backup.memberId,
-                        memberName = backup.memberName,
-                        soundUri   = backup.soundUri,
-                        isSnooze   = true
-                    )
-                } else {
-                    // Snooze abgelaufen → Backup aufräumen
-                    AlarmBackupPrefs.clearSnooze(context, backup.memberId)
-                }
-            }
             } catch (e: Exception) {
                 if (de.familienwecker.famwake.BuildConfig.DEBUG) {
                     Log.w("BootReceiver", "Reboot-Alarm für ${backup.memberId} fehlgeschlagen: ${e.message}")
