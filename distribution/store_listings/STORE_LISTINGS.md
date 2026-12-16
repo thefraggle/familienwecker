@@ -52,7 +52,7 @@ Schluss mit Morgenchaos! FamWake koordiniert Weckzeiten, Badezimmer-Reihenfolge 
 
 ### Vollständige Beschreibung – Google Play HTML (3607 / 4000 Zeichen)
 ```html
-<b>Schluss mit Morgen-Chaos! Dein Familienwecker für eine entspannte Morgenroutine — 100% kostenlos, ohne Werbung, ohne Abo.</b>
+<b>Schluss mit Morgen-Chaos! Dein Familienwecker für eine entspannte Morgenroutine — kostenlose Kernfunktionen, ohne Werbung, ohne Abo-Zwang.</b>
 
 FamWake ist deine smarte Morgenroutine App und kostenloser Tagesplaner für den perfekten Start — Morgenplanung, Badplaner, Kinderwecker und Zeitplan in einer App.
 
@@ -94,8 +94,8 @@ Kein eigenes Konto für den Nachwuchs nötig: Code teilen, App öffnen — der C
 2. Bad-Zeit, Frühstück und Abfahrtszeit festlegen.
 3. FamWake berechnet als Familienwecker und verlässlicher Zeitplan automatisch den perfekten Ablauf für jeden Tag.
 
-<b>100% kostenlos & ohne Werbung</b>
-Alle Kernfunktionen sind dauerhaft <b>kostenlos</b> — komplett ohne Werbung und ohne Abo für einen stressfreien Morgen.
+<b>Kostenlose Kernfunktionen & ohne Werbung</b>
+Alle Kernfunktionen sind <b>kostenlos</b> nutzbar — komplett ohne Werbung und ohne Abo-Zwang für einen stressfreien Morgen.
 
 <b>Von einem Vater für Familien gebaut.</b>
 FamWake ist ein Herzensprojekt vom Frühstückstisch. Hol dir jetzt den smarten Kinderwecker und starte jeden Morgen mit einer harmonischen Morgenroutine!
@@ -103,7 +103,7 @@ FamWake ist ein Herzensprojekt vom Frühstückstisch. Hol dir jetzt den smarten 
 
 ### Vollständige Beschreibung – iOS Plain-Text (3646 / 4000 Zeichen)
 ```text
-Schluss mit Morgen-Chaos! Dein Familienwecker & Kinderwecker für eine entspannte Morgenroutine — 100% kostenlos, ohne Werbung, ohne Abo.
+Schluss mit Morgen-Chaos! Dein Familienwecker & Kinderwecker für eine entspannte Morgenroutine — kostenlose Kernfunktionen, ohne Werbung, ohne Abo-Zwang.
 
 FamWake ist deine smarte Morgenroutine App und Wecker App kostenlos für den perfekten Morgen — Morgenplanung, Badplaner, Kinder Wecker und Zeitplaner in einer App.
 
@@ -145,7 +145,7 @@ So funktioniert's:
 2. Bad-Zeit, Frühstück und Abfahrtszeit festlegen.
 3. FamWake berechnet als Familienwecker, visueller Timer für Kinder und verlässlicher Kinder Wecker den perfekten Ablauf — wie ein Wecker mit Aufgaben, aber vollautomatisch.
 
-100% kostenlos & ohne Werbung
+Kostenlose Kernfunktionen & ohne Werbung
 Alle Kernfunktionen sind dauerhaft kostenlos — dieser Wecker ohne Werbung und ohne Abo garantiert einen stressfreien Morgen für die ganze Familie.
 
 Von einem Vater für Familien gebaut.
@@ -183,7 +183,7 @@ No more morning chaos! FamWake coordinates wake-up times, bathroom turns, and br
 
 ### Vollständige Beschreibung – Google Play HTML (3348 / 4000 Zeichen)
 ```html
-<b>End the chaos! Your smart family alarm clock for calm, punctual mornings — 100% free, no ads, no subscriptions.</b>
+<b>End the chaos! Your smart family alarm clock for calm, punctual mornings — free core features, no ads, no forced subscriptions.</b>
 
 FamWake is your all-in-one planner, kids habit tracker, and kids visual schedule & timer — combining wake-up times, bathroom turns, and a visual timer for toddlers and older kids in a single tool.
 
@@ -225,8 +225,8 @@ Zero setup hassle: Share your invite code. The app automatically detects the cod
 2. Enter bathroom duration, breakfast, and departure time.
 3. FamWake calculates the ideal morning routine for kids and adults automatically every day.
 
-<b>100% Free Forever</b>
-All core features are <b>free forever</b> — a truly ad-free morning routine app with no subscriptions and no hidden tricks.
+<b>Free Core Features & No Ads</b>
+All core features are <b>free to use</b> — an ad-free morning routine app with no forced subscriptions.
 
 <b>Built by a father, for families.</b>
 FamWake is a passion project born at our breakfast table. Download it now as your reliable family alarm clock and ADHD routine planner for stress-free mornings together!
@@ -234,7 +234,7 @@ FamWake is a passion project born at our breakfast table. Download it now as you
 
 ### Vollständige Beschreibung – iOS Plain-Text (3769 / 4000 Zeichen)
 ```text
-End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings — 100% free, no ads, no subscriptions.
+End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings — free core features, no ads, no forced subscriptions.
 
 FamWake is your all-in-one family routine planner, morning routine app, kids routine app, visual schedule planner, and task assignment app for families — morning schedule, bathroom schedule, and visual timer routine in one simple app.
 
@@ -276,7 +276,7 @@ How It Works:
 2. Enter bathroom duration, breakfast, and departure time.
 3. FamWake calculates the perfect family alarm clock, kids alarm clock, and morning routine for kids automatically every day.
 
-100% Free Forever
+Free Core Features & No Ads
 All core features are free forever — a truly ad-free morning routine planner with no subscriptions and no hidden tricks.
 
 Built by a father, for families.
@@ -314,7 +314,7 @@ No more morning chaos! FamWake coordinates wake-up times, bathroom turns, and br
 
 ### Vollständige Beschreibung – Google Play HTML (3348 / 4000 Zeichen)
 ```html
-<b>End the chaos! Your smart family alarm clock for calm, punctual mornings — 100% free, no ads, no subscriptions.</b>
+<b>End the chaos! Your smart family alarm clock for calm, punctual mornings — free core features, no ads, no forced subscriptions.</b>
 
 FamWake is your all-in-one planner, kids habit tracker, and kids visual schedule & timer — combining wake-up times, bathroom turns, and a visual timer for toddlers and older kids in a single tool.
 
@@ -356,8 +356,8 @@ Zero setup hassle: Share your invite code. The app automatically detects the cod
 2. Enter bathroom duration, breakfast, and departure time.
 3. FamWake calculates the ideal morning routine for kids and adults automatically every day.
 
-<b>100% Free Forever</b>
-All core features are <b>free forever</b> — a truly ad-free morning routine app with no subscriptions and no hidden tricks.
+<b>Free Core Features & No Ads</b>
+All core features are <b>free to use</b> — an ad-free morning routine app with no forced subscriptions.
 
 <b>Built by a father, for families.</b>
 FamWake is a passion project born at our breakfast table. Download it now as your reliable family alarm clock and ADHD routine planner for stress-free mornings together!
@@ -365,7 +365,7 @@ FamWake is a passion project born at our breakfast table. Download it now as you
 
 ### Vollständige Beschreibung – iOS Plain-Text (3769 / 4000 Zeichen)
 ```text
-End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings — 100% free, no ads, no subscriptions.
+End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings — free core features, no ads, no forced subscriptions.
 
 FamWake is your all-in-one family routine planner, morning routine app, kids routine app, visual schedule planner, and task assignment app for families — morning schedule, bathroom schedule, and visual timer routine in one simple app.
 
@@ -407,7 +407,7 @@ How It Works:
 2. Enter bathroom duration, breakfast, and departure time.
 3. FamWake calculates the perfect family alarm clock, kids alarm clock, and morning routine for kids automatically every day.
 
-100% Free Forever
+Free Core Features & No Ads
 All core features are free forever — a truly ad-free morning routine planner with no subscriptions and no hidden tricks.
 
 Built by a father, for families.
@@ -445,7 +445,7 @@ No more morning chaos! FamWake coordinates wake-up times, bathroom turns, and br
 
 ### Vollständige Beschreibung – Google Play HTML (3348 / 4000 Zeichen)
 ```html
-<b>End the chaos! Your smart family alarm clock for calm, punctual mornings — 100% free, no ads, no subscriptions.</b>
+<b>End the chaos! Your smart family alarm clock for calm, punctual mornings — free core features, no ads, no forced subscriptions.</b>
 
 FamWake is your all-in-one planner, kids habit tracker, and kids visual schedule & timer — combining wake-up times, bathroom turns, and a visual timer for toddlers and older kids in a single tool.
 
@@ -487,8 +487,8 @@ Zero setup hassle: Share your invite code. The app automatically detects the cod
 2. Enter bathroom duration, breakfast, and departure time.
 3. FamWake calculates the ideal morning routine for kids and adults automatically every day.
 
-<b>100% Free Forever</b>
-All core features are <b>free forever</b> — a truly ad-free morning routine app with no subscriptions and no hidden tricks.
+<b>Free Core Features & No Ads</b>
+All core features are <b>free to use</b> — an ad-free morning routine app with no forced subscriptions.
 
 <b>Built by a father, for families.</b>
 FamWake is a passion project born at our breakfast table. Download it now as your reliable family alarm clock and ADHD routine planner for stress-free mornings together!
@@ -496,7 +496,7 @@ FamWake is a passion project born at our breakfast table. Download it now as you
 
 ### Vollständige Beschreibung – iOS Plain-Text (3769 / 4000 Zeichen)
 ```text
-End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings — 100% free, no ads, no subscriptions.
+End the morning chaos! The smart family alarm clock & kids alarm clock for stress-free mornings — free core features, no ads, no forced subscriptions.
 
 FamWake is your all-in-one family routine planner, morning routine app, kids routine app, visual schedule planner, and task assignment app for families — morning schedule, bathroom schedule, and visual timer routine in one simple app.
 
@@ -538,7 +538,7 @@ How It Works:
 2. Enter bathroom duration, breakfast, and departure time.
 3. FamWake calculates the perfect family alarm clock, kids alarm clock, and morning routine for kids automatically every day.
 
-100% Free Forever
+Free Core Features & No Ads
 All core features are free forever — a truly ad-free morning routine planner with no subscriptions and no hidden tricks.
 
 Built by a father, for families.
@@ -618,8 +618,8 @@ Aucun compte nécessaire pour les enfants ou le partenaire : partage le code fam
 2. Indique la durée de salle de bain, le petit-déjeuner et l'heure de départ.
 3. FamWake calcule automatiquement le planning matinal parfait chaque matin.
 
-<b>100% Gratuit & Sans Publicité</b>
-Toutes les fonctionnalités essentielles sont et resteront <b>gratuites</b> — sans abonnement ni frais cachés.
+<b>Fonctions clés gratuites & Sans Publicité</b>
+Toutes les fonctionnalités essentielles sont <b>gratuites</b> — sans abonnement ni frais cachés.
 
 <b>Créé par un père, pour les familles.</b>
 FamWake est né autour de notre table de petit-déjeuner. Télécharge FamWake dès maintenant pour des matins calmes et complices !
@@ -669,8 +669,8 @@ Comment ça marche :
 2. Indique la durée de salle de bain, le petit-déjeuner et l'heure de départ.
 3. FamWake calcule automatiquement le planning matinal parfait chaque matin.
 
-100% Gratuit & Sans Publicité
-Toutes les fonctionnalités essentielles sont et resteront gratuites — sans abonnement ni frais cachés.
+Fonctions clés gratuites & Sans Publicité
+Toutes les fonctionnalités essentielles sont gratuites — sans abonnement ni frais cachés.
 
 Créé par un père, pour les familles.
 FamWake est né autour de notre table de petit-déjeuner. Télécharge FamWake dès maintenant pour des matins calmes et complices !
@@ -749,8 +749,8 @@ Aucun compte nécessaire pour les enfants ou le partenaire : partage le code fam
 2. Indique la durée de salle de bain, le petit-déjeuner et l'heure de départ.
 3. FamWake calcule automatiquement le planning matinal parfait chaque matin.
 
-<b>100% Gratuit & Sans Publicité</b>
-Toutes les fonctionnalités essentielles sont et resteront <b>gratuites</b> — sans abonnement ni frais cachés.
+<b>Fonctions clés gratuites & Sans Publicité</b>
+Toutes les fonctionnalités essentielles sont <b>gratuites</b> — sans abonnement ni frais cachés.
 
 <b>Créé par un père, pour les familles.</b>
 FamWake est né autour de notre table de petit-déjeuner. Télécharge FamWake dès maintenant pour des matins calmes et complices !
@@ -800,8 +800,8 @@ Comment ça marche :
 2. Indique la durée de salle de bain, le petit-déjeuner et l'heure de départ.
 3. FamWake calcule automatiquement le planning matinal parfait chaque matin.
 
-100% Gratuit & Sans Publicité
-Toutes les fonctionnalités essentielles sont et resteront gratuites — sans abonnement ni frais cachés.
+Fonctions clés gratuites & Sans Publicité
+Toutes les fonctionnalités essentielles sont gratuites — sans abonnement ni frais cachés.
 
 Créé par un père, pour les familles.
 FamWake est né autour de notre table de petit-déjeuner. Télécharge FamWake dès maintenant pour des matins calmes et complices !
@@ -880,8 +880,8 @@ Sin registro obligatorio para niños o pareja: comparte el código familiar. ¡L
 2. Define tiempos de baño, desayuno y hora de salida.
 3. FamWake calcula el plan matinal perfecto automáticamente cada día.
 
-<b>Despertador 100% Gratis</b>
-Todas las funciones principales son y serán <b>gratuitas para siempre</b> — sin suscripciones ni sorpresas.
+<b>Funciones principales gratis</b>
+Todas las funciones principales son <b>gratuitas</b> — sin suscripciones ni sorpresas.
 
 <b>Creado por un padre, para familias.</b>
 FamWake nació en nuestra propia mesa de desayuno. ¡Descarga FamWake ahora y empieza el día con armonía!
@@ -931,8 +931,8 @@ Cómo funciona:
 2. Define tiempos de baño, desayuno y hora de salida.
 3. FamWake calcula el plan matinal perfecto automáticamente cada día.
 
-Despertador 100% Gratis
-Todas las funciones principales son y serán gratuitas para siempre — sin suscripciones ni sorpresas.
+Funciones principales gratis
+Todas las funciones principales son gratuitas — sin suscripciones ni sorpresas.
 
 Creado por un padre, para familias.
 FamWake nació en nuestra propia mesa de desayuno. ¡Descarga FamWake ahora y empieza el día con armonía!
@@ -1011,8 +1011,8 @@ Sin registro obligatorio para niños o pareja: comparte el código familiar. ¡L
 2. Define tiempos de baño, desayuno y hora de salida.
 3. FamWake calcula el plan matinal perfecto automáticamente cada día.
 
-<b>Despertador 100% Gratis</b>
-Todas las funciones principales son y serán <b>gratuitas para siempre</b> — sin suscripciones ni sorpresas.
+<b>Funciones principales gratis</b>
+Todas las funciones principales son <b>gratuitas</b> — sin suscripciones ni sorpresas.
 
 <b>Creado por un padre, para familias.</b>
 FamWake nació en nuestra propia mesa de desayuno. ¡Descarga FamWake ahora y empieza el día con armonía!
@@ -1062,8 +1062,8 @@ Cómo funciona:
 2. Define tiempos de baño, desayuno y hora de salida.
 3. FamWake calcula el plan matinal perfecto automáticamente cada día.
 
-Despertador 100% Gratis
-Todas las funciones principales son y serán gratuitas para siempre — sin suscripciones ni sorpresas.
+Funciones principales gratis
+Todas las funciones principales son gratuitas — sin suscripciones ni sorpresas.
 
 Creado por un padre, para familias.
 FamWake nació en nuestra propia mesa de desayuno. ¡Descarga FamWake ahora y empieza el día con armonía!
@@ -1142,8 +1142,8 @@ Sin registro obligatorio para niños o pareja: comparte el código familiar. ¡L
 2. Define tiempos de baño, desayuno y hora de salida.
 3. FamWake calcula el plan matinal perfecto automáticamente cada día.
 
-<b>Despertador 100% Gratis</b>
-Todas las funciones principales son y serán <b>gratuitas para siempre</b> — sin suscripciones ni sorpresas.
+<b>Funciones principales gratis</b>
+Todas las funciones principales son <b>gratuitas</b> — sin suscripciones ni sorpresas.
 
 <b>Creado por un padre, para familias.</b>
 FamWake nació en nuestra propia mesa de desayuno. ¡Descarga FamWake ahora y empieza el día con armonía!
@@ -1193,8 +1193,8 @@ Cómo funciona:
 2. Define tiempos de baño, desayuno y hora de salida.
 3. FamWake calcula el plan matinal perfecto automáticamente cada día.
 
-Despertador 100% Gratis
-Todas las funciones principales son y serán gratuitas para siempre — sin suscripciones ni sorpresas.
+Funciones principales gratis
+Todas las funciones principales son gratuitas — sin suscripciones ni sorpresas.
 
 Creado por un padre, para familias.
 FamWake nació en nuestra propia mesa de desayuno. ¡Descarga FamWake ahora y empieza el día con armonía!
@@ -1273,8 +1273,8 @@ Nessun account obbligatorio per bambini o partner: condividi il codice famiglia.
 2. Inserisci tempo del bagno, colazione e orario di uscita.
 3. FamWake calcola ogni mattina il programma perfetto.
 
-<b>Sveglia 100% Gratuita</b>
-Tutte le funzioni essenziali sono e resteranno <b>gratuite</b> — nessun abbonamento o costo nascosto.
+<b>Funzioni principali gratuite</b>
+Tutte le funzioni essenziali sono <b>gratuite</b> — nessun abbonamento o costo nascosto.
 
 <b>Creata da un papà per le famiglie.</b>
 Scarica FamWake ora e trasforma le tue mattine in momenti piacevoli e puntuali!
@@ -1324,8 +1324,8 @@ Come funziona:
 2. Inserisci tempo del bagno, colazione e orario di uscita.
 3. FamWake calcola ogni mattina il programma perfetto.
 
-Sveglia 100% Gratuita
-Tutte le funzioni essenziali sono e resteranno gratuite — nessun abbonamento o costo nascosto.
+Funzioni principali gratuite
+Tutte le funzioni essenziali sono gratuite — nessun abbonamento o costo nascosto.
 
 Creata da un papà per le famiglie.
 Scarica FamWake ora e trasforma le tue mattine in momenti piacevoli e puntuali!
@@ -1404,8 +1404,8 @@ Geen registratiegedoe voor kinderen of partner: deel de familiecode. De app herk
 2. Voer badkamertijd, ontbijt en vertrektijd in.
 3. FamWake berekent elke ochtend automatisch het perfecte schema.
 
-<b>100% Gratis wekker</b>
-Alle kernfuncties zijn en blijven <b>gratis</b> — geen abonnementen of verborgen kosten.
+<b>Gratis kernfuncties & reclamevrij</b>
+Alle kernfuncties zijn <b>gratis</b> — geen abonnementen of verborgen kosten.
 
 <b>Gebouwd door een vader, voor gezinnen.</b>
 Download FamWake nu en geniet elke ochtend van rust en harmonie!
@@ -1455,8 +1455,8 @@ Zo werkt het:
 2. Voer badkamertijd, ontbijt en vertrektijd in.
 3. FamWake berekent elke ochtend automatisch het perfecte schema.
 
-100% Gratis wekker
-Alle kernfuncties zijn en blijven gratis — geen abonnementen of verborgen kosten.
+Gratis kernfuncties & reclamevrij
+Alle kernfuncties zijn gratis — geen abonnementen of verborgen kosten.
 
 Gebouwd door een vader, voor gezinnen.
 Download FamWake nu en geniet elke ochtend van rust en harmonie!
@@ -1535,8 +1535,8 @@ Sem necessidade de cadastro para filhos ou parceiro: basta compartilhar o códig
 2. Defina o tempo de banheiro, café da manhã e hora de saída.
 3. O FamWake calcula o cronograma matinal ideal todas as manhãs.
 
-<b>Despertador 100% Gratuito</b>
-Todas as funcionalidades principais são e serão <b>gratuitas para sempre</b> — sem assinaturas.
+<b>Recursos principais gratuitos</b>
+Todas as funcionalidades principais são <b>gratuitas</b> — sem assinaturas.
 
 <b>Criado por um pai, para famílias.</b>
 Baixe o FamWake agora e comece suas manhãs com paz e pontualidade!
@@ -1586,8 +1586,8 @@ Como funciona:
 2. Defina o tempo de banheiro, café da manhã e hora de saída.
 3. O FamWake calcula o cronograma matinal ideal todas as manhãs.
 
-Despertador 100% Gratuito
-Todas as funcionalidades principais são e serão gratuitas para sempre — sem assinaturas.
+Recursos principais gratuitos
+Todas as funcionalidades principais são gratuitas — sem assinaturas.
 
 Criado por um pai, para famílias.
 Baixe o FamWake agora e comece suas manhãs com paz e pontualidade!
@@ -1666,8 +1666,8 @@ Sem necessidade de cadastro para filhos ou parceiro: basta compartilhar o códig
 2. Defina o tempo de banheiro, café da manhã e hora de saída.
 3. O FamWake calcula o cronograma matinal ideal todas as manhãs.
 
-<b>Despertador 100% Gratuito</b>
-Todas as funcionalidades principais são e serão <b>gratuitas para sempre</b> — sem assinaturas.
+<b>Recursos principais gratuitos</b>
+Todas as funcionalidades principais são <b>gratuitas</b> — sem assinaturas.
 
 <b>Criado por um pai, para famílias.</b>
 Baixe o FamWake agora e comece suas manhãs com paz e pontualidade!
@@ -1717,8 +1717,8 @@ Como funciona:
 2. Defina o tempo de banheiro, café da manhã e hora de saída.
 3. O FamWake calcula o cronograma matinal ideal todas as manhãs.
 
-Despertador 100% Gratuito
-Todas as funcionalidades principais são e serão gratuitas para sempre — sem assinaturas.
+Recursos principais gratuitos
+Todas as funcionalidades principais são gratuitas — sem assinaturas.
 
 Criado por um pai, para famílias.
 Baixe o FamWake agora e comece suas manhãs com paz e pontualidade!
@@ -1797,8 +1797,8 @@ Dzieci i partner nie muszą zakładać konta: udostępnij kod rodziny. Aplikacja
 2. Wpisz czas na łazienkę, śniadanie i godzinę wyjścia.
 3. FamWake codziennie rano automatycznie oblicza perfekcyjny plan.
 
-<b>Budzik w 100% Bezpłatny</b>
-Wszystkie kluczowe funkcje są i pozostaną <b>bezpłatne na zawsze</b> — bez subskrypcji i ukrytych opłat.
+<b>Kluczowe funkcje bezpłatne</b>
+Wszystkie kluczowe funkcje są <b>bezpłatne</b> — bez subskrypcji i ukrytych opłat.
 
 <b>Stworzone przez ojca, dla rodzin.</b>
 Pobierz FamWake już dziś i rozpocznij każdy dzień bez pośpiechu!
@@ -1848,8 +1848,8 @@ Jak to działa:
 2. Wpisz czas na łazienkę, śniadanie i godzinę wyjścia.
 3. FamWake codziennie rano automatycznie oblicza perfekcyjny plan.
 
-Budzik w 100% Bezpłatny
-Wszystkie kluczowe funkcje są i pozostaną bezpłatne na zawsze — bez subskrypcji i ukrytych opłat.
+Kluczowe funkcje bezpłatne
+Wszystkie kluczowe funkcje są bezpłatne — bez subskrypcji i ukrytych opłat.
 
 Stworzone przez ojca, dla rodzin.
 Pobierz FamWake już dziś i rozpocznij każdy dzień bez pośpiechu!
@@ -1928,8 +1928,8 @@ Telefon sessizdeyken bile güvenle çalar. 30 saniye boyunca yavaşça yükselen
 2. Banyo süresi, kahvaltı ve evden çıkış saatini girin.
 3. FamWake her sabah mükemmel sabah akışını kendiliğinden hesaplar.
 
-<b>%100 Ücretsiz Çalar Saat</b>
-Tüm temel özellikler <b>sonsuza kadar ücretsizdir</b> — abonelik veya gizli ücret yoktur.
+<b>Temel Özellikler Ücretsiz</b>
+Tüm temel özellikler <b>ücretsizdir</b> — abonelik veya gizli ücret yoktur.
 
 <b>Bir baba tarafından aileler için tasarlandı.</b>
 FamWake'i şimdi indirin ve her güne neşeyle başlayın!
@@ -1979,8 +1979,8 @@ Nasıl Çalışır:
 2. Banyo süresi, kahvaltı ve evden çıkış saatini girin.
 3. FamWake her sabah mükemmel sabah akışını kendiliğinden hesaplar.
 
-%100 Ücretsiz Çalar Saat
-Tüm temel özellikler sonsuza kadar ücretsizdir — abonelik veya gizli ücret yoktur.
+Temel Özellikler Ücretsiz
+Tüm temel özellikler ücretsizdir — abonelik veya gizli ücret yoktur.
 
 Bir baba tarafından aileler için tasarlandı.
 FamWake'i şimdi indirin ve her güne neşeyle başlayın!
@@ -2049,9 +2049,9 @@ FamWake рассчитывает <b>идеальное время подъема
 <b> Быстрый вход без регистрации для детей</b>
 Детям не нужен аккаунт: поделитесь кодом семьи, приложение автоматически считает его из буфера обмена!
 
-<b> 100% Бесплатно и безопасно</b>
+<b>Базовые функции бесплатно и безопасно</b>
 • Без рекламы. Без продажи данных. Доступно на 25 языках.
-• Все базовые функции <b>навсегда бесплатны</b> — никаких подписок.
+• Все базовые функции <b>бесплатны</b> — никаких подписок.
 
 <b>Создано отцом для семей.</b>
 Скачайте FamWake прямо сейчас и начните утро без спешки!
@@ -2091,9 +2091,9 @@ FamWake рассчитывает идеальное время подъема д
 Быстрый вход без регистрации для детей
 Детям не нужен аккаунт: поделитесь кодом семьи, приложение автоматически считает его из буфера обмена!
 
-100% Бесплатно и безопасно
+Базовые функции бесплатно и безопасно
 • Без рекламы. Без продажи данных. Доступно на 25 языках.
-• Все базовые функции навсегда бесплатны — никаких подписок.
+• Все базовые функции бесплатны — никаких подписок.
 
 Создано отцом для семей.
 Скачайте FamWake прямо сейчас и начните утро без спешки!
@@ -2162,9 +2162,9 @@ FamWake вираховує <b>ідеальний час підйому</b> дл�
 <b> Швидке приєднання без акаунту для дітей</b>
 Дітям і рідним не потрібна реєстрація: поділіться кодом сім'ї, додаток сам розпізнає його з буфера обміну!
 
-<b> 100% Безкоштовно та безпечно</b>
+<b>Базові функції безкоштовно та безпечно</b>
 • Без реклами. Без продажу даних. Доступно 25 мовами.
-• Усі ключові функції <b>назавжди безкоштовні</b> — без підписок.
+• Усі ключові функції <b>безкоштовні</b> — без підписок.
 
 <b>Створено батьком для родин.</b>
 Завантажуйте FamWake зараз і починайте день із задоволенням!
@@ -2204,9 +2204,9 @@ FamWake вираховує ідеальний час підйому для ко�
 Швидке приєднання без акаунту для дітей
 Дітям і рідним не потрібна реєстрація: поділіться кодом сім'ї, додаток сам розпізнає його з буфера обміну!
 
-100% Безкоштовно та безпечно
+Базові функції безкоштовно та безпечно
 • Без реклами. Без продажу даних. Доступно 25 мовами.
-• Усі ключові функції назавжди безкоштовні — без підписок.
+• Усі ключові функції безкоштовні — без підписок.
 
 Створено батьком для родин.
 Завантажуйте FamWake зараз і починайте день із задоволенням!
@@ -2285,8 +2285,8 @@ Ingen oprettelse nødvendig for børn eller partner: Del familiekoden, og appen 
 2. Indtast badeværelsestid, morgenmad og afgangstid.
 3. FamWake beregner den perfekte morgenplan automatisk hver dag.
 
-<b>100% Gratis vækkeur</b>
-Alle kernefunktioner er og bliver <b>gratis</b> — uden abonnementer eller skjulte gebyrer.
+<b>Gratis kernefunktioner & reklamefri</b>
+Alle kernefunktioner er <b>gratis</b> — uden abonnementer eller skjulte gebyrer.
 
 <b>Udviklet af en far til familier.</b>
 Hent FamWake nu og start hver morgen i ro og harmoni!
@@ -2336,8 +2336,8 @@ Sådan virker det:
 2. Indtast badeværelsestid, morgenmad og afgangstid.
 3. FamWake beregner den perfekte morgenplan automatisk hver dag.
 
-100% Gratis vækkeur
-Alle kernefunktioner er og bliver gratis — uden abonnementer eller skjulte gebyrer.
+Gratis kernefunktioner & reklamefri
+Alle kernefunktioner er gratis — uden abonnementer eller skjulte gebyrer.
 
 Udviklet af en far til familier.
 Hent FamWake nu og start hver morgen i ro og harmoni!
@@ -2416,7 +2416,7 @@ Inget konto krävs för barn eller partner: Dela familjekoden, och appen känner
 2. Ange badrumstid, frukost och avresetid.
 3. FamWake räknar ut det perfekta morgonschemat automatiskt varje morgon.
 
-<b>100% Gratis väckarklocka</b>
+<b>Gratis kärnfunktioner & reklamfri</b>
 Alla kärnfunktioner är och förblir <b>gratis</b> — inga prenumerationer eller dolda avgifter.
 
 <b>Skapad av en pappa, för familjer.</b>
@@ -2467,7 +2467,7 @@ Så fungerar det:
 2. Ange badrumstid, frukost och avresetid.
 3. FamWake räknar ut det perfekta morgonschemat automatiskt varje morgon.
 
-100% Gratis väckarklocka
+Gratis kärnfunktioner & reklamfri
 Alla kärnfunktioner är och förblir gratis — inga prenumerationer eller dolda avgifter.
 
 Skapad av en pappa, för familjer.
@@ -2547,7 +2547,7 @@ Ingen registrering nødvendig for barn eller partner: Del familiekoden, og appen
 2. Legg inn baderomstid, frokost og avreisetid.
 3. FamWake regner ut den perfekte morgenplanen automatisk hver morgen.
 
-<b>100% Gratis vekkerklokke</b>
+<b>Gratis kjernefunksjoner & reklamefri</b>
 Alle kjernefunksjoner er og blir <b>gratis</b> — uten abonnement eller skjulte kostnader.
 
 <b>Laget av en far, for familier.</b>
@@ -2598,7 +2598,7 @@ Slik fungerer det:
 2. Legg inn baderomstid, frokost og avreisetid.
 3. FamWake regner ut den perfekte morgenplanen automatisk hver morgen.
 
-100% Gratis vekkerklokke
+Gratis kjernefunksjoner & reklamefri
 Alle kjernefunksjoner er og blir gratis — uten abonnement eller skjulte kostnader.
 
 Laget av en far, for familier.
@@ -2678,7 +2678,7 @@ Ingen registrering nødvendig for barn eller partner: Del familiekoden, og appen
 2. Legg inn baderomstid, frokost og avreisetid.
 3. FamWake regner ut den perfekte morgenplanen automatisk hver morgen.
 
-<b>100% Gratis vekkerklokke</b>
+<b>Gratis kjernefunksjoner & reklamefri</b>
 Alle kjernefunksjoner er og blir <b>gratis</b> — uten abonnement eller skjulte kostnader.
 
 <b>Laget av en far, for familier.</b>
@@ -2729,7 +2729,7 @@ Slik fungerer det:
 2. Legg inn baderomstid, frokost og avreisetid.
 3. FamWake regner ut den perfekte morgenplanen automatisk hver morgen.
 
-100% Gratis vekkerklokke
+Gratis kjernefunksjoner & reklamefri
 Alle kjernefunksjoner er og blir gratis — uten abonnement eller skjulte kostnader.
 
 Laget av en far, for familier.
@@ -2809,8 +2809,8 @@ Tanpa ribet daftar akun untuk anak atau pasangan: Bagikan kode keluarga, aplikas
 2. Masukkan durasi mandi, sarapan, dan jam berangkat.
 3. FamWake otomatis menghitung jadwal pagi yang sempurna setiap hari.
 
-<b>100% Alarm Gratis</b>
-Semua fitur utama <b>gratis selamanya</b> — tanpa langganan atau biaya tersembunyi.
+<b>Fitur Utama Gratis</b>
+Semua fitur utama <b>gratis</b> — tanpa langganan atau biaya tersembunyi.
 
 <b>Dibuat oleh seorang ayah, untuk keluarga.</b>
 Unduh FamWake sekarang dan nikmati pagi yang harmonis bersama keluarga!
@@ -2860,8 +2860,8 @@ Cara Kerja:
 2. Masukkan durasi mandi, sarapan, dan jam berangkat.
 3. FamWake otomatis menghitung jadwal pagi yang sempurna setiap hari.
 
-100% Alarm Gratis
-Semua fitur utama gratis selamanya — tanpa langganan atau biaya tersembunyi.
+Fitur Utama Gratis
+Semua fitur utama gratis — tanpa langganan atau biaya tersembunyi.
 
 Dibuat oleh seorang ayah, untuk keluarga.
 Unduh FamWake sekarang dan nikmati pagi yang harmonis bersama keluarga!
@@ -2939,8 +2939,8 @@ Không cần đăng ký tài khoản cho con hay người thân: Chia sẻ mã g
 2. Nhập thời gian phòng tắm, ăn sáng và giờ ra khỏi nhà.
 3. FamWake tự động tính toán lịch trình hoàn hảo mỗi buổi sáng.
 
-<b>Báo thức 100% Miễn phí</b>
-Tất cả tính năng cốt lõi <b>miễn phí mãi mãi</b> — không đăng ký thuê bao, không phí ẩn.
+<b>Tính năng chính Miễn phí</b>
+Tất cả tính năng cốt lõi <b>miễn phí</b> — không đăng ký thuê bao, không phí ẩn.
 
 <b>Được tạo bởi một người cha, dành cho các gia đình.</b>
 Tải FamWake ngay hôm nay để mỗi sáng trôi qua thật bình yên và gắn kết!
@@ -2989,8 +2989,8 @@ Cách sử dụng:
 2. Nhập thời gian phòng tắm, ăn sáng và giờ ra khỏi nhà.
 3. FamWake tự động tính toán lịch trình hoàn hảo mỗi buổi sáng.
 
-Báo thức 100% Miễn phí
-Tất cả tính năng cốt lõi miễn phí mãi mãi — không đăng ký thuê bao, không phí ẩn.
+Tính năng chính Miễn phí
+Tất cả tính năng cốt lõi miễn phí — không đăng ký thuê bao, không phí ẩn.
 
 Được tạo bởi một người cha, dành cho các gia đình.
 Tải FamWake ngay hôm nay để mỗi sáng trôi qua thật bình yên và gắn kết!
@@ -3068,8 +3068,8 @@ FamWakeは、洗面所の順番、朝食、出発時間を自動で完璧に整�
 2. 洗面所時間、朝食、出発時間を設定。
 3. 毎朝、FamWakeが最適なタイムテーブルを自動計算！
 
-<b>完全無料の目覚ましアプリ</b>
-基本機能はずっと<b>完全無料</b>。定期購入や隠れた料金はありません。
+<b>基本機能無料の目覚ましアプリ</b>
+基本機能は<b>無料</b>で利用可能。定期購入や隠れた料金はありません。
 
 <b>父親が家族のために作った温かいアプリ。</b>
 今すぐFamWakeをダウンロードして、笑顔で心地よい朝を迎えましょう！
@@ -3197,8 +3197,8 @@ FamWake는 화장실 순서, 아침 식사, 출발 시간을 하나로 조율해
 2. 욕실 이용 시간, 아침 식사, 출발 시간을 입력합니다.
 3. FamWake가 매일 아침 완벽한 일정을 알아서 계산합니다!
 
-<b>100% 무료 알람시계</b>
-모든 핵심 기능은 <b>평생 무료</b>로 제공되며, 구독이나 숨겨진 결제가 없습니다.
+<b>핵심 기능 무료 알람시계</b>
+모든 핵심 기능은 <b>무료</b>로 제공되며, 구독이나 숨겨진 결제가 없습니다.
 
 <b>아빠가 가족을 위해 진심을 담아 만든 앱.</b>
 지금 FamWake를 다운로드하고 상쾌하고 여유로운 아침을 맞이하세요!
@@ -3247,8 +3247,8 @@ FamWake는 화장실 순서, 아침 식사, 출발 시간을 하나로 조율해
 2. 욕실 이용 시간, 아침 식사, 출발 시간을 입력합니다.
 3. FamWake가 매일 아침 완벽한 일정을 알아서 계산합니다!
 
-100% 무료 알람시계
-모든 핵심 기능은 평생 무료로 제공되며, 구독이나 숨겨진 결제가 없습니다.
+핵심 기능 무료 알람시계
+모든 핵심 기능은 무료로 제공되며, 구독이나 숨겨진 결제가 없습니다.
 
 아빠가 가족을 위해 진심을 담아 만든 앱.
 지금 FamWake를 다운로드하고 상쾌하고 여유로운 아침을 맞이하세요!
@@ -3326,8 +3326,8 @@ FamWake 是一款专为全家打造的智能晨间日程规划与共享闹钟应
 2. 输入洗漱时长、早餐安排与出门时间。
 3. FamWake 每天清晨全自动生成完美晨间时间表。
 
-<b>100% 免费闹钟</b>
-所有核心功能<b>永久免费</b>，无任何强制订阅与隐形扣费。
+<b>核心功能免费</b>
+所有核心功能<b>免费使用</b>，无任何强制订阅与隐形扣费。
 
 <b>一位父亲为了全家用心打造的暖心工具。</b>
 立即下载 FamWake，开启井井有条、充满笑声的美好清晨！
@@ -3376,8 +3376,8 @@ FamWake 是一款专为全家打造的智能晨间日程规划与共享闹钟应
 2. 输入洗漱时长、早餐安排与出门时间。
 3. FamWake 每天清晨全自动生成完美晨间时间表。
 
-100% 免费闹钟
-所有核心功能永久免费，无任何强制订阅与隐形扣费。
+核心功能免费
+所有核心功能免费使用，无任何强制订阅与隐形扣费。
 
 一位父亲为了全家用心打造的暖心工具。
 立即下载 FamWake，开启井井有条、充满笑声的美好清晨！
@@ -3444,9 +3444,9 @@ FamWake बाथरूम, नाश्ते और रवानगी के 
 • <b>1-क्लिक ऑटो-फिक्स:</b> समय की कमी को तुरंत पहचानकर हल करता है।
 • <b>बिना खाते के जुड़ाव:</b> बच्चों के लिए अकाउंट नहीं चाहिए, कोड से तुरंत जुड़ें।
 
-<b> 100% मुफ़्त और सुरक्षित</b>
+<b>मुख्य सुविधाएं मुफ़्त और सुरक्षित</b>
 • कोई विज्ञापन नहीं, कोई डेटा बेचना नहीं।
-• सभी मुख्य सुविधाएं <b>हमेशा के लिए मुफ़्त</b> हैं — कोई सब्सक्रिप्शन नहीं।
+• सभी मुख्य सुविधाएं <b>मुफ़्त</b> हैं — कोई सब्सक्रिप्शन नहीं।
 
 <b>एक पिता द्वारा परिवारों के लिए बनाया गया।</b>
 FamWake डाउनलोड करें और सुबह की शुरुआत बिना तनाव के करें!
@@ -3484,9 +3484,9 @@ FamWake बाथरूम, नाश्ते और रवानगी के 
 • 1-क्लिक ऑटो-फिक्स: समय की कमी को तुरंत पहचानकर हल करता है।
 • बिना खाते के जुड़ाव: बच्चों के लिए अकाउंट नहीं चाहिए, कोड से तुरंत जुड़ें।
 
-100% मुफ़्त और सुरक्षित
+मुख्य सुविधाएं मुफ़्त और सुरक्षित
 • कोई विज्ञापन नहीं, कोई डेटा बेचना नहीं।
-• सभी मुख्य सुविधाएं हमेशा के लिए मुफ़्त हैं — कोई सब्सक्रिप्शन नहीं।
+• सभी मुख्य सुविधाएं मुफ़्त हैं — कोई सब्सक्रिप्शन नहीं।
 
 एक पिता द्वारा परिवारों के लिए बनाया गया।
 FamWake डाउनलोड करें और सुबह की शुरुआत बिना तनाव के करें!
@@ -3553,9 +3553,9 @@ FamWake प्रत्येकासाठी <b>उठण्याची य�
 • <b>१-क्लिक ऑटो-फिक्स:</b> वेळेची अडचण असल्यास ॲप आपोआप तोडगा काढते.
 • <b>मुलांसाठी खात्याशिवाय जोडणी:</b> अकाऊंटची गरज नाही, कोडने थेट कनेक्ट व्हा!
 
-<b> १००% मोफत आणि सुरक्षित</b>
+<b>मुख्य वैशिष्ट्ये मोफत आणि सुरक्षित</b>
 • जाहिराती नाहीत. डेटा विक्री नाही.
-• सर्व मुख्य वैशिष्ट्ये <b>कायम मोफत</b> आहेत — कोणतेही शुल्क नाही.
+• सर्व मुख्य वैशिष्ट्ये <b>मोफत</b> आहेत — कोणतेही शुल्क नाही.
 
 <b>एका पित्याने कुटुंबांसाठी बनवलेले ॲप.</b>
 FamWake डाउनलोड करा आणि सकाळची सुरुवात शांततेने करा!
@@ -3593,9 +3593,9 @@ FamWake प्रत्येकासाठी उठण्याची यो�
 • १-क्लिक ऑटो-फिक्स: वेळेची अडचण असल्यास ॲप आपोआप तोडगा काढते.
 • मुलांसाठी खात्याशिवाय जोडणी: अकाऊंटची गरज नाही, कोडने थेट कनेक्ट व्हा!
 
-१००% मोफत आणि सुरक्षित
+मुख्य वैशिष्ट्ये मोफत आणि सुरक्षित
 • जाहिराती नाहीत. डेटा विक्री नाही.
-• सर्व मुख्य वैशिष्ट्ये कायम मोफत आहेत — कोणतेही शुल्क नाही.
+• सर्व मुख्य वैशिष्ट्ये मोफत आहेत — कोणतेही शुल्क नाही.
 
 एका पित्याने कुटुंबांसाठी बनवलेले ॲप.
 FamWake डाउनलोड करा आणि सकाळची सुरुवात शांततेने करा!
@@ -3662,9 +3662,9 @@ FamWake প্রত্যেকের জন্য <b>ঘুম থেকে �
 • <b>১-ক্লিকে অটো-ফিক্স:</b> সময়ের জটিলতা দেখা দিলে এক ক্লিকেই সমাধান।
 • <b>অ্যাকাউন্টহীন যোগদান:</b> অ্যাকাউন্ট লাগবে না, কোডেই সরাসরি যুক্ত হোন!
 
-<b> ১০০% ফ্রি ও নিরাপদ</b>
+<b>মূল সুবিধা ফ্রি ও নিরাপদ</b>
 • কোনো বিজ্ঞাপন নেই। ডেটা বিক্রি হয় না।
-• সব সুবিধা <b>চিরকাল সম্পূর্ণ ফ্রি</b> — কোনো সাবস্ক্রিপশন নেই।
+• সব সুবিধা <b>ফ্রি</b> — কোনো সাবস্ক্রিপশন নেই।
 
 <b>পরিবারের জন্য তৈরি।</b>
 FamWake ডাউনলোড করুন এবং প্রতিটি সকাল শান্তিতে শুরু করুন!
@@ -3702,9 +3702,9 @@ FamWake প্রত্যেকের জন্য ঘুম থেকে ও�
 • ১-ক্লিকে অটো-ফিক্স: সময়ের জটিলতা দেখা দিলে এক ক্লিকেই সমাধান।
 • অ্যাকাউন্টহীন যোগদান: অ্যাকাউন্ট লাগবে না, কোডেই সরাসরি যুক্ত হোন!
 
-১০০% ফ্রি ও নিরাপদ
+মূল সুবিধা ফ্রি ও নিরাপদ
 • কোনো বিজ্ঞাপন নেই। ডেটা বিক্রি হয় না।
-• সব সুবিধা চিরকাল সম্পূর্ণ ফ্রি — কোনো সাবস্ক্রিপশন নেই।
+• সব সুবিধা ফ্রি — কোনো সাবস্ক্রিপশন নেই।
 
 পরিবারের জন্য তৈরি।
 FamWake ডাউনলোড করুন এবং প্রতিটি সকাল শান্তিতে শুরু করুন!

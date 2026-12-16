@@ -227,7 +227,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Blitzschnell\nvernetzt', subtitle: 'Einladungscode teilen und gemeinsam entspannt in den Tag starten.' },
       { headline: 'Guten Morgen,\nPapa!', subtitle: 'Persönliche Weckrufe mit sanftem Ton und Panda-Begleiter.' },
       { headline: 'Perfekt auch\nfür Kinder', subtitle: 'Eigene Kinderprofile verwalten – ganz ohne eigenes Smartphone.' },
-      { headline: '100 % kostenlos\nohne Abo', subtitle: 'Keine Werbung, keine Paywall, volle Kontrolle für eure Familie.' },
+      { headline: "Sanft geweckt,\ngut geplant", subtitle: "30s Crescendo-Weckton & Abend-Check –\nwerbefrei mit kostenlosen Kernfunktionen." },
     ],
     featureGraphic: {
       subtitle: 'Schluss mit dem Morgen-Chaos',
@@ -249,7 +249,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Instantly\nConnected', subtitle: 'Share your family code and wake up coordinated every morning.' },
       { headline: 'Good Morning,\nDad!', subtitle: 'Personal wake-up calls with gentle fade-in and panda mascot.' },
       { headline: 'Great for\nKids Too', subtitle: 'Manage child profiles centrally without needing their own phone.' },
-      { headline: '100% Free\nNo Ads', subtitle: 'No subscriptions, no paywalls, full privacy for your family.' },
+      { headline: "Gentle Wake,\nCalm Evenings", subtitle: "30s crescendo alarm & evening check-in —\nad-free with free core features." },
     ],
     featureGraphic: {
       subtitle: 'No More Morning Chaos',
@@ -271,7 +271,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Conectados\nal instante', subtitle: 'Comparte el código familiar y empezad el día sin estrés.' },
       { headline: '¡Buenos días,\nPapá!', subtitle: 'Despertares personales con tono suave y mascota panda.' },
       { headline: 'Ideal también\npara niños', subtitle: 'Gestiona perfiles infantiles sin que necesiten móvil propio.' },
-      { headline: '100 % gratis\ny sin anuncios', subtitle: 'Sin suscripciones ni muros de pago para toda tu familia.' },
+      { headline: "Despertar suave,\nnoches en calma", subtitle: "Alarma progresiva y recordatorio nocturno:\nsin anuncios y funciones clave gratis." },
     ],
     featureGraphic: {
       subtitle: 'Adiós al caos matutino',
@@ -293,7 +293,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Connectés\nen un instant', subtitle: 'Partagez le code familial et démarrez la journée sereinement.' },
       { headline: 'Bonjour,\nPapa !', subtitle: 'Réveils personnalisés en douceur avec la mascotte panda.' },
       { headline: 'Parfait pour\nles enfants', subtitle: 'Gérez les profils des enfants même sans smartphone dédié.' },
-      { headline: '100 % gratuit\nsans pub', subtitle: 'Aucun abonnement, aucune pub, contrôle total pour la famille.' },
+      { headline: "Réveil tout doux,\nsoirée sereine", subtitle: "Sonnerie progressive et rappel du soir –\nsans pub et fonctions clés gratuites." },
     ],
     featureGraphic: {
       subtitle: 'Fini le chaos du matin',
@@ -315,7 +315,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Connessi\nin un attimo', subtitle: 'Condividi il codice famiglia e inizia la giornata con calma.' },
       { headline: 'Buongiorno,\nPapà!', subtitle: 'Sveglie personali con suono dolce e mascotte panda.' },
       { headline: 'Ideale anche\nper i bambini', subtitle: 'Gestisci i profili dei più piccoli senza telefono proprio.' },
-      { headline: '100% gratis\nsenza pubblicità', subtitle: 'Nessun abbonamento né costi nascosti per la tua famiglia.' },
+      { headline: "Risveglio dolce,\nserate tranquille", subtitle: "Suoneria progressiva e promemoria serale:\nsenza pubblicità e funzioni base gratis." },
     ],
     featureGraphic: {
       subtitle: 'Basta caos al mattino',
@@ -337,7 +337,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Conectados\nem instantes', subtitle: 'Compartilhe o código da família e comece o dia sem pressa.' },
       { headline: 'Bom dia,\nPai!', subtitle: 'Despertadores pessoais com som suave e mascote panda.' },
       { headline: 'Ótimo também\npara crianças', subtitle: 'Gerencie perfis infantis sem precisar de celular próprio.' },
-      { headline: '100% grátis\nsem anúncios', subtitle: 'Sem assinaturas nem bloqueios para toda a sua família.' },
+      { headline: "Despertar suave,\nnoites tranquilas", subtitle: "Alarme gradual e lembrete à noite:\nsem anúncios e recursos principais grátis." },
     ],
     featureGraphic: {
       subtitle: 'Chega de caos matinal',
@@ -359,7 +359,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Snel\nverbonden', subtitle: 'Deel de gezinscode en begin samen ontspannen aan de dag.' },
       { headline: 'Goedemorgen,\nPapa!', subtitle: 'Persoonlijke wekkers met zachte toon en pandamascotte.' },
       { headline: 'Ook ideaal\nvoor kinderen', subtitle: 'Beheer kinderprofielen centraal zonder eigen smartphone.' },
-      { headline: '100% gratis\nzonder reclame', subtitle: 'Geen abonnement, geen paywall, volledige gezinsprivacy.' },
+      { headline: "Zacht gewekt,\nrustig gepland", subtitle: "30s crescendo-wekker & avondcheck –\nreclamevrij met gratis kernfuncties." },
     ],
     featureGraphic: {
       subtitle: 'Geen ochtendchaos meer',
@@ -381,7 +381,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Połączeni\nw sekundę', subtitle: 'Udostępnij kod rodzinny i zacznij dzień spokojnie.' },
       { headline: 'Dzień dobry,\nTato!', subtitle: 'Osobiste budziki z łagodnym dźwiękiem i maskotką pandą.' },
       { headline: 'Świetny także\ndla dzieci', subtitle: 'Zarządzaj profilami dzieci bez własnego smartfona.' },
-      { headline: '100% za darmo\nbez reklam', subtitle: 'Bez subskrypcji i ukrytych opłat dla całej rodziny.' },
+      { headline: "Łagodna pobudka,\nspokojny wieczór", subtitle: "Narastający dźwięk i wieczorne przypomnienie:\nbez reklam, główne funkcje za darmo." },
     ],
     featureGraphic: {
       subtitle: 'Koniec z porannym chaosem',
@@ -403,7 +403,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Snabbt\nanslutna', subtitle: 'Dela familjekoden och starta dagen tillsammans i lugn.' },
       { headline: 'God morgon,\nPappa!', subtitle: 'Personliga väckningar med mjuk ton och pandamaskot.' },
       { headline: 'Perfekt även\nför barn', subtitle: 'Hantera barnprofiler utan att de behöver egen telefon.' },
-      { headline: '100% gratis\nutan reklam', subtitle: 'Inga prenumerationer eller betalväggar för familjen.' },
+      { headline: "Mjuk väckning,\nlugna kvällar", subtitle: "Stegrande väckning och kvällspåminnelse –\nreklamfritt med fria kärnfunktioner." },
     ],
     featureGraphic: {
       subtitle: 'Slut på morgonkaoset',
@@ -425,7 +425,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Forbundet\npå et øjeblik', subtitle: 'Del familiekoden og start dagen roligt sammen.' },
       { headline: 'Godmorgen,\nFar!', subtitle: 'Personlige vækninger med blid lyd og pandamaskot.' },
       { headline: 'Også oplagt\ntil børn', subtitle: 'Styr børneprofiler centralt uden deres egen telefon.' },
-      { headline: '100% gratis\nuden reklamer', subtitle: 'Ingen abonnementer eller skjulte gebyrer for familien.' },
+      { headline: "Blid vækning,\nrolige aftener", subtitle: "Stigende vækketone og aftenpåmindelse –\nreklamefri med gratis kernefunktioner." },
     ],
     featureGraphic: {
       subtitle: 'Slut med morgenkaos',
@@ -447,7 +447,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Koblet sammen\npå sekunder', subtitle: 'Del familiekoden og start dagen rolig sammen.' },
       { headline: 'God morgen,\nPappa!', subtitle: 'Personlige vekkinger med myk lyd og pandamaskot.' },
       { headline: 'Supert også\nfor barn', subtitle: 'Administrer barneprofiler uten at de trenger egen mobil.' },
-      { headline: '100% gratis\nuten reklame', subtitle: 'Ingen abonnement eller betalingsmur for familien.' },
+      { headline: "Myk vekking,\nrolige kvelder", subtitle: "Stigende vekketone og kveldspåminnelse –\nreklamefri med gratis kjernefunksjoner." },
     ],
     featureGraphic: {
       subtitle: 'Ingen mer morgenkaos',
@@ -469,7 +469,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Koblet sammen\npå sekunder', subtitle: 'Del familiekoden og start dagen rolig sammen.' },
       { headline: 'God morgen,\nPappa!', subtitle: 'Personlige vekkinger med myk lyd og pandamaskot.' },
       { headline: 'Supert også\nfor barn', subtitle: 'Administrer barneprofiler uten at de trenger egen mobil.' },
-      { headline: '100% gratis\nuten reklame', subtitle: 'Ingen abonnement eller betalingsmur for familien.' },
+      { headline: "Myk vekking,\nrolige kvelder", subtitle: "Stigende vekketone og kveldspåminnelse –\nreklamefri med gratis kjernefunksjoner." },
     ],
     featureGraphic: {
       subtitle: 'Ingen mer morgenkaos',
@@ -491,7 +491,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Anında\nbağlanın', subtitle: 'Aile kodunu paylaşın ve güne birlikte huzurla başlayın.' },
       { headline: 'Günaydın,\nBaba!', subtitle: 'Yumuşak sesli kişisel alarmlar ve sevimli panda maskotu.' },
       { headline: 'Çocuklar için\nde ideal', subtitle: 'Kendi telefonu olmayan çocuklar için profilleri yönetin.' },
-      { headline: '%100 ücretsiz\nreklamsız', subtitle: 'Abonelik yok, ödeme duvarı yok, tüm aile için ücretsiz.' },
+      { headline: "Yumuşak uyanış,\nhuzurlu akşamlar", subtitle: "Kademeli alarm sesi ve akşam hatırlatıcısı:\nreklamsız, temel özellikler ücretsiz." },
     ],
     featureGraphic: {
       subtitle: 'Sabah Kaosuna Son',
@@ -513,7 +513,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Быстрое\nподключение', subtitle: 'Поделитесь кодом семьи и начинайте утро спокойно.' },
       { headline: 'Доброе утро,\nПапа!', subtitle: 'Личные будильники с плавным звуком и пандой.' },
       { headline: 'Отлично\nдля детей', subtitle: 'Управляйте детскими профилями даже без смартфона.' },
-      { headline: '100% бесплатно\nбез рекламы', subtitle: 'Никаких подписок и скрытых платежей для семьи.' },
+      { headline: "Мягкий подъём,\nспокойный вечер", subtitle: "Плавный сигнал и вечернее напоминание:\nбез рекламы, базовые функции бесплатны." },
     ],
     featureGraphic: {
       subtitle: 'Утро без хаоса',
@@ -535,7 +535,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Миттєве\nпідключення', subtitle: 'Поділіться кодом родини та починайте день спокійно.' },
       { headline: 'Доброго ранку,\nТату!', subtitle: 'Особисті будильники з м’яким звуком і пандою.' },
       { headline: 'Чудово також\nдля дітей', subtitle: 'Керуйте дитячими профілями без окремого смартфона.' },
-      { headline: '100% безкоштовно\nбез реклами', subtitle: 'Без підписок і платних обмежень для всієї родини.' },
+      { headline: "М’який підйом,\nспокійний вечір", subtitle: "Плавний сигнал і вечірнє нагадування:\nбез реклами, базові функції безкоштовні." },
     ],
     featureGraphic: {
       subtitle: 'Ранок без хаосу',
@@ -557,7 +557,7 @@ export const BASE_LANG_COPY = {
       { headline: 'コード共有で\nすぐ連携', subtitle: '家族コードを共有して、穏やかな朝をスタート。' },
       { headline: 'おはよう、\nパパ！', subtitle: '優しい目覚まし音とパンダのパーソナル通知。' },
       { headline: 'お子様の管理も\nこれ1つ', subtitle: 'スマホを持たない子どもの予定もまとめて管理。' },
-      { headline: '完全無料\n広告なし', subtitle: 'サブスク不要、ずっと安心して使える家族アプリ。' },
+      { headline: "やさしく目覚め、\n夜も安心チェック", subtitle: "30秒フェードイン音と夜の確認通知。\n広告なし・基本機能は無料で利用可能。" },
     ],
     featureGraphic: {
       subtitle: '朝の支度をスマートに',
@@ -579,7 +579,7 @@ export const BASE_LANG_COPY = {
       { headline: '코드 공유로\n즉시 연결', subtitle: '가족 코드를 공유하고 여유롭게 하루를 시작하세요.' },
       { headline: '좋은 아침이에요,\n아빠!', subtitle: '부드러운 알람과 귀여운 판다 마스코트.' },
       { headline: '아이 프로필도\n간편 관리', subtitle: '스마트폰이 없는 아이의 아침 일정도 함께 관리.' },
-      { headline: '100% 무료\n광고 없음', subtitle: '구독이나 결제 유도 없이 온 가족이 함께 사용.' },
+      { headline: "부드러운 기상,\n여유로운 저녁 체크", subtitle: "30초 페이드인 알람과 저녁 알림까지,\n광고 없이 핵심 기능을 무료로 사용하세요." },
     ],
     featureGraphic: {
       subtitle: '아침 준비 스트레스 끝',
@@ -601,7 +601,7 @@ export const BASE_LANG_COPY = {
       { headline: '分享邀请码\n即刻同步', subtitle: '一键邀请家人加入，从容开启每一天。' },
       { headline: '早上好，\n爸爸！', subtitle: '轻柔渐响铃声搭配可爱熊猫专属提醒。' },
       { headline: '轻松管理\n孩子作息', subtitle: '孩子无需单独手机，也能在家庭计划中同步。' },
-      { headline: '完全免费\n绝无广告', subtitle: '无订阅付费墙，全家人安心使用。' },
+      { headline: "轻柔唤醒，\n晚间从容检查", subtitle: "30秒渐响铃声与晚间提醒，\n无广告干扰，核心功能免费使用。" },
     ],
     featureGraphic: {
       subtitle: '告别清晨慌乱',
@@ -623,7 +623,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Terhubung\nSeketika', subtitle: 'Bagikan kode keluarga dan mulai pagi dengan tenang.' },
       { headline: 'Selamat Pagi,\nAyah!', subtitle: 'Panggilan bangun lembut dengan maskot panda lucu.' },
       { headline: 'Cocok Juga\nuntuk Anak', subtitle: 'Kelola profil anak tanpa perlu ponsel sendiri.' },
-      { headline: '100% Gratis\nTanpa Iklan', subtitle: 'Tanpa langganan dan tanpa biaya tersembunyi.' },
+      { headline: "Bangun Lembut,\nMalam Tenang", subtitle: "Alarm bertahap 30 detik & pengingat malam:\ntanpa iklan, fitur utama gratis." },
     ],
     featureGraphic: {
       subtitle: 'Pagi Teratur Tanpa Ribut',
@@ -645,7 +645,7 @@ export const BASE_LANG_COPY = {
       { headline: 'Kết nối\nngay lập tức', subtitle: 'Chia sẻ mã gia đình để cùng khởi đầu ngày mới nhẹ nhàng.' },
       { headline: 'Chào buổi sáng,\nBố!', subtitle: 'Chuông báo thức êm dịu cùng linh vật gấu trúc dễ thương.' },
       { headline: 'Tuyệt vời\ncho cả trẻ nhỏ', subtitle: 'Quản lý lịch của bé mà không cần điện thoại riêng.' },
-      { headline: 'Miễn phí 100%\nkhông quảng cáo', subtitle: 'Không gói đăng ký, bảo vệ quyền riêng tư cho cả nhà.' },
+      { headline: "Đánh thức êm dịu,\nbuổi tối an tâm", subtitle: "Chuông tăng dần 30 giây & nhắc buổi tối:\nkhông quảng cáo, tính năng chính miễn phí." },
     ],
     featureGraphic: {
       subtitle: 'Sáng Thư Thái Không Vội',
@@ -667,7 +667,7 @@ export const BASE_LANG_COPY = {
       { headline: 'तुरंत जुड़ें\nएक कोड से', subtitle: 'परिवार कोड शेयर करें और बिना तनाव दिन शुरू करें।' },
       { headline: 'सुप्रभात,\nपापा!', subtitle: 'धीमी आवाज़ और प्यारे पांडा के साथ पर्सनल अलार्म।' },
       { headline: 'बच्चों के लिए\nभी बेहतरीन', subtitle: 'बिना अलग फोन के बच्चों की प्रोफाइल आसानी से संभालें।' },
-      { headline: '100% मुफ्त\nबिना विज्ञापन', subtitle: 'कोई सब्सक्रिप्शन नहीं, पूरे परिवार के लिए पूरी तरह मुफ्त।' },
+      { headline: "धीमी आवाज़ से जागें,\nशाम को निश्चिंत रहें", subtitle: "30 सेकंड क्रेसेंडो अलार्म और शाम का रिमाइंडर:\nबिना विज्ञापन, मुख्य सुविधाएं मुफ़्त।" },
     ],
     featureGraphic: {
       subtitle: 'सुबह की भागदौड़ खत्म',
@@ -689,7 +689,7 @@ export const BASE_LANG_COPY = {
       { headline: 'झटपट\nजोडले जा', subtitle: 'कुटुंब कोड शेअर करा आणि तणावाशिवाय दिवस सुरू करा.' },
       { headline: 'सुप्रभात,\nबाबा!', subtitle: 'हळुवार आवाजाचा अलार्म आणि गोंडस पांडा सोबती.' },
       { headline: 'मुलांसाठीही\nअत्यंत उपयुक्त', subtitle: 'स्वतंत्र फोन नसतानाही मुलांचे प्रोफाइल सहज सांभाळा.' },
-      { headline: '100% मोफत\nजाहिरातींशिवाय', subtitle: 'कोणतेही शुल्क नाही, संपूर्ण कुटुंबासाठी सुरक्षित अ‍ॅप.' },
+      { headline: "हळुवार सकाळ,\nनिवांत संध्याकाळ", subtitle: "30 सेकंद वाढता अलार्म आणि संध्याकाळची आठवण:\nजाहिरातींशिवाय मुख्य सुविधा मोफत." },
     ],
     featureGraphic: {
       subtitle: 'सकाळचा गोंधळ आता नाही',
@@ -711,7 +711,7 @@ export const BASE_LANG_COPY = {
       { headline: 'দ্রুত যুক্ত\nহয়ে যান', subtitle: 'ফ্যামিলি কোড শেয়ার করে নিশ্চিন্তে দিন শুরু করুন।' },
       { headline: 'সুপ্রভাত,\nবাবা!', subtitle: 'মৃদু শব্দের অ্যালার্ম ও মিষ্টি পান্ডা মাসকট।' },
       { headline: 'শিশুদের জন্যও\nদারুণ', subtitle: 'আলাদা স্মার্টফোন ছাড়াই শিশুদের প্রোফাইল পরিচালনা করুন।' },
-      { headline: '১০০% ফ্রি\nবিজ্ঞাপন ছাড়া', subtitle: 'কোনো সাবস্ক্রিপশন নেই, পুরো পরিবারের জন্য সম্পূর্ণ ফ্রি।' },
+      { headline: "মৃদু সুরে জাগরণ,\nনিশ্চিন্ত সন্ধ্যা", subtitle: "৩০ সেকেন্ড ক্রিসেন্ডো অ্যালার্ম ও সন্ধ্যার রিমাইন্ডার:\nবিজ্ঞাপনমুক্ত ও মূল সুবিধা ফ্রি।" },
     ],
     featureGraphic: {
       subtitle: 'সকালের তাড়াহুড়ো শেষ',

@@ -416,6 +416,10 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
+function cleanMemberStatus(str) {
+  return String(str || '').replace(/[()（）]/g, '').trim();
+}
+
 const PANDA_MASCOT_URL = pathToFileURL(path.join(REPO_ROOT, 'distribution', 'assets', 'icons', 'panda_mascot.png')).href;
 
 function commonStyles(isIos) {
@@ -1032,11 +1036,12 @@ function renderSlideScreen(slideIndex, ctx) {
 
   if (slideIndex === 2) {
     // Slide 3: Echtes Morgen-Dashboard mit System-Push-Notification & einzelnem "Bad ist frei!"-Button
+    const alarmOn = cleanMemberStatus(s.main_member_alarm_on);
     const cards = [
-      { name: mMom, status: `${s.main_member_alarm_on} ☀️` },
-      { name: mDad, status: s.main_member_alarm_on },
-      { name: mLeo, status: s.main_member_alarm_on },
-      { name: mMia, status: s.main_member_alarm_on },
+      { name: mMom, status: `${alarmOn} ☀️`, isKid: false, isMe: false },
+      { name: mDad, status: alarmOn, isKid: false, isMe: true },
+      { name: mLeo, status: '', isKid: true, isMe: false },
+      { name: mMia, status: '', isKid: true, isMe: false },
     ];
     return `${statusBarHtml(isIos)}
       <div class="app-body">
@@ -1076,17 +1081,21 @@ function renderSlideScreen(slideIndex, ctx) {
               <div class="avatar" style="background:${avatarColorForName(c.name)}">${esc(initialsForName(c.name))}</div>
               <div>
                 <div style="font-size:${isIos ? '26px' : '22px'};font-weight:800">${esc(c.name)}</div>
-                <div style="font-size:${isIos ? '21px' : '17px'};color:#2E7D52;font-weight:700">${esc(c.status)}</div>
+                ${c.status ? `<div style="font-size:${isIos ? '21px' : '17px'};color:#3B4C5E;font-weight:600">${esc(c.status)}</div>` : ''}
               </div>
             </div>
-            <span style="color:#4E657C;font-size:${isIos ? '24px' : '20px'}">✎</span>
+            <div class="row" style="color:#4E657C;font-size:${isIos ? '24px' : '20px'};gap:16px">
+              ${c.isKid ? '<span>⏸</span>' : ''}
+              ${c.isKid || c.isMe ? '<span>✎</span>' : ''}
+              ${c.isKid || c.isMe ? '<span style="color:#BA1A1A">🗑</span>' : ''}
+            </div>
           </div>
         `).join('')}
       </div>`;
   }
 
   if (slideIndex === 3) {
-    // Slide 4: Echter MainScreen im aktiven Urlaubsmodus (ohne doppelte Einstellungs-Karte)
+    // Slide 4: Echter MainScreen im aktiven Urlaubsmodus (EmptyState ohne weiße Card, Titel/Text über Mond)
     const vacEnd = getLocalizedShortDate(baseLang, 2026, 12, 27);
     const firstAlarm = getLocalizedLongDate(baseLang, 2026, 12, 28);
     return `${statusBarHtml(isIos)}
@@ -1111,8 +1120,10 @@ function renderSlideScreen(slideIndex, ctx) {
         <div class="day-row">
           ${weekdays.map((d) => `<div class="day-pill">${esc(d)}</div>`).join('')}
         </div>
-        <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:${isIos ? '46px 32px' : '36px 26px'}">
-          <svg width="${isIos ? '220' : '180'}" height="${isIos ? '220' : '180'}" viewBox="0 0 180 180">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:${isIos ? '26px 24px 12px 24px' : '18px 20px 8px 20px'}">
+          <div style="font-size:${isIos ? '30px' : '25px'};font-weight:800;color:#080C11">${esc(s.empty_schedule_title)}</div>
+          <div class="card-sub" style="max-width:92%;margin-top:8px">${esc(s.empty_schedule_description)}</div>
+          <svg width="${isIos ? '230' : '190'}" height="${isIos ? '230' : '190'}" viewBox="0 0 180 180" style="margin-top:20px">
             <circle cx="90" cy="90" r="78" fill="#1E3552"/>
             <path d="M104 42C78 48 61 72 64 98C67 120 84 137 108 140C80 147 52 128 46 100C40 68 65 40 104 42Z" fill="#FFC933"/>
             <ellipse cx="106" cy="112" rx="46" ry="22" fill="#FFFFFF"/>
@@ -1122,8 +1133,6 @@ function renderSlideScreen(slideIndex, ctx) {
             <circle cx="52" cy="58" r="2.8" fill="#FFF3C4"/>
             <circle cx="144" cy="84" r="2.5" fill="#FFF3C4"/>
           </svg>
-          <div style="font-size:${isIos ? '30px' : '25px'};font-weight:800;margin-top:18px;color:#080C11">${esc(s.empty_schedule_title)}</div>
-          <div class="card-sub" style="max-width:92%;margin-top:8px">${esc(s.empty_schedule_description)}</div>
         </div>
         <div class="section-h">${esc(s.main_family_members)}</div>
         <div class="card row-between" style="padding:${isIos ? '18px 24px' : '14px 20px'}">
@@ -1214,9 +1223,10 @@ function renderSlideScreen(slideIndex, ctx) {
 
   if (slideIndex === 6) {
     // Slide 7: Echte MainScreen Familienmitglieder-Ansicht (inkl. ungeclaimte Kinderprofile Leo & Mia mit Pause/Edit/Delete)
+    const alarmOn = cleanMemberStatus(s.main_member_alarm_on);
     const familyList = [
-      { name: mMom, status: s.main_member_alarm_on, isKid: false, isMe: false },
-      { name: mDad, status: s.main_member_alarm_on, isKid: false, isMe: true },
+      { name: mMom, status: alarmOn, isKid: false, isMe: false },
+      { name: mDad, status: alarmOn, isKid: false, isMe: true },
       { name: mLeo, status: '', isKid: true, isMe: false },
       { name: mMia, status: '', isKid: true, isMe: false },
     ];
@@ -1246,7 +1256,7 @@ function renderSlideScreen(slideIndex, ctx) {
               <div class="avatar" style="background:${avatarColorForName(m.name)}">${esc(initialsForName(m.name))}</div>
               <div>
                 <div style="font-size:${isIos ? '26px' : '22px'};font-weight:800">${esc(m.name)}</div>
-                ${m.status ? `<div style="font-size:${isIos ? '21px' : '17px'};color:#2E7D52;font-weight:700">${esc(m.status)}</div>` : ''}
+                ${m.status ? `<div style="font-size:${isIos ? '21px' : '17px'};color:#3B4C5E;font-weight:600">${esc(m.status)}</div>` : ''}
               </div>
             </div>
             <div class="row" style="color:#4E657C;font-size:${isIos ? '24px' : '20px'};gap:16px">
@@ -1263,7 +1273,7 @@ function renderSlideScreen(slideIndex, ctx) {
       </div>`;
   }
 
-  // Slide 8: Echte Einstellungen (Sanftes Wecken, Abendliche Erinnerung, App-Einstellungen & Feedback – kein Fake-Werbebanner)
+  // Slide 8: Echte Einstellungen (Sanftes Wecken, Abendliche Erinnerung, 1:1 SettingsPreferencesSection)
   return `${statusBarHtml(isIos)}
     <div class="app-body">
       <div class="top-bar">
@@ -1291,32 +1301,31 @@ function renderSlideScreen(slideIndex, ctx) {
       </div>
       <div class="card">
         <div class="row">
-          <span style="font-size:${isIos ? '26px' : '22px'}">🎨</span>
+          <span style="font-size:${isIos ? '26px' : '22px'}">🎛</span>
           <span class="card-title">${esc(s.settings_display_title)}</span>
         </div>
-        <div class="divider"></div>
-        <div class="row-between">
-          <span style="font-size:${isIos ? '24px' : '20px'};font-weight:700">🌐 ${esc(s.settings_language_title)}</span>
-          <span class="time-pill">${esc(s.settings_language_system)}</span>
+        <div style="margin-top:14px;font-size:${isIos ? '20px' : '16px'};color:#3B4C5E;font-weight:600">🌐 ${esc(s.settings_language_title)}</div>
+        <div class="outline-btn" style="margin-top:8px;justify-content:space-between;padding:0 18px">
+          <span>${esc(s.settings_language_system)}</span>
+          <span style="color:#4E657C">🎛</span>
         </div>
-        <div class="divider"></div>
-        <div style="font-size:${isIos ? '24px' : '20px'};font-weight:700">${esc(s.settings_appearance_title)}</div>
+        <div style="margin-top:16px;font-size:${isIos ? '20px' : '16px'};color:#3B4C5E;font-weight:600">${esc(s.settings_appearance_title)}</div>
         <div class="seg-row">
-          <div class="seg-item active">${esc(s.settings_theme_light)}</div>
-          <div class="seg-item">${esc(s.settings_theme_dark)}</div>
-          <div class="seg-item">${esc(s.settings_theme_system)}</div>
+          <div class="seg-item active">☀️</div>
+          <div class="seg-item">⚙️</div>
+          <div class="seg-item">🌙</div>
         </div>
-        <div class="divider"></div>
-        <div class="row-between">
-          <div>
-            <div style="font-size:${isIos ? '24px' : '20px'};font-weight:700">${esc(s.settings_tooltips_title)}</div>
-            <div class="card-sub">${esc(s.settings_tooltips_label)}</div>
-          </div>
+        <div style="margin-top:16px;font-size:${isIos ? '20px' : '16px'};color:#3B4C5E;font-weight:600">💡 ${esc(s.settings_tooltips_title)}</div>
+        <div class="row-between" style="margin-top:6px">
+          <span style="font-size:${isIos ? '23px' : '19px'};font-weight:600">${esc(s.settings_tooltips_label)}</span>
           <div class="toggle"><div class="toggle-knob"></div></div>
         </div>
-      </div>
-      <div class="card">
-        <div class="outline-btn">💬 ${esc(s.settings_feedback_button)}</div>
+        <div style="text-align:right;margin-top:8px;font-size:${isIos ? '20px' : '16px'};font-weight:700;color:#161F2A">${esc(s.settings_tooltips_reset)}</div>
+        <div style="margin-top:14px;font-size:${isIos ? '20px' : '16px'};color:#3B4C5E;font-weight:600">🔔 ${esc(s.settings_push_title)}</div>
+        <div class="row-between" style="margin-top:6px">
+          <span style="font-size:${isIos ? '23px' : '19px'};font-weight:600">${esc(s.settings_push_label)}</span>
+          <div class="toggle"><div class="toggle-knob"></div></div>
+        </div>
       </div>
     </div>`;
 }

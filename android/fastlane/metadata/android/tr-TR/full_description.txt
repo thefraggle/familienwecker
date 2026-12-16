@@ -40,8 +40,8 @@ Telefon sessizdeyken bile güvenle çalar. 30 saniye boyunca yavaşça yükselen
 2. Banyo süresi, kahvaltı ve evden çıkış saatini girin.
 3. FamWake her sabah mükemmel sabah akışını kendiliğinden hesaplar.
 
-<b>%100 Ücretsiz Çalar Saat</b>
-Tüm temel özellikler <b>sonsuza kadar ücretsizdir</b> — abonelik veya gizli ücret yoktur.
+<b>Temel Özellikler Ücretsiz</b>
+Tüm temel özellikler <b>ücretsizdir</b> — abonelik veya gizli ücret yoktur.
 
 <b>Bir baba tarafından aileler için tasarlandı.</b>
 FamWake'i şimdi indirin ve her güne neşeyle başlayın!

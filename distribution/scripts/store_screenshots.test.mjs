@@ -125,6 +125,10 @@ test('store_screenshot_copy covers all 29 Play locales, 25 iOS locales, and form
       assert.ok(s.headline && s.headline.trim().length > 0, `Missing headline in ${base}`);
       assert.ok(s.subtitle && s.subtitle.trim().length > 0, `Missing subtitle in ${base}`);
     }
+    const slide8Text = `${copy.slides[7].headline} ${copy.slides[7].subtitle}`;
+    for (const forbidden of ['100%', '100 %', '%100', '১০০%', '१००%', '完全無料']) {
+      assert.equal(slide8Text.includes(forbidden), false, `Slide 8 in ${base} must not contain "${forbidden}"`);
+    }
     assert.ok(copy.featureGraphic.subtitle && copy.featureGraphic.desc, `Missing featureGraphic copy in ${base}`);
     assert.ok(copy.familyName && copy.familyName.trim().length >= 2, `Missing familyName in ${base}`);
     assert.notEqual(copy.familyName.trim().toLowerCase(), 'famille', `Bare "Famille" not allowed in ${base}`);
@@ -347,4 +351,47 @@ test('cleanupChromeSession awaits process exit before deleting userDataDir', asy
 
   await cleanupChromeSession({ proc, userDataDir: tmpUserDir });
   assert.equal(fs.existsSync(tmpUserDir), false, 'userDataDir must be removed after proc exits');
+});
+
+test('all 29 Play Store full_description.txt omit 100% free / forever promises and respect byte limits', () => {
+  const metaBase = path.join(REPO_ROOT, 'android', 'fastlane', 'metadata', 'android');
+  const locales = fs.readdirSync(metaBase).filter((d) => fs.statSync(path.join(metaBase, d)).isDirectory()).sort();
+  assert.equal(locales.length, 29);
+
+  const forbiddenForever = [
+    'free forever',
+    'gratuitas para siempre',
+    'bezpłatne na zawsze',
+    'gratis selamanya',
+    'miễn phí mãi mãi',
+    '평생 무료',
+    '永久免费',
+    'ずっと完全無料',
+    'sonsuza kadar ücretsizdir',
+    'навсегда бесплатны',
+    'назавжди безкоштовні',
+    'हमेशा के लिए मुफ़्त',
+    'कायम मोफत',
+    'চিরকাল সম্পূর্ণ ফ্রি',
+  ];
+
+  for (const loc of locales) {
+    const fullPath = path.join(metaBase, loc, 'full_description.txt');
+    const txt = fs.readFileSync(fullPath, 'utf8');
+    const utf8Bytes = Buffer.byteLength(txt, 'utf8');
+    const utf16Units = Buffer.byteLength(txt, 'utf16le') / 2;
+    assert.ok(utf8Bytes <= 3900, `${loc} full_description.txt exceeds 3900 UTF-8 bytes (${utf8Bytes})`);
+    assert.ok(utf16Units <= 4000, `${loc} full_description.txt exceeds 4000 UTF-16 units (${utf16Units})`);
+
+    const withoutAuto = txt.replace(/Reprise 100%\s*automatique/gi, '');
+    assert.equal(
+      /(100\s*%|%\s*100|১০০%|१००%)/.test(withoutAuto),
+      false,
+      `${loc} full_description.txt must not contain 100% price/free claim`
+    );
+    const lower = txt.toLowerCase();
+    for (const phrase of forbiddenForever) {
+      assert.equal(lower.includes(phrase.toLowerCase()), false, `${loc} must not contain "${phrase}"`);
+    }
+  }
 });
