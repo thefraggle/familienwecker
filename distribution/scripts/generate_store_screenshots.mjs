@@ -106,7 +106,7 @@ export function rgbaPngToRgbPng(pngBuffer) {
     }
 
     const outRowOffset = y * dstStride;
-    outRaw[outRowOffset] = 0; // Filter 0 (None)
+    outRaw[outRowOffset] = 0;
     for (let px = 0; px < width; px += 1) {
       const s = px * 4;
       const d = outRowOffset + 1 + px * 3;
@@ -121,7 +121,7 @@ export function rgbaPngToRgbPng(pngBuffer) {
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
   ihdr[8] = 8;
-  ihdr[9] = 2; // 24-bit RGB
+  ihdr[9] = 2;
   ihdr[10] = 0;
   ihdr[11] = 0;
   ihdr[12] = 0;
@@ -218,7 +218,7 @@ async function createChromeRenderer() {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #07111F;
+    background: #06182E;
     font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Noto Sans', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'Noto Sans CJK KR', 'Noto Sans Devanagari', 'Noto Sans Bengali', sans-serif;
     -webkit-font-smoothing: antialiased;
   }
@@ -231,18 +231,27 @@ async function createChromeRenderer() {
   window.renderStage = async (html) => {
     const stage = document.getElementById('stage');
     stage.innerHTML = html;
-    const copy = stage.querySelector('.copy-block[data-max-h]');
-    if (copy) {
-      const maxH = Number(copy.dataset.maxH);
+    const copy = stage.querySelector('.copy-block');
+    const phone = stage.querySelector('.phone-wrap');
+    if (copy && phone) {
       const hEl = copy.querySelector('.headline');
       const sEl = copy.querySelector('.subtitle');
-      let scale = 1.0;
       const baseH = hEl ? parseFloat(getComputedStyle(hEl).fontSize) : 0;
       const baseS = sEl ? parseFloat(getComputedStyle(sEl).fontSize) : 0;
-      while (copy.scrollHeight > maxH && scale > 0.62) {
+      const isBottom = copy.classList.contains('bottom');
+      let scale = 1.0;
+      const hasEnoughGap = () => {
+        const cr = copy.getBoundingClientRect();
+        const pr = phone.getBoundingClientRect();
+        return isBottom ? (cr.top - pr.bottom) >= 24 : (pr.top - cr.bottom) >= 28;
+      };
+      while (!hasEnoughGap() && scale > 0.60) {
         scale -= 0.04;
         if (hEl) hEl.style.fontSize = (baseH * scale).toFixed(1) + 'px';
-        if (sEl) sEl.style.fontSize = (baseS * Math.max(0.76, scale)).toFixed(1) + 'px';
+        if (sEl) sEl.style.fontSize = (baseS * Math.max(0.72, scale)).toFixed(1) + 'px';
+      }
+      if (!hasEnoughGap()) {
+        throw new Error('Copy block overlaps phone frame after auto-fit');
       }
     }
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -407,44 +416,7 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
-function pandaSvg(sizePx = 220) {
-  return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="120" cy="212" rx="68" ry="12" fill="#0D0824" fill-opacity="0.28"/>
-    <circle cx="72" cy="54" r="24" fill="#1F244A"/>
-    <circle cx="72" cy="54" r="11" fill="#464E7A"/>
-    <circle cx="168" cy="54" r="24" fill="#1F244A"/>
-    <circle cx="168" cy="54" r="11" fill="#464E7A"/>
-    <path d="M55 102C40 86 38 66 49 58C60 50 74 63 81 84" fill="#1F244A"/>
-    <circle cx="54" cy="66" r="6" fill="#F6F8FF"/>
-    <circle cx="46" cy="74" r="3" fill="#F6F8FF"/>
-    <circle cx="53" cy="79" r="3" fill="#F6F8FF"/>
-    <circle cx="62" cy="76" r="3" fill="#F6F8FF"/>
-    <ellipse cx="120" cy="156" rx="58" ry="52" fill="#1F244A"/>
-    <ellipse cx="120" cy="154" rx="40" ry="38" fill="#FFFFFF"/>
-    <ellipse cx="120" cy="96" rx="58" ry="48" fill="#FFFFFF" stroke="#1F244A" stroke-width="6"/>
-    <ellipse cx="94" cy="94" rx="16" ry="19" transform="rotate(-14 94 94)" fill="#242952"/>
-    <ellipse cx="146" cy="94" rx="16" ry="19" transform="rotate(14 146 94)" fill="#242952"/>
-    <circle cx="96" cy="93" r="6.5" fill="#0B0F26"/>
-    <circle cx="144" cy="93" r="6.5" fill="#0B0F26"/>
-    <circle cx="99" cy="90" r="2.6" fill="#FFFFFF"/>
-    <circle cx="147" cy="90" r="2.6" fill="#FFFFFF"/>
-    <ellipse cx="76" cy="108" rx="8" ry="4.5" fill="#FFB0C2" fill-opacity="0.7"/>
-    <ellipse cx="164" cy="108" rx="8" ry="4.5" fill="#FFB0C2" fill-opacity="0.7"/>
-    <ellipse cx="120" cy="106" rx="8" ry="5.5" fill="#1F244A"/>
-    <path d="M111 115C114 121 126 121 129 115" stroke="#1F244A" stroke-width="4" stroke-linecap="round"/>
-    <path d="M115 117C116 124 124 124 125 117Z" fill="#FF6E8A"/>
-    <ellipse cx="70" cy="186" rx="18" ry="20" fill="#1F244A"/>
-    <ellipse cx="70" cy="186" rx="9" ry="10" fill="#FFFFFF"/>
-    <ellipse cx="170" cy="186" rx="18" ry="20" fill="#1F244A"/>
-    <ellipse cx="170" cy="186" rx="9" ry="10" fill="#FFFFFF"/>
-    <path d="M68 138L172 138L164 196L76 196Z" fill="#2297EC" stroke="#182252" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M150 138L172 138L164 196L116 196C136 178 148 158 150 138Z" fill="#114C9D" fill-opacity="0.45"/>
-    <circle cx="120" cy="167" r="9.5" fill="#FFFFFF"/>
-    <circle cx="124" cy="166" r="7.5" fill="#2297EC"/>
-    <rect x="64" y="194" width="112" height="8" rx="4" fill="#182252"/>
-    <ellipse cx="169" cy="162" rx="11" ry="13" fill="#1F244A"/>
-  </svg>`;
-}
+const PANDA_MASCOT_URL = pathToFileURL(path.join(REPO_ROOT, 'distribution', 'assets', 'icons', 'panda_mascot.png')).href;
 
 function commonStyles(isIos) {
   return `<style>
@@ -454,79 +426,81 @@ function commonStyles(isIos) {
       height: 100%;
       overflow: hidden;
       background:
-        radial-gradient(circle at 86% 84%, rgba(245, 163, 76, 0.92) 0%, rgba(224, 122, 46, 0.56) 28%, rgba(28, 49, 74, 0) 64%),
-        radial-gradient(circle at 18% 12%, rgba(44, 78, 118, 0.42) 0%, rgba(7, 17, 31, 0) 58%),
-        linear-gradient(155deg, #07111F 0%, #0D1E33 48%, #1C314A 100%);
+        radial-gradient(circle at 88% 82%, rgba(255, 225, 140, 0.96) 0%, rgba(249, 188, 100, 0.84) 26%, rgba(235, 150, 75, 0.56) 48%, rgba(16, 42, 70, 0) 74%),
+        radial-gradient(circle at 12% 72%, rgba(200, 109, 50, 0.52) 0%, rgba(16, 42, 70, 0) 54%),
+        linear-gradient(162deg, #06182E 0%, #102A46 38%, #21405C 62%, #C86D32 100%);
       color: #FFFFFF;
       display: flex;
       flex-direction: column;
-      align-items: center;
     }
     .copy-block {
       width: 100%;
-      padding: ${isIos ? '106px 84px 0 84px' : '74px 72px 0 72px'};
-      z-index: 2;
+      padding: ${isIos ? '122px 92px 0 92px' : '102px 80px 0 80px'};
+      z-index: 3;
     }
     .copy-block.bottom {
-      padding: ${isIos ? '0 84px 78px 84px' : '0 72px 54px 72px'};
+      padding: ${isIos ? '0 92px 86px 92px' : '0 80px 58px 80px'};
       margin-top: auto;
     }
     .headline {
-      font-size: ${isIos ? '94px' : '78px'};
-      line-height: 1.08;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      color: #FF8C42;
+      font-size: ${isIos ? '104px' : '88px'};
+      line-height: 1.14;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #FF9248;
       white-space: pre-line;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     }
     .subtitle {
-      margin-top: ${isIos ? '22px' : '16px'};
-      font-size: ${isIos ? '40px' : '34px'};
-      line-height: 1.32;
+      margin-top: ${isIos ? '24px' : '20px'};
+      font-size: ${isIos ? '48px' : '40px'};
+      line-height: 1.34;
       font-weight: 600;
-      color: rgba(243, 247, 251, 0.94);
+      color: rgba(246, 250, 255, 0.95);
+      white-space: pre-line;
+      max-width: ${isIos ? '1040px' : '880px'};
     }
     .phone-wrap {
       position: absolute;
+      z-index: 2;
       left: 50%;
       transform: translateX(-50%);
-      width: ${isIos ? '1008px' : '846px'};
-      height: ${isIos ? '2110px' : '1770px'};
-      border-radius: ${isIos ? '118px' : '84px'};
-      background: linear-gradient(145deg, #323740 0%, #15181E 50%, #242830 100%);
+      width: ${isIos ? '1064px' : '900px'};
+      height: ${isIos ? '2200px' : '1860px'};
+      border-radius: ${isIos ? '118px' : '86px'};
+      background: linear-gradient(145deg, #2E343D 0%, #14181F 55%, #232830 100%);
       padding: ${isIos ? '22px' : '18px'};
-      box-shadow: 0 42px 96px rgba(0, 0, 0, 0.62), 0 0 0 2px rgba(255, 255, 255, 0.1);
+      box-shadow: 0 40px 90px rgba(6, 16, 30, 0.48), 0 0 0 2px rgba(255, 255, 255, 0.14);
     }
     .phone-wrap.pos-bottom {
-      top: ${isIos ? '556px' : '426px'};
+      top: ${isIos ? '640px' : '506px'};
     }
     .phone-wrap.pos-top {
-      top: ${isIos ? '-260px' : '-205px'};
+      top: ${isIos ? '-265px' : '-210px'};
     }
     .phone-screen {
       width: 100%;
       height: 100%;
-      border-radius: ${isIos ? '96px' : '66px'};
-      background: #000000;
+      border-radius: ${isIos ? '96px' : '68px'};
+      background: #F0F4F8;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       position: relative;
-      color: #E8EDF2;
+      color: #080C11;
     }
     .phone-screen.ringing {
       background: linear-gradient(180deg, #2D1B69 0%, #6B3FA0 52%, #FFB347 100%);
+      color: #FFFFFF;
     }
     .status-bar {
-      height: ${isIos ? '92px' : '74px'};
-      padding: ${isIos ? '26px 52px 0 52px' : '18px 38px 0 38px'};
+      height: ${isIos ? '94px' : '76px'};
+      padding: ${isIos ? '28px 54px 0 54px' : '20px 42px 0 42px'};
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: ${isIos ? '27px' : '22px'};
       font-weight: 700;
-      color: #FFFFFF;
+      color: #080C11;
       position: relative;
       flex-shrink: 0;
     }
@@ -539,7 +513,6 @@ function commonStyles(isIos) {
       height: 54px;
       border-radius: 28px;
       background: #000000;
-      border: 1px solid rgba(255,255,255,0.08);
     }
     .punch-hole {
       position: absolute;
@@ -550,57 +523,59 @@ function commonStyles(isIos) {
       height: 28px;
       border-radius: 50%;
       background: #000000;
-      box-shadow: 0 0 0 2px #1C2026;
+      box-shadow: 0 0 0 2px rgba(120, 130, 145, 0.35);
     }
     .status-icons { display: flex; align-items: center; gap: 10px; }
     .app-body {
       flex: 1;
-      padding: ${isIos ? '14px 36px 40px 36px' : '10px 28px 32px 28px'};
+      padding: ${isIos ? '16px 36px 42px 36px' : '12px 30px 28px 30px'};
       display: flex;
       flex-direction: column;
-      gap: ${isIos ? '20px' : '15px'};
+      gap: ${isIos ? '20px' : '16px'};
     }
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 4px;
+      padding: 4px 2px;
     }
     .brand-title {
-      font-size: ${isIos ? '40px' : '33px'};
+      font-size: ${isIos ? '40px' : '34px'};
       font-weight: 800;
-      color: #FFFFFF;
+      color: #080C11;
       letter-spacing: -0.01em;
     }
-    .brand-title span { font-weight: 400; color: #E3EDF7; }
+    .brand-title span { font-weight: 400; color: #161F2A; }
     .screen-title {
-      font-size: ${isIos ? '34px' : '28px'};
+      font-size: ${isIos ? '34px' : '29px'};
       font-weight: 800;
-      color: #FFFFFF;
+      color: #080C11;
     }
     .icon-btn {
       width: ${isIos ? '64px' : '54px'};
       height: ${isIos ? '64px' : '54px'};
       border-radius: 50%;
-      background: #161F2A;
-      border: 1px solid rgba(141, 175, 200, 0.22);
+      background: #FFFFFF;
+      border: 1px solid rgba(78, 101, 124, 0.22);
+      box-shadow: 0 3px 10px rgba(8, 12, 17, 0.06);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #E3EDF7;
+      color: #161F2A;
       font-size: ${isIos ? '28px' : '24px'};
     }
     .card {
-      background: #161F2A;
-      border: 1px solid rgba(141, 175, 200, 0.2);
-      border-radius: ${isIos ? '32px' : '26px'};
-      padding: ${isIos ? '24px 26px' : '18px 22px'};
+      background: #FFFFFF;
+      border: 1px solid rgba(78, 101, 124, 0.22);
+      box-shadow: 0 3px 10px rgba(8, 12, 17, 0.06);
+      border-radius: ${isIos ? '30px' : '26px'};
+      padding: ${isIos ? '24px 26px' : '19px 22px'};
     }
-    .card-soft {
-      background: rgba(22, 31, 42, 0.85);
-      border: 1px solid rgba(141, 175, 200, 0.18);
+    .card-muted {
+      background: #E8F0F8;
+      border: 1px solid rgba(78, 101, 124, 0.20);
       border-radius: ${isIos ? '24px' : '20px'};
-      padding: ${isIos ? '20px 22px' : '15px 18px'};
+      padding: ${isIos ? '18px 22px' : '15px 18px'};
     }
     .row-between {
       display: flex;
@@ -608,28 +583,28 @@ function commonStyles(isIos) {
       justify-content: space-between;
       gap: 14px;
     }
-    .row { display: flex; align-items: center; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 10px; }
     .section-h {
-      font-size: ${isIos ? '33px' : '27px'};
+      font-size: ${isIos ? '34px' : '29px'};
       font-weight: 900;
-      color: #FFFFFF;
-      margin-top: 4px;
+      color: #080C11;
+      margin-top: 2px;
     }
     .card-title {
-      font-size: ${isIos ? '31px' : '25px'};
+      font-size: ${isIos ? '30px' : '25px'};
       font-weight: 800;
-      color: #FFFFFF;
+      color: #080C11;
     }
     .card-sub {
       font-size: ${isIos ? '23px' : '19px'};
-      color: #B9CBE0;
-      margin-top: 4px;
+      color: #3B4C5E;
+      margin-top: 3px;
     }
     .toggle {
-      width: ${isIos ? '86px' : '74px'};
-      height: ${isIos ? '50px' : '42px'};
+      width: ${isIos ? '86px' : '76px'};
+      height: ${isIos ? '50px' : '44px'};
       border-radius: 999px;
-      background: #52B788;
+      background: #2E7D52;
       padding: 4px;
       display: flex;
       justify-content: flex-end;
@@ -637,91 +612,87 @@ function commonStyles(isIos) {
       flex-shrink: 0;
     }
     .toggle.off {
-      background: #303E4E;
+      background: #CBD5E1;
       justify-content: flex-start;
     }
     .toggle-knob {
-      width: ${isIos ? '42px' : '34px'};
-      height: ${isIos ? '42px' : '34px'};
+      width: ${isIos ? '42px' : '36px'};
+      height: ${isIos ? '42px' : '36px'};
       border-radius: 50%;
       background: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
     }
-    .day-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .day-row { display: flex; justify-content: space-between; gap: 10px; }
     .day-pill {
       flex: 1;
-      height: ${isIos ? '68px' : '56px'};
+      height: ${isIos ? '68px' : '58px'};
       border-radius: 50%;
-      background: #121A24;
-      border: 1px solid rgba(141,175,200,0.18);
+      background: #E2EAF2;
+      border: 1px solid rgba(78, 101, 124, 0.20);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: ${isIos ? '22px' : '18px'};
+      font-size: ${isIos ? '22px' : '19px'};
       font-weight: 800;
-      color: #9FB5CC;
+      color: #3B4C5E;
     }
     .day-pill.active {
-      background: #E3EDF7;
-      color: #080C11;
-      border-color: #E3EDF7;
+      background: #161F2A;
+      color: #FFFFFF;
+      border-color: #161F2A;
     }
     .day-chip-row { display: flex; gap: 8px; }
     .day-chip {
       flex: 1;
-      height: ${isIos ? '56px' : '46px'};
+      height: ${isIos ? '54px' : '46px'};
       border-radius: 14px;
-      background: #121A24;
-      border: 1px solid rgba(141,175,200,0.22);
+      background: #E8F0F8;
+      border: 1px solid rgba(78, 101, 124, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: ${isIos ? '21px' : '17px'};
       font-weight: 700;
-      color: #9FB5CC;
+      color: #3B4C5E;
     }
     .day-chip.active {
-      background: #E3EDF7;
-      color: #080C11;
-      border-color: #E3EDF7;
+      background: #161F2A;
+      color: #FFFFFF;
+      border-color: #161F2A;
     }
     .slot-card {
-      background: #141D28;
-      border: 1px solid rgba(141,175,200,0.2);
+      background: #FFFFFF;
+      border: 1px solid rgba(78, 101, 124, 0.22);
+      box-shadow: 0 3px 10px rgba(8, 12, 17, 0.06);
       border-radius: ${isIos ? '24px' : '20px'};
-      padding: ${isIos ? '18px 22px' : '14px 18px'};
+      padding: ${isIos ? '20px 24px' : '16px 20px'};
     }
     .slot-card.me {
-      background: rgba(227, 237, 247, 0.1);
-      border: 1.5px solid rgba(227, 237, 247, 0.45);
+      background: #EBF1F7;
+      border: 1.5px solid rgba(22, 31, 42, 0.30);
     }
-    .slot-time {
-      font-size: ${isIos ? '27px' : '22px'};
-      font-weight: 800;
-      color: #FFFFFF;
+    .slot-line {
+      margin-top: 6px;
+      font-size: ${isIos ? '23px' : '19px'};
+      font-weight: 600;
+      color: #3B4C5E;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .you-badge {
       padding: 3px 10px;
       border-radius: 8px;
-      background: rgba(227, 237, 247, 0.16);
-      color: #E3EDF7;
-      font-size: ${isIos ? '19px' : '15px'};
+      background: rgba(22, 31, 42, 0.10);
+      color: #161F2A;
+      font-size: ${isIos ? '19px' : '16px'};
       font-weight: 800;
-    }
-    .slot-meta {
-      margin-top: 6px;
-      font-size: ${isIos ? '22px' : '18px'};
-      color: #B9CBE0;
     }
     .buffer-line {
       display: flex;
       align-items: center;
       gap: 10px;
-      color: #7E96AE;
+      color: #4E657C;
       font-size: ${isIos ? '19px' : '16px'};
       font-weight: 700;
       padding: 0 8px;
@@ -730,14 +701,14 @@ function commonStyles(isIos) {
       content: '';
       flex: 1;
       height: 1px;
-      background: rgba(141,175,200,0.2);
+      background: rgba(78, 101, 124, 0.22);
     }
     .primary-btn {
       width: 100%;
       height: ${isIos ? '76px' : '64px'};
-      border-radius: 18px;
-      background: #E3EDF7;
-      color: #080C11;
+      border-radius: 16px;
+      background: #161F2A;
+      color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -748,28 +719,44 @@ function commonStyles(isIos) {
     .mint-btn {
       width: 100%;
       height: ${isIos ? '76px' : '64px'};
-      border-radius: 18px;
-      background: #52B788;
-      color: #082918;
+      border-radius: 16px;
+      background: #CCEEDB;
+      color: #0A2E1A;
+      border: 1px solid rgba(46, 125, 82, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       font-size: ${isIos ? '26px' : '21px'};
-      font-weight: 900;
+      font-weight: 800;
     }
     .outline-btn {
-      padding: 12px 18px;
+      width: 100%;
+      height: ${isIos ? '68px' : '56px'};
       border-radius: 14px;
-      border: 1px solid rgba(141,175,200,0.38);
-      color: #E3EDF7;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(78, 101, 124, 0.35);
+      color: #161F2A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: ${isIos ? '24px' : '20px'};
+      font-weight: 700;
+    }
+    .outline-pill {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(78, 101, 124, 0.35);
+      color: #161F2A;
       font-size: ${isIos ? '21px' : '17px'};
       font-weight: 700;
       white-space: nowrap;
+      background: #FFFFFF;
     }
     .avatar {
-      width: ${isIos ? '64px' : '52px'};
-      height: ${isIos ? '64px' : '52px'};
+      width: ${isIos ? '64px' : '54px'};
+      height: ${isIos ? '64px' : '54px'};
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -779,31 +766,17 @@ function commonStyles(isIos) {
       font-size: ${isIos ? '24px' : '20px'};
       flex-shrink: 0;
     }
-    .pill-chip {
-      padding: 10px 16px;
-      border-radius: 14px;
-      border: 1px solid rgba(141,175,200,0.3);
-      background: #101822;
-      color: #E3EDF7;
-      font-size: ${isIos ? '21px' : '17px'};
-      font-weight: 700;
-      text-align: center;
-    }
-    .pill-chip.accent {
-      background: #E3EDF7;
-      color: #080C11;
-      border-color: #E3EDF7;
-    }
     .divider {
       height: 1px;
-      background: rgba(141, 175, 200, 0.16);
-      margin: ${isIos ? '14px 0' : '10px 0'};
+      background: rgba(78, 101, 124, 0.16);
+      margin: ${isIos ? '12px 0' : '9px 0'};
     }
     .time-pill {
       padding: 8px 18px;
       border-radius: 999px;
-      background: #233040;
-      color: #FFFFFF;
+      background: #E8F0F8;
+      color: #080C11;
+      border: 1px solid rgba(78, 101, 124, 0.22);
       font-size: ${isIos ? '24px' : '20px'};
       font-weight: 800;
     }
@@ -812,30 +785,109 @@ function commonStyles(isIos) {
       width: ${isIos ? '46px' : '38px'};
       height: ${isIos ? '46px' : '38px'};
       border-radius: 50%;
-      background: #E3EDF7;
-      color: #080C11;
+      background: #E8F0F8;
+      color: #161F2A;
+      border: 1px solid rgba(78, 101, 124, 0.25);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
       font-size: ${isIos ? '26px' : '22px'};
     }
-    .home-pill {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: ${isIos ? '320px' : '240px'};
-      height: 6px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.85);
+    .push-banner {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(78, 101, 124, 0.25);
+      box-shadow: 0 12px 28px rgba(8, 12, 17, 0.14);
+      border-radius: ${isIos ? '28px' : '24px'};
+      padding: ${isIos ? '18px 22px' : '15px 18px'};
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-    .home-pill.dark { background: rgba(15, 21, 28, 0.75); }
+    .push-icon {
+      width: ${isIos ? '56px' : '46px'};
+      height: ${isIos ? '56px' : '46px'};
+      border-radius: 14px;
+      background: #161F2A;
+      color: #FF9248;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: ${isIos ? '28px' : '23px'};
+      flex-shrink: 0;
+    }
+    .seg-row {
+      display: flex;
+      background: #E8F0F8;
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .seg-item {
+      flex: 1;
+      text-align: center;
+      padding: ${isIos ? '11px 8px' : '9px 6px'};
+      border-radius: 10px;
+      font-size: ${isIos ? '21px' : '17px'};
+      font-weight: 700;
+      color: #3B4C5E;
+    }
+    .seg-item.active {
+      background: #FFFFFF;
+      color: #080C11;
+      box-shadow: 0 2px 6px rgba(8, 12, 17, 0.10);
+    }
+    .fab-stack {
+      position: absolute;
+      right: ${isIos ? '40px' : '32px'};
+      bottom: ${isIos ? '620px' : '500px'};
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .bottom-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46%;
+      background: linear-gradient(180deg, rgba(6, 24, 46, 0) 0%, rgba(6, 24, 46, 0.78) 56%, rgba(6, 24, 46, 0.92) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .fab-small {
+      width: ${isIos ? '64px' : '54px'};
+      height: ${isIos ? '64px' : '54px'};
+      border-radius: 16px;
+      background: #CCEEDB;
+      color: #0A2E1A;
+      box-shadow: 0 6px 16px rgba(8, 12, 17, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: ${isIos ? '26px' : '22px'};
+      font-weight: 800;
+    }
+    .fab-main {
+      width: ${isIos ? '82px' : '68px'};
+      height: ${isIos ? '82px' : '68px'};
+      border-radius: 20px;
+      background: #161F2A;
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(8, 12, 17, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: ${isIos ? '40px' : '34px'};
+      font-weight: 600;
+    }
   </style>`;
 }
 
-function statusBarHtml(isIos, darkText = false) {
-  const col = darkText ? '#0F151C' : '#FFFFFF';
+function statusBarHtml(isIos, lightText = false) {
+  const col = lightText ? '#FFFFFF' : '#080C11';
   return `<div class="status-bar" style="color:${col}">
     <span>${isIos ? '9:41' : '07:00'}</span>
     ${isIos ? '<div class="dynamic-island"></div>' : '<div class="punch-hole"></div>'}
@@ -852,10 +904,10 @@ function renderSlideScreen(slideIndex, ctx) {
   const min5 = fmt('minutes_suffix', 5);
   const min15 = fmt('minutes_suffix', 15);
   const min20 = fmt('minutes_suffix', 20);
-  const min25 = fmt('minutes_suffix', 25);
+  const appShort = s.app_name_short || 'Familienwecker';
 
   if (slideIndex === 0) {
-    // Slide 1: 4-Personen-Timeline
+    // Slide 1: Echte 3-zeilige 4-Personen-Timeline (füllt Screen komplett ohne Leerfläche)
     const slots = [
       { time: '06:30', name: mMom, bath: '06:30', bathEnd: '06:45', leave: '07:50', me: false },
       { time: '06:45', name: mDad, bath: '06:45', bathEnd: '07:05', leave: '08:00', me: true },
@@ -865,7 +917,7 @@ function renderSlideScreen(slideIndex, ctx) {
     return `${statusBarHtml(isIos)}
       <div class="app-body">
         <div class="top-bar">
-          <div class="brand-title">FamWake <span>${esc(s.app_name_short || 'Familienwecker')}</span></div>
+          <div class="brand-title">FamWake <span>${esc(appShort)}</span></div>
           <div class="icon-btn">⚙</div>
         </div>
         <div class="card">
@@ -881,31 +933,31 @@ function renderSlideScreen(slideIndex, ctx) {
         <div class="day-row">
           ${weekdays.map((d, i) => `<div class="day-pill ${i === 0 ? 'active' : ''}">${esc(d)}</div>`).join('')}
         </div>
-        <div class="card-soft">
-          <div style="font-weight:800;font-size:${isIos ? '25px' : '21px'}">✓ ${esc(s.main_optimal_plan)}</div>
-          <div class="card-sub" style="margin-top:4px">${esc(getLocalizedLongDate(baseLang, 2026, 12, 14))}</div>
-          <div style="margin-top:8px;font-size:${isIos ? '24px' : '19px'};font-weight:700;color:#E3EDF7">${esc(fmt('main_shared_breakfast', '07:35'))}</div>
+        <div class="card">
+          <div style="font-size:${isIos ? '26px' : '22px'};font-weight:800">✓ ${esc(s.main_optimal_plan)}</div>
+          <div style="font-size:${isIos ? '22px' : '19px'};color:#161F2A;font-weight:600;margin-top:4px">${esc(getLocalizedLongDate(baseLang, 2026, 12, 14))}</div>
+          <div style="font-size:${isIos ? '24px' : '20px'};font-weight:700;margin-top:8px">${esc(fmt('main_shared_breakfast', '07:35'))}</div>
         </div>
         ${slots.map((sl, idx) => `
           <div class="slot-card ${sl.me ? 'me' : ''}">
             <div class="row-between">
               <div class="row">
-                <span style="color:#FF8C42;font-size:${isIos ? '24px' : '20px'}">⏰</span>
-                <span class="slot-time">${sl.time} – ${esc(sl.name)}</span>
+                <span style="color:#E07628;font-size:${isIos ? '24px' : '21px'}">⏰</span>
+                <span style="font-size:${isIos ? '27px' : '23px'};font-weight:800">${sl.time} – ${esc(sl.name)}</span>
                 ${sl.me ? `<span class="you-badge">${esc(s.schedule_you_badge)}</span>` : ''}
               </div>
-              <span style="color:#7E96AE">≡</span>
+              <span style="color:#4E657C;font-size:${isIos ? '25px' : '21px'}">≡</span>
             </div>
-            <div class="slot-meta">🛁 ${esc(fmt('main_schedule_bathroom', sl.bath, sl.bathEnd))} · 🏃 ${esc(fmt('main_schedule_leave', sl.leave))}</div>
+            <div class="slot-line">🛁 ${esc(fmt('main_schedule_bathroom', sl.bath, sl.bathEnd))}</div>
+            <div class="slot-line">🏃 ${esc(fmt('main_schedule_leave', sl.leave))}</div>
           </div>
-          ${idx < slots.length - 1 ? `<div class="buffer-line">${esc(fmt('buffer_between_display', 5))}</div>` : ''}
+          ${idx < slots.length - 1 ? `<div class="buffer-line">⏱ ${esc(fmt('buffer_between_display', 5))}</div>` : ''}
         `).join('')}
-      </div>
-      <div class="home-pill"></div>`;
+      </div>`;
   }
 
   if (slideIndex === 1) {
-    // Slide 2: Weckfenster, Baddauer & Tage kopieren (Mo-Fr)
+    // Slide 2: Echte AddMemberScreen / DayProfileCard (inkl. Einfacher Modus, ohne erfundene Chips)
     return `${statusBarHtml(isIos)}
       <div class="app-body">
         <div class="top-bar">
@@ -914,9 +966,9 @@ function renderSlideScreen(slideIndex, ctx) {
             <div class="screen-title">${esc(s.add_member_title_edit)}</div>
           </div>
         </div>
-        <div class="card-soft" style="border-color:rgba(141,175,200,0.4)">
-          <div style="font-size:${isIos ? '19px' : '15px'};color:#9FB5CC">${esc(s.add_member_name_label)}</div>
-          <div style="font-size:${isIos ? '29px' : '24px'};font-weight:800;margin-top:4px">${esc(mDad)}</div>
+        <div class="card" style="padding:${isIos ? '18px 22px' : '14px 18px'}">
+          <div style="font-size:${isIos ? '19px' : '15px'};color:#4E657C;font-weight:600">${esc(s.add_member_name_label)}</div>
+          <div style="font-size:${isIos ? '28px' : '23px'};font-weight:800;margin-top:3px">${esc(mDad)}</div>
         </div>
         <div style="font-size:${isIos ? '25px' : '21px'};font-weight:800">${esc(s.add_member_day_profiles_title)}</div>
         <div class="day-chip-row">
@@ -932,6 +984,14 @@ function renderSlideScreen(slideIndex, ctx) {
           </div>
           <div class="divider" style="margin:2px 0"></div>
           <div class="row-between">
+            <div style="flex:1">
+              <div style="font-size:${isIos ? '24px' : '20px'};font-weight:700">${esc(s.simple_mode_title)}</div>
+              <div style="font-size:${isIos ? '19px' : '16px'};color:#3B4C5E;margin-top:2px">${esc(s.simple_mode_desc)}</div>
+            </div>
+            <div class="toggle off"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="divider" style="margin:2px 0"></div>
+          <div class="row-between">
             <span style="font-size:${isIos ? '24px' : '20px'};font-weight:600">⏰ ${esc(s.add_member_earliest_wake)}</span>
             <span class="time-pill">06:30</span>
           </div>
@@ -943,7 +1003,7 @@ function renderSlideScreen(slideIndex, ctx) {
             <span style="font-size:${isIos ? '24px' : '20px'};font-weight:600">🛁 ${esc(s.add_member_bathroom_duration)}</span>
             <div class="stepper">
               <span class="step-btn">−</span>
-              <span style="font-size:${isIos ? '25px' : '20px'};font-weight:800">${esc(min15)}</span>
+              <span style="font-size:${isIos ? '24px' : '20px'};font-weight:800">${esc(min15)}</span>
               <span class="step-btn">+</span>
             </div>
           </div>
@@ -951,7 +1011,7 @@ function renderSlideScreen(slideIndex, ctx) {
             <span style="font-size:${isIos ? '24px' : '20px'};font-weight:600">⏱ ${esc(s.buffer_after_bath)}</span>
             <div class="stepper">
               <span class="step-btn">−</span>
-              <span style="font-size:${isIos ? '25px' : '20px'};font-weight:800">${esc(min5)}</span>
+              <span style="font-size:${isIos ? '24px' : '20px'};font-weight:800">${esc(min5)}</span>
               <span class="step-btn">+</span>
             </div>
           </div>
@@ -964,33 +1024,34 @@ function renderSlideScreen(slideIndex, ctx) {
             <div class="toggle"><div class="toggle-knob"></div></div>
           </div>
           <div class="divider" style="margin:2px 0"></div>
-          <div class="outline-btn" style="text-align:center">📋 ${esc(fmt('add_member_copy_to_days', copy.mondayLabel))}</div>
-          <div class="day-chip-row">
-            <div class="pill-chip accent" style="flex:1">${esc(copy.workdaysChip)}</div>
-            <div class="pill-chip" style="flex:1">${esc(copy.weekendChip)}</div>
-            <div class="pill-chip" style="flex:1">${esc(copy.allDaysChip)}</div>
-          </div>
+          <div class="outline-btn">📋 ${esc(fmt('add_member_copy_to_days', copy.mondayLabel))}</div>
         </div>
         <div class="primary-btn">${esc(s.add_member_submit)}</div>
-      </div>
-      <div class="home-pill"></div>`;
+      </div>`;
   }
 
   if (slideIndex === 2) {
-    // Slide 3: Morgen-Check-In & Bad-Freigabe
+    // Slide 3: Echtes Morgen-Dashboard mit System-Push-Notification & einzelnem "Bad ist frei!"-Button
     const cards = [
-      { name: mMom, status: `${s.main_member_alarm_on} ☀️`, bath: min15 },
-      { name: mDad, status: `${s.main_member_alarm_on} ☀️`, bath: min20 },
-      { name: mLeo, status: s.main_member_alarm_on, bath: min15 },
-      { name: mMia, status: s.main_member_alarm_on, bath: min15 },
+      { name: mMom, status: `${s.main_member_alarm_on} ☀️` },
+      { name: mDad, status: s.main_member_alarm_on },
+      { name: mLeo, status: s.main_member_alarm_on },
+      { name: mMia, status: s.main_member_alarm_on },
     ];
     return `${statusBarHtml(isIos)}
       <div class="app-body">
+        <div class="push-banner">
+          <div class="push-icon">🚿</div>
+          <div style="flex:1">
+            <div style="font-size:${isIos ? '24px' : '20px'};font-weight:800;color:#080C11">${esc(s.notif_bathroom_free_title)}</div>
+            <div style="font-size:${isIos ? '21px' : '17px'};color:#3B4C5E;margin-top:2px">${esc(fmt('notif_bathroom_free_body_arg', mMom))}</div>
+          </div>
+        </div>
         <div class="top-bar">
-          <div class="brand-title">FamWake <span>${esc(s.app_name_short || 'Familienwecker')}</span></div>
+          <div class="brand-title">FamWake <span>${esc(appShort)}</span></div>
           <div class="icon-btn">⚙</div>
         </div>
-        <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="display:flex;flex-direction:column;gap:16px">
           <div class="row-between">
             <div>
               <div class="card-title">${esc(s.main_alarm_enabled)}</div>
@@ -998,88 +1059,88 @@ function renderSlideScreen(slideIndex, ctx) {
             </div>
             <div class="toggle"><div class="toggle-knob"></div></div>
           </div>
-          <div class="primary-btn">☀️ ${esc(s.awake_today_desc)}</div>
           <div class="mint-btn">${esc(s.bathroom_free_button)}</div>
-          <div class="card-soft" style="border-color:rgba(82,183,136,0.45);background:rgba(82,183,136,0.14)">
-            <div style="font-size:${isIos ? '23px' : '19px'};font-weight:700;color:#8CE0B4">✓ ${esc(fmt('notif_bathroom_free_body_arg', mMom))}</div>
-          </div>
         </div>
         <div class="section-h">${esc(s.main_family_members)}</div>
-        <div class="card-soft row-between">
+        <div class="card row-between" style="padding:${isIos ? '18px 24px' : '14px 20px'}">
           <span style="font-size:${isIos ? '24px' : '20px'};font-weight:700">⏱ ${esc(s.buffer_after_bath)}</span>
-          <span class="time-pill">${esc(min5)}</span>
+          <div class="stepper">
+            <span class="step-btn">−</span>
+            <span style="font-size:${isIos ? '24px' : '20px'};font-weight:800">${esc(min5)}</span>
+            <span class="step-btn">+</span>
+          </div>
         </div>
         ${cards.map((c) => `
-          <div class="card-soft row-between">
+          <div class="card row-between" style="padding:${isIos ? '18px 24px' : '14px 20px'}">
             <div class="row">
               <div class="avatar" style="background:${avatarColorForName(c.name)}">${esc(initialsForName(c.name))}</div>
               <div>
-                <div style="font-size:${isIos ? '26px' : '21px'};font-weight:800">${esc(c.name)}</div>
-                <div style="font-size:${isIos ? '21px' : '17px'};color:#8CE0B4;font-weight:700">${esc(c.status)} · 🛁 ${esc(c.bath)}</div>
+                <div style="font-size:${isIos ? '26px' : '22px'};font-weight:800">${esc(c.name)}</div>
+                <div style="font-size:${isIos ? '21px' : '17px'};color:#2E7D52;font-weight:700">${esc(c.status)}</div>
               </div>
             </div>
-            <span style="color:#9FB5CC;font-size:${isIos ? '24px' : '20px'}">✎</span>
+            <span style="color:#4E657C;font-size:${isIos ? '24px' : '20px'}">✎</span>
           </div>
         `).join('')}
-      </div>
-      <div class="home-pill"></div>`;
+      </div>`;
   }
 
   if (slideIndex === 3) {
-    // Slide 4: Aktiver Urlaubsmodus
+    // Slide 4: Echter MainScreen im aktiven Urlaubsmodus (ohne doppelte Einstellungs-Karte)
     const vacEnd = getLocalizedShortDate(baseLang, 2026, 12, 27);
     const firstAlarm = getLocalizedLongDate(baseLang, 2026, 12, 28);
     return `${statusBarHtml(isIos)}
       <div class="app-body">
         <div class="top-bar">
-          <div class="brand-title">FamWake <span>${esc(s.app_name_short || 'Familienwecker')}</span></div>
+          <div class="brand-title">FamWake <span>${esc(appShort)}</span></div>
           <div class="icon-btn">⚙</div>
         </div>
-        <div class="card" style="border-color:rgba(255,140,66,0.45)">
+        <div class="card">
           <div class="row-between">
             <div class="row">
               <span style="font-size:${isIos ? '34px' : '28px'}">🌴</span>
               <span class="card-title">${esc(s.vacation_mode_banner_title)}</span>
             </div>
-            <span class="outline-btn">${esc(s.vacation_mode_end_button)}</span>
+            <span class="outline-pill">${esc(s.vacation_mode_end_button)}</span>
           </div>
           <div class="divider"></div>
-          <div style="font-size:${isIos ? '25px' : '20px'};font-weight:600">${esc(fmt('vacation_mode_last_day_off', vacEnd))}</div>
-          <div style="font-size:${isIos ? '25px' : '20px'};font-weight:800;color:#FF8C42;margin-top:8px">${esc(fmt('vacation_mode_first_alarm', firstAlarm))}</div>
+          <div style="font-size:${isIos ? '24px' : '20px'};font-weight:600;color:#080C11">${esc(fmt('vacation_mode_last_day_off', vacEnd))}</div>
+          <div style="font-size:${isIos ? '24px' : '20px'};font-weight:800;color:#E07628;margin-top:8px">${esc(fmt('vacation_mode_first_alarm', firstAlarm))}</div>
         </div>
-        <div class="card">
-          <div class="row-between">
-            <div class="row">
-              <span style="font-size:${isIos ? '28px' : '23px'}">🌴</span>
-              <span class="card-title">${esc(s.vacation_mode_title)}</span>
-            </div>
-            <span class="you-badge" style="background:rgba(82,183,136,0.2);color:#8CE0B4">${esc(s.vacation_mode_active_badge)}</span>
-          </div>
-          <div class="card-sub" style="margin-top:8px">${esc(s.vacation_mode_duration_subtitle)}</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
-            <div class="pill-chip accent">${esc(s.vacation_mode_preset_1week)}</div>
-            <div class="pill-chip">${esc(s.vacation_mode_preset_2weeks)}</div>
-            <div class="pill-chip">${esc(s.vacation_mode_preset_month_end)}</div>
-            <div class="pill-chip">${esc(s.vacation_mode_select_custom_date)}</div>
-          </div>
+        <div class="section-h">${esc(s.main_current_schedule)}</div>
+        <div class="day-row">
+          ${weekdays.map((d) => `<div class="day-pill">${esc(d)}</div>`).join('')}
         </div>
-        <div class="card-soft" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px">
-          <svg width="${isIos ? '150' : '124'}" height="${isIos ? '150' : '124'}" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="52" fill="#1E3552"/>
-            <path d="M72 28C54 32 42 48 44 68C46 84 58 95 75 97C56 102 36 89 32 69C28 46 46 26 72 28Z" fill="#FFD166"/>
-            <circle cx="84" cy="40" r="3" fill="#FFF3C4"/>
-            <circle cx="94" cy="62" r="2.2" fill="#FFF3C4"/>
-            <circle cx="38" cy="36" r="2.2" fill="#FFF3C4"/>
+        <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:${isIos ? '46px 32px' : '36px 26px'}">
+          <svg width="${isIos ? '220' : '180'}" height="${isIos ? '220' : '180'}" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="78" fill="#1E3552"/>
+            <path d="M104 42C78 48 61 72 64 98C67 120 84 137 108 140C80 147 52 128 46 100C40 68 65 40 104 42Z" fill="#FFC933"/>
+            <ellipse cx="106" cy="112" rx="46" ry="22" fill="#FFFFFF"/>
+            <circle cx="88" cy="100" r="22" fill="#FFFFFF"/>
+            <circle cx="122" cy="102" r="20" fill="#FFFFFF"/>
+            <circle cx="136" cy="56" r="3.5" fill="#FFF3C4"/>
+            <circle cx="52" cy="58" r="2.8" fill="#FFF3C4"/>
+            <circle cx="144" cy="84" r="2.5" fill="#FFF3C4"/>
           </svg>
-          <div style="font-size:${isIos ? '28px' : '23px'};font-weight:800;margin-top:16px">${esc(s.empty_schedule_title)}</div>
-          <div class="card-sub" style="max-width:90%">${esc(s.empty_schedule_description)}</div>
+          <div style="font-size:${isIos ? '30px' : '25px'};font-weight:800;margin-top:18px;color:#080C11">${esc(s.empty_schedule_title)}</div>
+          <div class="card-sub" style="max-width:92%;margin-top:8px">${esc(s.empty_schedule_description)}</div>
         </div>
-      </div>
-      <div class="home-pill"></div>`;
+        <div class="section-h">${esc(s.main_family_members)}</div>
+        <div class="card row-between" style="padding:${isIos ? '18px 24px' : '14px 20px'}">
+          <div class="row">
+            <div class="avatar" style="background:${avatarColorForName(mDad)}">${esc(initialsForName(mDad))}</div>
+            <div>
+              <div style="font-size:${isIos ? '25px' : '21px'};font-weight:800">${esc(mDad)}</div>
+              <div style="font-size:${isIos ? '20px' : '17px'};color:#3B4C5E;font-weight:600">${esc(s.member_status_paused)}</div>
+            </div>
+          </div>
+          <span style="color:#4E657C">✎</span>
+        </div>
+      </div>`;
   }
 
   if (slideIndex === 4) {
-    // Slide 5: Familien-Einladung mit lokalisiertem Familiennamen
+    // Slide 5: Echte Einstellungen (Mein Profil + Familie & Konto mit lokalisiertem Familiennamen)
     return `${statusBarHtml(isIos)}
       <div class="app-body">
         <div class="top-bar">
@@ -1094,116 +1155,115 @@ function renderSlideScreen(slideIndex, ctx) {
             <span class="card-title">${esc(s.settings_profile_title)}</span>
           </div>
           <div class="card-sub" style="margin-top:6px">${esc(s.settings_profile_desc)}</div>
-          <div class="card-soft row-between" style="margin-top:14px">
+          <div class="card-muted row-between" style="margin-top:14px">
             <span style="font-size:${isIos ? '25px' : '21px'};font-weight:700">${esc(mDad)}</span>
-            <span style="color:#9FB5CC">👤</span>
+            <span style="color:#4E657C">👤</span>
           </div>
           <div class="divider"></div>
-          <div style="font-size:${isIos ? '21px' : '17px'};color:#9FB5CC">${esc(s.settings_alarm_title)}</div>
-          <div class="card-soft row-between" style="margin-top:8px">
+          <div style="font-size:${isIos ? '20px' : '17px'};color:#3B4C5E;font-weight:600">${esc(s.settings_alarm_title)}</div>
+          <div class="card-muted row-between" style="margin-top:8px">
             <span style="font-size:${isIos ? '24px' : '20px'};font-weight:600">${esc(fmt('settings_alarm_select', s.settings_alarm_default))}</span>
-            <span style="color:#9FB5CC">🔊</span>
+            <span style="color:#4E657C">🔊</span>
+          </div>
+          <div class="divider"></div>
+          <div class="row-between">
+            <div>
+              <div style="font-size:${isIos ? '24px' : '20px'};font-weight:700">${esc(s.settings_gentle_wake_title)}</div>
+              <div class="card-sub">${esc(s.settings_gentle_wake_desc)}</div>
+            </div>
+            <div class="toggle"><div class="toggle-knob"></div></div>
           </div>
         </div>
-        <div class="card" style="border-color:rgba(227,237,247,0.35)">
+        <div class="card">
           <div class="row">
             <span style="font-size:${isIos ? '26px' : '22px'}">👨‍👩‍👧‍👦</span>
             <span class="card-title">${esc(s.settings_account_title)}</span>
           </div>
-          <div class="card-sub" style="margin-top:10px;font-size:${isIos ? '24px' : '20px'};color:#E3EDF7">${esc(fmt('settings_join_code', copy.familyName))}</div>
-          <div style="text-align:center;font-size:${isIos ? '52px' : '42px'};font-weight:900;letter-spacing:0.06em;color:#E3EDF7;margin:18px 0">FW-482-FAM</div>
+          <div class="card-sub" style="margin-top:12px;font-size:${isIos ? '24px' : '20px'};color:#080C11">${esc(fmt('settings_join_code', copy.familyName))}</div>
+          <div style="text-align:center;font-size:${isIos ? '50px' : '42px'};font-weight:900;letter-spacing:0.06em;color:#161F2A;margin:16px 0">FW-482-FAM</div>
           <div class="primary-btn">👥 ${esc(s.settings_share_code)}</div>
+          <div style="margin-top:12px" class="outline-btn">↪ ${esc(s.settings_leave_family)}</div>
         </div>
-        <div class="card row-between">
-          <div>
-            <div style="font-size:${isIos ? '25px' : '21px'};font-weight:800">${esc(s.settings_gentle_wake_title)}</div>
-            <div class="card-sub">${esc(s.settings_gentle_wake_desc)}</div>
-          </div>
-          <div class="toggle"><div class="toggle-knob"></div></div>
-        </div>
-      </div>
-      <div class="home-pill"></div>`;
+      </div>`;
   }
 
   if (slideIndex === 5) {
-    // Slide 6: Persönlicher Panda-Weckruf (Phone oben, Text unten, Panda komplett sichtbar)
+    // Slide 6: Echter RingingScreen mit großem Original-Panda (panda_mascot.png)
     const msg = ctx.arrays.ringing_messages?.[0] || '';
     const snoozeTxt = fmt('snooze_counter', 1, 3);
-    return `${statusBarHtml(isIos)}
-      <div class="app-body" style="justify-content:flex-end;padding-bottom:${isIos ? '64px' : '48px'};gap:${isIos ? '26px' : '18px'}">
-        <div style="display:flex;justify-content:center;align-items:center;margin-top:${isIos ? '220px' : '170px'}">
-          ${pandaSvg(isIos ? 340 : 280)}
+    const pandaSize = isIos ? 460 : 380;
+    return `${statusBarHtml(isIos, true)}
+      <div class="app-body" style="justify-content:flex-end;padding-bottom:${isIos ? '64px' : '46px'};gap:${isIos ? '26px' : '18px'}">
+        <div style="display:flex;justify-content:center;align-items:center;margin-top:${isIos ? '170px' : '130px'}">
+          <img src="${PANDA_MASCOT_URL}" width="${pandaSize}" height="${Math.round(pandaSize * 618 / 582)}" style="display:block;object-fit:contain" />
         </div>
-        <div style="text-align:center;padding:0 16px">
-          <div style="font-size:${isIos ? '54px' : '44px'};font-weight:900;color:#FFFFFF;line-height:1.15">${esc(fmt('ringing_wake_up', mDad))}</div>
+        <div style="text-align:center;padding:0 18px">
+          <div style="font-size:${isIos ? '54px' : '45px'};font-weight:900;color:#FFFFFF;line-height:1.15">${esc(fmt('ringing_wake_up', mDad))}</div>
           <div style="font-size:${isIos ? '28px' : '22px'};color:rgba(255,255,255,0.92);margin-top:12px;line-height:1.35">${esc(msg)}</div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:14px;margin-top:18px">
-          <div style="height:${isIos ? '82px' : '68px'};border-radius:18px;background:rgba(45,27,105,0.82);border:1.5px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;gap:10px;font-size:${isIos ? '27px' : '22px'};font-weight:700;color:#FFFFFF">
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:16px">
+          <div style="height:${isIos ? '82px' : '68px'};border-radius:18px;background:rgba(45,27,105,0.82);border:1.5px solid rgba(255,255,255,0.52);display:flex;align-items:center;justify-content:center;gap:10px;font-size:${isIos ? '27px' : '22px'};font-weight:700;color:#FFFFFF">
             ⏰ ${esc(snoozeTxt)}
           </div>
           <div style="height:${isIos ? '82px' : '68px'};border-radius:18px;background:rgba(255,255,255,0.94);display:flex;align-items:center;justify-content:center;gap:10px;font-size:${isIos ? '28px' : '23px'};font-weight:800;color:#2D1B69">
             🔕 ${esc(s.ringing_stop)}
           </div>
         </div>
-      </div>
-      <div class="home-pill dark"></div>`;
+      </div>`;
   }
 
   if (slideIndex === 6) {
-    // Slide 7: Kinderprofile ohne eigenes Smartphone & Visuelle Morgenroutine
-    const kids = [
-      { name: mLeo, time: '07:05', bath: min15, leave: '07:55' },
-      { name: mMia, time: '07:20', bath: min15, leave: '08:05' },
+    // Slide 7: Echte MainScreen Familienmitglieder-Ansicht (inkl. ungeclaimte Kinderprofile Leo & Mia mit Pause/Edit/Delete)
+    const familyList = [
+      { name: mMom, status: s.main_member_alarm_on, isKid: false, isMe: false },
+      { name: mDad, status: s.main_member_alarm_on, isKid: false, isMe: true },
+      { name: mLeo, status: '', isKid: true, isMe: false },
+      { name: mMia, status: '', isKid: true, isMe: false },
     ];
     return `${statusBarHtml(isIos)}
       <div class="app-body">
         <div class="top-bar">
-          <div class="brand-title">FamWake <span>${esc(s.app_name_short || 'Familienwecker')}</span></div>
+          <div class="brand-title">FamWake <span>${esc(appShort)}</span></div>
           <div class="icon-btn">⚙</div>
         </div>
-        <div class="row-between">
-          <div class="section-h">${esc(s.main_family_members)}</div>
-          <span class="you-badge" style="background:rgba(255,140,66,0.2);color:#FFB37A">${esc(copy.kidsBadge)}</span>
+        <div class="card">
+          <div style="font-size:${isIos ? '25px' : '21px'};font-weight:800">✓ ${esc(s.main_optimal_plan)}</div>
+          <div style="font-size:${isIos ? '22px' : '18px'};color:#3B4C5E;margin-top:4px">${esc(getLocalizedLongDate(baseLang, 2026, 12, 14))}</div>
+          <div style="font-size:${isIos ? '24px' : '20px'};font-weight:700;margin-top:8px">${esc(fmt('main_shared_breakfast', '07:35'))}</div>
         </div>
-        ${kids.map((k) => `
-          <div class="card row-between">
+        <div class="section-h">${esc(s.main_family_members)}</div>
+        <div class="card row-between" style="padding:${isIos ? '18px 24px' : '14px 20px'}">
+          <span style="font-size:${isIos ? '24px' : '20px'};font-weight:700">⏱ ${esc(s.buffer_after_bath)}</span>
+          <div class="stepper">
+            <span class="step-btn">−</span>
+            <span style="font-size:${isIos ? '24px' : '20px'};font-weight:800">${esc(min5)}</span>
+            <span class="step-btn">+</span>
+          </div>
+        </div>
+        ${familyList.map((m) => `
+          <div class="card row-between" style="padding:${isIos ? '20px 24px' : '16px 20px'}">
             <div class="row">
-              <div class="avatar" style="background:${avatarColorForName(k.name)}">${esc(initialsForName(k.name))}</div>
+              <div class="avatar" style="background:${avatarColorForName(m.name)}">${esc(initialsForName(m.name))}</div>
               <div>
-                <div style="font-size:${isIos ? '28px' : '23px'};font-weight:800">${esc(k.name)}</div>
-                <div class="card-sub">⏰ ${k.time} · 🛁 ${esc(k.bath)} · 🏃 ${k.leave}</div>
+                <div style="font-size:${isIos ? '26px' : '22px'};font-weight:800">${esc(m.name)}</div>
+                ${m.status ? `<div style="font-size:${isIos ? '21px' : '17px'};color:#2E7D52;font-weight:700">${esc(m.status)}</div>` : ''}
               </div>
             </div>
-            <div class="row" style="color:#9FB5CC;font-size:${isIos ? '24px' : '20px'}">
-              <span>⏸</span><span>✎</span>
+            <div class="row" style="color:#4E657C;font-size:${isIos ? '24px' : '20px'};gap:16px">
+              ${m.isKid ? '<span>⏸</span>' : ''}
+              ${m.isKid || m.isMe ? '<span>✎</span>' : ''}
+              ${m.isKid || m.isMe ? '<span style="color:#BA1A1A">🗑</span>' : ''}
             </div>
           </div>
         `).join('')}
-        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:14px">
-          <div class="card-title">✨ ${esc(copy.routineLabel)} – ${esc(mLeo)}</div>
-          <div class="card-soft row-between">
-            <span style="font-size:${isIos ? '24px' : '20px'};font-weight:700">1. ⏰ ${esc(mLeo)}</span>
-            <span class="time-pill">07:05</span>
-          </div>
-          <div class="card-soft row-between">
-            <span style="font-size:${isIos ? '24px' : '20px'};font-weight:700">2. 🛁 ${esc(s.add_member_bathroom_duration)}</span>
-            <span class="time-pill">${esc(min15)}</span>
-          </div>
-          <div class="card-soft row-between">
-            <span style="font-size:${isIos ? '24px' : '20px'};font-weight:700">3. ☕ ${esc(s.add_member_wants_breakfast)}</span>
-            <span class="time-pill">07:35</span>
-          </div>
-          <div class="card-soft row-between">
-            <span style="font-size:${isIos ? '24px' : '20px'};font-weight:700">4. 🏃 ${esc(s.add_member_leave_home)}</span>
-            <span class="time-pill">07:55</span>
-          </div>
+        <div class="fab-stack">
+          <div class="fab-small">🔗</div>
+          <div class="fab-main">+</div>
         </div>
-      </div>
-      <div class="home-pill"></div>`;
+      </div>`;
   }
 
-  // Slide 8: 100 % kostenlos, werbefrei & ohne Abo
+  // Slide 8: Echte Einstellungen (Sanftes Wecken, Abendliche Erinnerung, App-Einstellungen & Feedback – kein Fake-Werbebanner)
   return `${statusBarHtml(isIos)}
     <div class="app-body">
       <div class="top-bar">
@@ -1212,61 +1272,65 @@ function renderSlideScreen(slideIndex, ctx) {
           <div class="screen-title">${esc(s.settings_title)}</div>
         </div>
       </div>
-      <div class="card" style="background:linear-gradient(135deg, rgba(82,183,136,0.22), rgba(22,31,42,0.95));border-color:rgba(82,183,136,0.45)">
-        <div style="font-size:${isIos ? '28px' : '23px'};font-weight:900;color:#8CE0B4">✓ ${esc(copy.freeBadge)}</div>
-        <div class="card-sub" style="margin-top:8px;color:#E3EDF7">${esc(copy.privacyBadge)}</div>
-      </div>
       <div class="card">
         <div class="row-between">
-          <div>
-            <div class="card-title">🌅 ${esc(s.settings_gentle_wake_title)}</div>
+          <div style="flex:1">
+            <div style="font-size:${isIos ? '25px' : '21px'};font-weight:800">${esc(s.settings_gentle_wake_title)}</div>
             <div class="card-sub">${esc(s.settings_gentle_wake_desc)}</div>
           </div>
           <div class="toggle"><div class="toggle-knob"></div></div>
         </div>
         <div class="divider"></div>
         <div class="row-between">
-          <div>
-            <div class="card-title">🌙 ${esc(s.settings_evening_reminder_title)}</div>
+          <div style="flex:1">
+            <div style="font-size:${isIos ? '25px' : '21px'};font-weight:800">${esc(s.settings_evening_reminder_title)}</div>
             <div class="card-sub">${esc(s.settings_evening_reminder_desc)}</div>
           </div>
           <div class="toggle"><div class="toggle-knob"></div></div>
         </div>
       </div>
       <div class="card">
-        <div class="row-between">
-          <span class="card-title">⏱ ${esc(s.buffer_after_bath)}</span>
-          <span class="time-pill">${esc(min5)}</span>
+        <div class="row">
+          <span style="font-size:${isIos ? '26px' : '22px'}">🎨</span>
+          <span class="card-title">${esc(s.settings_display_title)}</span>
         </div>
         <div class="divider"></div>
         <div class="row-between">
-          <span class="card-title">👨‍👩‍👧‍👦 ${esc(copy.familyName)}</span>
-          <span class="you-badge">4 / 6</span>
+          <span style="font-size:${isIos ? '24px' : '20px'};font-weight:700">🌐 ${esc(s.settings_language_title)}</span>
+          <span class="time-pill">${esc(s.settings_language_system)}</span>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:${isIos ? '24px' : '20px'};font-weight:700">${esc(s.settings_appearance_title)}</div>
+        <div class="seg-row">
+          <div class="seg-item active">${esc(s.settings_theme_light)}</div>
+          <div class="seg-item">${esc(s.settings_theme_dark)}</div>
+          <div class="seg-item">${esc(s.settings_theme_system)}</div>
         </div>
         <div class="divider"></div>
         <div class="row-between">
-          <span class="card-title">🔔 ${esc(s.settings_alarm_title)}</span>
-          <span class="card-sub" style="margin:0">${esc(s.settings_alarm_default)}</span>
+          <div>
+            <div style="font-size:${isIos ? '24px' : '20px'};font-weight:700">${esc(s.settings_tooltips_title)}</div>
+            <div class="card-sub">${esc(s.settings_tooltips_label)}</div>
+          </div>
+          <div class="toggle"><div class="toggle-knob"></div></div>
         </div>
       </div>
-      <div class="card-soft" style="text-align:center">
-        <div style="font-size:${isIos ? '24px' : '20px'};font-weight:800;color:#FF8C42">FamWake · v2.3.7</div>
+      <div class="card">
+        <div class="outline-btn">💬 ${esc(s.settings_feedback_button)}</div>
       </div>
-    </div>
-    <div class="home-pill"></div>`;
+    </div>`;
 }
 
 function buildSlideHtml(slideIndex, ctx) {
   const { isIos, copy, width, height } = ctx;
   const slideCopy = copy.slides[slideIndex];
   const isTopPhone = slideIndex === 5;
-  const maxCopyH = isIos ? (isTopPhone ? 430 : 420) : (isTopPhone ? 340 : 310);
 
   return `
     ${commonStyles(isIos)}
     <div class="canvas" style="width:${width}px;height:${height}px">
       ${!isTopPhone ? `
-        <div class="copy-block" data-max-h="${maxCopyH}">
+        <div class="copy-block">
           <div class="headline">${esc(slideCopy.headline)}</div>
           <div class="subtitle">${esc(slideCopy.subtitle)}</div>
         </div>
@@ -1277,7 +1341,8 @@ function buildSlideHtml(slideIndex, ctx) {
         </div>
       </div>
       ${isTopPhone ? `
-        <div class="copy-block bottom" data-max-h="${maxCopyH}">
+        <div class="bottom-scrim"></div>
+        <div class="copy-block bottom">
           <div class="headline">${esc(slideCopy.headline)}</div>
           <div class="subtitle">${esc(slideCopy.subtitle)}</div>
         </div>
@@ -1298,8 +1363,8 @@ function buildFeatureGraphicHtml(ctx) {
         position: relative;
         overflow: hidden;
         background:
-          radial-gradient(circle at 76% 52%, rgba(245, 163, 76, 0.72) 0%, rgba(224, 122, 46, 0.34) 32%, rgba(28, 49, 74, 0) 64%),
-          linear-gradient(135deg, #07111F 0%, #0D1E33 52%, #1C314A 100%);
+          radial-gradient(circle at 80% 55%, rgba(255, 225, 140, 0.90) 0%, rgba(249, 188, 100, 0.65) 28%, rgba(200, 109, 50, 0.35) 50%, rgba(16, 42, 70, 0) 72%),
+          linear-gradient(142deg, #06182E 0%, #102A46 50%, #21405C 100%);
         color: #FFFFFF;
         display: flex;
         align-items: center;
@@ -1311,21 +1376,21 @@ function buildFeatureGraphicHtml(ctx) {
       }
       .fg-brand {
         font-size: 52px;
-        font-weight: 900;
-        line-height: 1.05;
-        color: #FF8C42;
+        font-weight: 800;
+        line-height: 1.08;
+        color: #FF9248;
       }
       .fg-app {
         font-size: 46px;
-        font-weight: 900;
-        line-height: 1.1;
+        font-weight: 800;
+        line-height: 1.12;
         color: #FFFFFF;
       }
       .fg-sub {
-        margin-top: 22px;
+        margin-top: 20px;
         font-size: 32px;
         font-weight: 800;
-        line-height: 1.18;
+        line-height: 1.2;
         color: #FFFFFF;
       }
       .fg-desc {
@@ -1333,7 +1398,7 @@ function buildFeatureGraphicHtml(ctx) {
         font-size: 21px;
         font-weight: 600;
         line-height: 1.35;
-        color: rgba(243, 247, 251, 0.9);
+        color: rgba(246, 250, 255, 0.94);
       }
       .fg-phone {
         position: absolute;
@@ -1344,9 +1409,9 @@ function buildFeatureGraphicHtml(ctx) {
         transform: rotate(-10deg) scale(0.54);
         transform-origin: top center;
         border-radius: 68px;
-        background: linear-gradient(145deg, #323740 0%, #15181E 50%, #242830 100%);
+        background: linear-gradient(145deg, #2E343D 0%, #14181F 55%, #232830 100%);
         padding: 16px;
-        box-shadow: 0 32px 72px rgba(0,0,0,0.65);
+        box-shadow: 0 32px 72px rgba(6, 16, 30, 0.55);
       }
     </style>
     <div class="fg-canvas">

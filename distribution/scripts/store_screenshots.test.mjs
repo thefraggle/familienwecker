@@ -236,31 +236,86 @@ test('sync_playstore_metadata uploads texts and images sequentially via edits.im
   }
 });
 
-test('generate_store_screenshots renders 24-bit RGB PNGs with exact dimensions via Chrome', async () => {
+test('panda_mascot.png exists and renderer contains no fabricated UI feature blocks', () => {
+  const mascotPath = path.join(REPO_ROOT, 'distribution', 'assets', 'icons', 'panda_mascot.png');
+  assert.ok(fs.existsSync(mascotPath), 'Missing distribution/assets/icons/panda_mascot.png');
+  const genSrc = fs.readFileSync(path.join(SCRIPT_DIR, 'generate_store_screenshots.mjs'), 'utf8');
+  for (const forbidden of ['routineLabel', 'freeBadge', 'privacyBadge', 'kidsBadge']) {
+    assert.equal(genSrc.includes(forbidden), false, `Fabricated UI token ${forbidden} must not be rendered`);
+  }
+});
+
+test('generate_store_screenshots renders 24-bit RGB Light-Theme PNGs across complex scripts via Chrome', async () => {
   const { generateAll } = await import('./generate_store_screenshots.mjs');
   const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'famwake-render-test-'));
   try {
     await generateAll({
       platform: 'all',
-      locales: ['de-DE', 'en-US'],
+      locales: ['de-DE', 'en-US', 'vi', 'ru-RU', 'ja-JP', 'bn-BD'],
       outDir: tmpOut,
     });
 
-    const androidSlide1 = path.join(tmpOut, 'android', 'de-DE', 'images', 'phoneScreenshots', '01_Slide.png');
-    const androidFg = path.join(tmpOut, 'android', 'de-DE', 'images', 'featureGraphic.png');
+    for (const loc of ['de-DE', 'en-US', 'vi', 'ru-RU', 'ja-JP', 'bn-BD']) {
+      const androidSlide1 = path.join(tmpOut, 'android', loc, 'images', 'phoneScreenshots', '01_Slide.png');
+      const androidFg = path.join(tmpOut, 'android', loc, 'images', 'featureGraphic.png');
+      for (const [file, w, h] of [
+        [androidSlide1, 1080, 1920],
+        [androidFg, 1024, 500],
+      ]) {
+        assert.ok(fs.existsSync(file), `Missing output: ${file}`);
+        const buf = fs.readFileSync(file);
+        assert.ok(buf.length > 20 * 1024, `File too small (${buf.length} B): ${file}`);
+        const info = parsePngInfo(buf);
+        assert.equal(info.width, w, `Wrong width for ${file}`);
+        assert.equal(info.height, h, `Wrong height for ${file}`);
+        assert.equal(info.colorType, 2, `Alpha channel must be stripped (colorType 2) in ${file}`);
+      }
+      // Verify Light-Theme screen background (unfilter scanlines since Chrome PNG uses row filters)
+      const info1 = parsePngInfo(fs.readFileSync(androidSlide1));
+      const raw1 = zlib.inflateSync(info1.idat);
+      const bpp = 3;
+      const srcStride = info1.width * bpp;
+      let prevRow = Buffer.alloc(srcStride);
+      let rgbAtSample = null;
+      for (let y = 0; y <= 560; y += 1) {
+        const rowStart = y * (srcStride + 1);
+        const filter = raw1[rowStart];
+        const curRow = Buffer.alloc(srcStride);
+        for (let i = 0; i < srcStride; i += 1) {
+          const x = raw1[rowStart + 1 + i];
+          const a = i >= bpp ? curRow[i - bpp] : 0;
+          const b = prevRow[i];
+          const c = i >= bpp ? prevRow[i - bpp] : 0;
+          let val = x;
+          if (filter === 1) val = (x + a) & 0xff;
+          else if (filter === 2) val = (x + b) & 0xff;
+          else if (filter === 3) val = (x + ((a + b) >> 1)) & 0xff;
+          else if (filter === 4) {
+            const p = a + b - c;
+            const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+            const pr = (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c);
+            val = (x + pr) & 0xff;
+          }
+          curRow[i] = val;
+        }
+        if (y === 560) {
+          const p = 300 * 3;
+          rgbAtSample = [curRow[p], curRow[p + 1], curRow[p + 2]];
+        }
+        prevRow = curRow;
+      }
+      const [r, g, b] = rgbAtSample;
+      assert.ok(r > 220 && g > 220 && b > 220, `Expected bright Light-Theme screen at (300,560) in ${loc}, got rgb(${r},${g},${b})`);
+    }
+
     const ios17Slide1 = path.join(tmpOut, 'ios', 'en-US', 'iPhone 17 Pro Max-01_Slide.png');
     const ios11Slide1 = path.join(tmpOut, 'ios', 'en-US', 'iPhone 11 Pro Max-01_Slide.png');
-
     for (const [file, w, h] of [
-      [androidSlide1, 1080, 1920],
-      [androidFg, 1024, 500],
       [ios17Slide1, 1290, 2796],
       [ios11Slide1, 1242, 2688],
     ]) {
       assert.ok(fs.existsSync(file), `Missing output: ${file}`);
-      const buf = fs.readFileSync(file);
-      assert.ok(buf.length > 20 * 1024, `File too small (${buf.length} B): ${file}`);
-      const info = parsePngInfo(buf);
+      const info = parsePngInfo(fs.readFileSync(file));
       assert.equal(info.width, w, `Wrong width for ${file}`);
       assert.equal(info.height, h, `Wrong height for ${file}`);
       assert.equal(info.colorType, 2, `Alpha channel must be stripped (colorType 2) in ${file}`);
