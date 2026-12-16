@@ -176,6 +176,9 @@ export function loadAndroidStrings(baseLang, repoRoot = REPO_ROOT) {
 }
 
 export function getLocalizedWeekdays(baseLang) {
+  if (baseLang === 'vi') {
+    return ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  }
   const bcp47 = BASE_TO_BCP47[baseLang] || 'en-US';
   const fmt = new Intl.DateTimeFormat(bcp47, { weekday: 'short' });
   // 2026-12-14 is Monday

@@ -104,7 +104,10 @@ test('store_screenshot_copy covers all 29 Play locales, 25 iOS locales, and form
     BASE_LANG_COPY,
     loadAndroidStrings,
     formatAndroidString,
+    getLocalizedWeekdays,
   } = await import('./store_screenshot_copy.mjs');
+
+  assert.deepEqual(getLocalizedWeekdays('vi'), ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']);
 
   assert.equal(Object.keys(ANDROID_LOCALE_TO_BASE).length, 29);
   assert.equal(Object.keys(IOS_LOCALE_TO_BASE).length, 25);
@@ -265,4 +268,28 @@ test('generate_store_screenshots renders 24-bit RGB PNGs with exact dimensions v
   } finally {
     fs.rmSync(tmpOut, { recursive: true, force: true });
   }
+});
+
+test('cleanupChromeSession awaits process exit before deleting userDataDir', async () => {
+  const { cleanupChromeSession } = await import('./generate_store_screenshots.mjs');
+  const { EventEmitter } = await import('node:events');
+
+  const tmpUserDir = fs.mkdtempSync(path.join(os.tmpdir(), 'famwake-cleanup-test-'));
+  const defaultDir = path.join(tmpUserDir, 'Default');
+  fs.mkdirSync(defaultDir, { recursive: true });
+
+  const proc = new EventEmitter();
+  proc.exitCode = null;
+  proc.killed = false;
+  proc.kill = () => {
+    setTimeout(() => {
+      fs.writeFileSync(path.join(defaultDir, 'Preferences'), '{"ok":true}');
+      proc.exitCode = 0;
+      proc.emit('exit', 0);
+    }, 60);
+    return true;
+  };
+
+  await cleanupChromeSession({ proc, userDataDir: tmpUserDir });
+  assert.equal(fs.existsSync(tmpUserDir), false, 'userDataDir must be removed after proc exits');
 });

@@ -150,6 +150,51 @@ function findChromeBinary() {
   throw new Error(`No Chrome/Chromium binary found. Checked: ${candidates.join(', ')}`);
 }
 
+export async function cleanupChromeSession({ ws, send, proc, userDataDir }) {
+  if (send && ws && ws.readyState === WebSocket.OPEN) {
+    try {
+      await Promise.race([
+        send('Browser.close'),
+        new Promise((r) => setTimeout(r, 800)),
+      ]);
+    } catch {}
+  }
+  try {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.close();
+  } catch {}
+
+  if (proc && proc.exitCode === null && proc.signalCode === null) {
+    await new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(killTimer);
+        clearTimeout(giveUpTimer);
+        resolve();
+      };
+      proc.once('exit', done);
+      try {
+        proc.kill('SIGTERM');
+      } catch {}
+      const killTimer = setTimeout(() => {
+        try {
+          if (proc.exitCode === null && proc.signalCode === null) proc.kill('SIGKILL');
+        } catch {}
+      }, 1500);
+      const giveUpTimer = setTimeout(done, 3000);
+    });
+  }
+
+  if (userDataDir) {
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    } catch (err) {
+      console.warn(`Warning: could not remove temp Chrome dir ${userDataDir}: ${err.message}`);
+    }
+  }
+}
+
 async function createChromeRenderer() {
   const chromeBin = findChromeBinary();
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'famwake-chrome-'));
@@ -324,23 +369,11 @@ async function createChromeRenderer() {
         fs.writeFileSync(outPath, rgbBuffer);
       },
       async close() {
-        try {
-          if (ws && ws.readyState === WebSocket.OPEN) ws.close();
-        } catch {}
-        try {
-          proc.kill('SIGKILL');
-        } catch {}
-        fs.rmSync(userDataDir, { recursive: true, force: true });
+        await cleanupChromeSession({ ws, send, proc, userDataDir });
       },
     };
   } catch (err) {
-    try {
-      if (ws && ws.readyState === WebSocket.OPEN) ws.close();
-    } catch {}
-    try {
-      proc.kill('SIGKILL');
-    } catch {}
-    fs.rmSync(userDataDir, { recursive: true, force: true });
+    await cleanupChromeSession({ ws, proc, userDataDir });
     throw err;
   }
 }
