@@ -12,13 +12,13 @@ This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 * **macOS** (required for building the iOS application)
 * **JDK 17+** (e.g. Azul Zulu or Eclipse Temurin)
 * **Android Studio** & Android SDK (Compile SDK 36)
-* **Xcode 16+** & Swift 5 / Swift 6 toolchain
+* **Xcode 26+** & Swift 5.10+ / 6 toolchain (for `AlarmKit`)
 
 ### Project Architecture
 * `/app`: Android app written in Kotlin and Jetpack Compose.
 * `/ios`: iOS app written natively in Swift and SwiftUI (using AlarmKit, ActivityKit).
-* `/shared`: Kotlin Multiplatform (KMP) shared module (scheduler algorithm, shared models, settings, Room DB).
-* `/functions`: Firebase Cloud Functions backend (Node.js).
+* `/shared`: Kotlin Multiplatform (KMP) shared module (`Scheduler`, `AlarmPlanner`, `test-vectors/scheduler_cases.json`, shared models, settings, Room DB).
+* `/functions`: Firebase Cloud Functions backend (Node.js 22).
 
 ### Building the Apps
 
@@ -35,6 +35,11 @@ This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 Open `ios/FamWake.xcodeproj` in Xcode or run:
 ```bash
 xcodebuild -project ios/FamWake.xcodeproj -scheme FamWake -destination "generic/platform=iOS Simulator" build CODE_SIGNING_ALLOWED=NO
+```
+
+#### Backend (Cloud Functions & Firestore Rules)
+```bash
+npm --prefix functions test
 ```
 
 ## Pull Request Guidelines

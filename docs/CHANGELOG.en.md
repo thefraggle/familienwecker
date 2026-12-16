@@ -2,6 +2,10 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.7 – 2026-12-16
+• Reliable Snooze Handling: Active snoozes are preserved across phone restarts, and stopping an alarm during a snooze pause immediately schedules your next wake-up day.
+• Smarter Multi-Day Planning: On your days off, FamWake schedules your next active wake-up day right away—even while other family members still have alarms today—and always keeps your chosen alarm sound.
+
 ## 2.3.6 – 2026-12-10
 • Reliable Family Profiles: Saving members with full 7-day schedules is now much more reliable, profiles can be taken over on a new phone, and parents can manage child profiles from any device.
 • Clearer Everyday Hints: Connection and permission messages are now explained in plain language.

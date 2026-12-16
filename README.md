@@ -15,8 +15,8 @@ Stop the morning chaos! **FamWake** is the smart family alarm & bathroom schedul
 * **Smart Morning Schedule:** Intelligent scheduling coordinates bathroom slots, breakfast, and wake-up times for the whole family.
 * **In Sync & Real-Time:** Live status updates for everyone – no more bathroom queues and zero morning stress.
 * **No Account Required:** Start immediately without registration, or use one-tap clipboard join. Optional account (Google / Email) syncs seamlessly across multiple devices.
-* **Maximum Flexibility:** Weekday routines, vacation/holiday mode, "Already awake" feature, 30s crescendo gentle alarm, and evening routine check (20:30).
-* **Privacy-First:** Strictly privacy-focused, ad-free, and privacy-friendly anonymous analytics (self-hosted Aptabase, no third-party tracking, no cross-app tracking).
+* **Maximum Flexibility:** Weekday routines with 7-day lookahead, vacation/holiday mode, "Already awake" feature, 30s crescendo gentle alarm, evening routine check (20:30), Direct Boot / Lock Screen resilience, and 26 supported languages (including regional dialects).
+* **Privacy-First & 100% Free:** All core features are free without ads or subscriptions, strictly privacy-focused, with optional anonymous analytics (self-hosted Aptabase, no third-party or cross-app tracking).
 
 ---
 
@@ -28,7 +28,7 @@ FamWake uses a shared Kotlin Multiplatform (`:shared`) module for algorithms and
 * **OS**: macOS (required for iOS builds)
 * **JDK**: Java 17+ (Java 21+ required for Firebase Local Emulators)
 * **Android**: Android Studio & Android SDK (Target SDK 36)
-* **iOS**: Xcode 16+ & Swift 5.0+
+* **iOS**: Xcode 26+ & Swift 5.10+ / 6 (for `AlarmKit`)
 * **Backend**: Node.js 22 & Firebase CLI (`npx firebase-tools`)
 
 ### Configuration & Secrets
@@ -52,7 +52,7 @@ For local builds, template files are provided and must be populated:
 ### Project Structure
 * `/app`: Android Application (Jetpack Compose, Room, Kotlin)
 * `/ios`: iOS Application (SwiftUI, AlarmKit)
-* `/shared`: Kotlin Multiplatform shared module (scheduler logic, shared models, settings, Room DB)
+* `/shared`: Kotlin Multiplatform shared module (`Scheduler`, `AlarmPlanner`, `test-vectors/scheduler_cases.json`, shared models, settings, Room DB)
 * `/functions`: Firebase Cloud Functions (Node.js 22 backend)
 * `/distribution`: App store assets, listings across 29 locales, and release automation scripts
 * `/docs`: Documentation and changelogs (German & English)
@@ -77,7 +77,11 @@ xcodebuild -project ios/FamWake.xcodeproj -scheme FamWake -destination "generic/
 
 #### Firebase Backend
 ```bash
-npx firebase-tools deploy
+# Run Cloud Functions & live Firestore Rules expression-budget tests
+npm --prefix functions test
+
+# Deploy Firestore rules, indexes, and Cloud Functions
+npx --package firebase-tools firebase deploy
 ```
 
 ---

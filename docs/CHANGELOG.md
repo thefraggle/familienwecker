@@ -2,6 +2,10 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.7 – 2026-12-16
+• Verlässlicher Schlummer-Modus: Ein laufender Snooze bleibt auch nach einem Handy-Neustart erhalten, und wer während der Schlummerpause aufsteht und stoppt, bekommt sofort den nächsten regulären Wecktag geplant.
+• Smarter Wochen-Vorlauf: Ist dein eigener Wecker heute pausiert, plant FamWake deinen nächsten aktiven Wecktag im Voraus – unabhängig von späteren Weckzeiten der Familie – und nutzt zuverlässig deinen gewählten Weckton.
+
 ## 2.3.6 – 2026-12-10
 • Zuverlässige Familienprofile: Mitglieder mit komplettem 7-Tage-Plan lassen sich noch verlässlicher speichern, Profile auf einem neuen Handy übernehmen und Kinderprofile von jedem Elterngerät pflegen.
 • Verständliche Hinweise: Meldungen bei fehlenden Rechten oder Funkpausen sind klar und alltagsnah formuliert.
