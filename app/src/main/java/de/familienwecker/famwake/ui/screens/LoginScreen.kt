@@ -393,9 +393,9 @@ fun LoginScreen(
                                 onClick = { authViewModel.signInWithGoogle(context) },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Color.White,
-                                    contentColor = Color(0xFF1F1F1F)
+                                    contentColor = de.familienwecker.famwake.ui.theme.GoogleButtonText
                                 ),
-                                border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0xFF747775)),
+                                border = androidx.compose.foundation.BorderStroke(0.5.dp, de.familienwecker.famwake.ui.theme.GoogleButtonBorder),
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()

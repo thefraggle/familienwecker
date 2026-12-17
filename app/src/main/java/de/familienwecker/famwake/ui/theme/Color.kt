@@ -127,3 +127,13 @@ val OnlineGreenDark    = Color(0xFF1B321B)
 val OnlineGreenLight   = Color(0xFFE8F5E9)
 val OnlineIconDark     = Color(0xFF81C784)
 val OnlineIconLight    = Color(0xFF2E7D32)
+val OnlineTextLight    = Color(0xFF1B5E20)
+
+// ── Onboarding & Auth / Empty State ─────────────────────────────────────────
+val OnboardingIndigo       = Color(0xFF1A237E)
+val OnboardingGrantedGreen = Color(0xFF4CAF50)
+val GoogleButtonText       = Color(0xFF1F1F1F)
+val GoogleButtonBorder     = Color(0xFF747775)
+val EmptyNoteContainer     = Color(0xFFFFF9C4)
+val EmptyNoteTitle         = Color(0xFF1C1B1F)
+val EmptyNoteBody          = Color(0xFF323133)

@@ -16,7 +16,7 @@ Stop the morning chaos! **FamWake** is the smart family alarm & bathroom schedul
 * **In Sync & Real-Time:** Live status updates for everyone – no more bathroom queues and zero morning stress.
 * **No Account Required:** Start immediately without registration, or use one-tap clipboard join. Optional account (Google / Email) syncs seamlessly across multiple devices.
 * **Maximum Flexibility:** Weekday routines with 7-day lookahead, vacation/holiday mode, "Already awake" feature, 30s crescendo gentle alarm, evening routine check (20:30), Direct Boot / Lock Screen resilience, and 26 supported languages (including regional dialects).
-* **Privacy-First & 100% Free:** All core features are free without ads or subscriptions, strictly privacy-focused, with optional anonymous analytics (self-hosted Aptabase, no third-party or cross-app tracking).
+* **Privacy-First & Ad-Free:** All core features are free without ads or subscriptions, strictly privacy-focused, with optional anonymous analytics (self-hosted Aptabase, no third-party or cross-app tracking).
 
 ---
 
@@ -56,7 +56,6 @@ For local builds, template files are provided and must be populated:
 * `/functions`: Firebase Cloud Functions (Node.js 22 backend)
 * `/distribution`: App store assets, listings across 29 locales, and release automation scripts
 * `/docs`: Documentation and changelogs (German & English)
-* `/internal`: Internal tools, marketing material, and dashboards (git-ignored)
 
 ### Core Build Commands
 

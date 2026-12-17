@@ -28,7 +28,7 @@ struct OpenFamWakeIntent: LiveActivityIntent {
     }
     
     func perform() async throws -> some IntentResult {
-        // TODO: Audit M6 – App Group Suite verwenden wenn Entitlement konfiguriert
+        // Kein App-Group-Entitlement konfiguriert; Intent läuft im App-Prozess und teilt UserDefaults.standard.
         await AlarmService.shared.stopAlarm()
         
         // Geister-Alarm-Schutz: Wenn globaler Switch OFF → Alarm sofort canceln

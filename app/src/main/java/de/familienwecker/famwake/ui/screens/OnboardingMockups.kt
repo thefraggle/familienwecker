@@ -448,13 +448,13 @@ fun SlidePermissionMockup(
                 modifier = Modifier
                     .size(64.dp)
                     .clip(CircleShape)
-                    .background(if (isGranted) Color(0xFF2E7D32).copy(alpha = 0.25f) else MockAccent.copy(alpha = 0.15f)),
+                    .background(if (isGranted) de.familienwecker.famwake.ui.theme.OnlineIconLight.copy(alpha = 0.25f) else MockAccent.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = if (isGranted) "✓" else "🔔",
                     fontSize = 30.sp,
-                    color = if (isGranted) Color(0xFF4CAF50) else MockAccent
+                    color = if (isGranted) de.familienwecker.famwake.ui.theme.OnboardingGrantedGreen else MockAccent
                 )
             }
 
@@ -484,7 +484,7 @@ fun SlidePermissionMockup(
             if (isGranted) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF2E7D32).copy(alpha = 0.85f)
+                    color = de.familienwecker.famwake.ui.theme.OnlineIconLight.copy(alpha = 0.85f)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -505,7 +505,7 @@ fun SlidePermissionMockup(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color.White,
-                        contentColor = Color(0xFF1A237E)
+                        contentColor = de.familienwecker.famwake.ui.theme.OnboardingIndigo
                     ),
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {

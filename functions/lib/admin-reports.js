@@ -1,5 +1,6 @@
 // admin-reports.js – Admin Functions, Reports, User-Kontext
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const crypto = require("crypto");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const functions = require("firebase-functions/v1");
 const { Resend } = require("resend");
@@ -295,6 +296,54 @@ exports.getUserContext = onCall(
   }
 );
 
+const INTEGRITY_NONCE_TTL_MS = 15 * 60 * 1000;
+
+function validateIntegrityNonce(nonce) {
+  if (!nonce || typeof nonce !== "string" || nonce.length < 16 || nonce.length > 128) {
+    throw new HttpsError("invalid-argument", "Valid nonce required");
+  }
+}
+
+async function consumeIntegrityNonce(db, uid, nonce, nowMs = Date.now()) {
+  const nonceHash = crypto.createHash("sha256").update(nonce).digest("hex");
+  const nonceRef = db.collection("_integrity_nonces").doc(nonceHash);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(nonceRef);
+    if (snap.exists) {
+      const expiresAtMs = snap.data()?.expiresAtMs ?? Number.MAX_SAFE_INTEGER;
+      if (expiresAtMs > nowMs) {
+        throw new HttpsError("already-exists", "NONCE_ALREADY_USED");
+      }
+    }
+    tx.set(nonceRef, {
+      uid,
+      createdAtMs: nowMs,
+      expiresAtMs: nowMs + INTEGRITY_NONCE_TTL_MS,
+    });
+  });
+}
+
+function evaluateIntegrityPayload(payload, nonce, packageName, nowMs = Date.now()) {
+  const reqDetails = payload?.requestDetails;
+  const pkgMatch = reqDetails?.requestPackageName === packageName;
+  const tokenTs = Number(reqDetails?.timestampMillis);
+  const isFresh = Number.isFinite(tokenTs) && Math.abs(nowMs - tokenTs) <= 5 * 60 * 1000;
+  const nonceMatch = reqDetails?.nonce === nonce;
+
+  const appVerdict = payload?.appIntegrity?.appRecognitionVerdict;
+  const appRecognized = appVerdict === "PLAY_RECOGNIZED";
+
+  const verdictArray = payload?.deviceIntegrity?.deviceRecognitionVerdict ?? [];
+  const deviceTrusted = Array.isArray(verdictArray) && verdictArray.includes("MEETS_DEVICE_INTEGRITY");
+  const trusted = pkgMatch && isFresh && nonceMatch && appRecognized && deviceTrusted;
+
+  return { trusted, verdictArray, appVerdict, pkgMatch, isFresh, nonceMatch };
+}
+
+exports.validateIntegrityNonce = validateIntegrityNonce;
+exports.consumeIntegrityNonce = consumeIntegrityNonce;
+exports.evaluateIntegrityPayload = evaluateIntegrityPayload;
+
 /**
  * Verifiziert ein Play Integrity Token serverseitig via Google API.
  * Client-seitiges Base64-Decoding liefert immer UNKNOWN (JWT ist signiert und
@@ -323,9 +372,8 @@ exports.verifyIntegrityToken = onCall(
     if (!token || typeof token !== "string") {
       throw new HttpsError("invalid-argument", "Token required");
     }
-    if (nonce !== undefined && nonce !== null && typeof nonce !== "string") {
-      throw new HttpsError("invalid-argument", "Invalid nonce");
-    }
+    validateIntegrityNonce(nonce);
+    await consumeIntegrityNonce(admin.firestore(), request.auth.uid, nonce);
 
     try {
       const { GoogleAuth } = require("google-auth-library");
@@ -348,19 +396,8 @@ exports.verifyIntegrityToken = onCall(
       );
 
       const payload = response.data?.tokenPayloadExternal;
-      const reqDetails = payload?.requestDetails;
-      const pkgMatch = reqDetails?.requestPackageName === packageName;
-
-      const tokenTs = Number(reqDetails?.timestampMillis);
-      const isFresh = Number.isFinite(tokenTs) && Math.abs(Date.now() - tokenTs) <= 5 * 60 * 1000;
-      const nonceMatch = !nonce || reqDetails?.nonce === nonce;
-
-      const appVerdict = payload?.appIntegrity?.appRecognitionVerdict;
-      const appRecognized = appVerdict === "PLAY_RECOGNIZED";
-
-      const verdictArray = payload?.deviceIntegrity?.deviceRecognitionVerdict ?? [];
-      const deviceTrusted = Array.isArray(verdictArray) && verdictArray.includes("MEETS_DEVICE_INTEGRITY");
-      const trusted = pkgMatch && isFresh && nonceMatch && appRecognized && deviceTrusted;
+      const { trusted, verdictArray, appVerdict, pkgMatch, isFresh, nonceMatch } =
+        evaluateIntegrityPayload(payload, nonce, packageName);
 
       console.log(
         `Play Integrity verdict: ${JSON.stringify(verdictArray)}, app=${appVerdict}, pkgMatch=${pkgMatch}, isFresh=${isFresh}, nonceMatch=${nonceMatch}, trusted=${trusted}`

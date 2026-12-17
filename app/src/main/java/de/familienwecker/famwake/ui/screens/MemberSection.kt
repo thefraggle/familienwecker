@@ -162,7 +162,7 @@ fun LazyListScope.memberSection(
                         .padding(horizontal = 4.dp),
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color(0xFFFFF9C4)
+                        containerColor = de.familienwecker.famwake.ui.theme.EmptyNoteContainer
                     ),
                     elevation = CardDefaults.cardElevation(
                         defaultElevation = 6.dp
@@ -177,14 +177,14 @@ fun LazyListScope.memberSection(
                             text = stringResource(R.string.empty_members_title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF1C1B1F),
+                            color = de.familienwecker.famwake.ui.theme.EmptyNoteTitle,
                             textAlign = TextAlign.Start
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = stringResource(R.string.empty_members_description),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF323133),
+                            color = de.familienwecker.famwake.ui.theme.EmptyNoteBody,
                             textAlign = TextAlign.Start,
                             lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified
                         )

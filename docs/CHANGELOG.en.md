@@ -2,6 +2,12 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.8 – 2026-12-17
+🔒 Security & Maintenance:
+• iOS Firebase Security Update: Updated `firebase-ios-sdk` requirement to `13.1.1+` (mitigating the compromised eMudhra intermediate CA certificates in Cloud Firestore).
+• Play Integrity Hardening: `verifyIntegrityToken` now requires a valid nonce (16–128 chars) with server-side single-use replay protection (`_integrity_nonces`, 15-minute TTL).
+• Code & Docs Cleanup: Moved remaining hardcoded Android UI colors into centralized `Color.kt` theme tokens and aligned `README.md`, `ARCHITECTURE.md`, and store listing documentation.
+
 ## 2.3.7 – 2026-12-16
 • Reliable Snooze Handling: Active snoozes are preserved across phone restarts, and stopping an alarm during a snooze pause immediately schedules your next wake-up day.
 • Smarter Multi-Day Planning: On your days off, FamWake schedules your next active wake-up day right away—even while other family members still have alarms today—and always keeps your chosen alarm sound.

@@ -2,6 +2,12 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.8 – 2026-12-17
+🔒 Sicherheit & Wartung:
+• iOS Firebase-Sicherheitsupdate: `firebase-ios-sdk` auf `13.1.1+` angehoben (Schutz vor kompromittierten eMudhra-CA-Zertifikaten in Cloud Firestore).
+• Play-Integrity-Härtung: `verifyIntegrityToken` erzwingt nun eine gültige Nonce (16–128 Zeichen) mit serverseitigem Single-Use-Replay-Schutz (`_integrity_nonces`, 15 Min. TTL).
+• Code- & Doku-Bereinigung: Verbleibende direkte Farbwerte unter Android in zentrale Theme-Tokens (`Color.kt`) ausgelagert sowie `README.md`, `ARCHITECTURE.md` und Store-Dokumentation vereinheitlicht.
+
 ## 2.3.7 – 2026-12-16
 • Verlässlicher Schlummer-Modus: Ein laufender Snooze bleibt auch nach einem Handy-Neustart erhalten, und wer während der Schlummerpause aufsteht und stoppt, bekommt sofort den nächsten regulären Wecktag geplant.
 • Smarter Wochen-Vorlauf: Ist dein eigener Wecker heute pausiert, plant FamWake deinen nächsten aktiven Wecktag im Voraus – unabhängig von späteren Weckzeiten der Familie – und nutzt zuverlässig deinen gewählten Weckton.

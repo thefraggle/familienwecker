@@ -284,7 +284,7 @@ fun OnboardingScreen(
                         onCheckedChange = { tooltipsEnabled = it },
                         colors = CheckboxDefaults.colors(
                             checkedColor = Color.White,
-                            checkmarkColor = Color(0xFF1A237E),
+                            checkmarkColor = de.familienwecker.famwake.ui.theme.OnboardingIndigo,
                             uncheckedColor = Color.White.copy(alpha = 0.7f)
                         )
                     )
@@ -316,15 +316,15 @@ fun OnboardingScreen(
                 enabled = !isStarting,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.White,
-                    contentColor   = Color(0xFF1A237E),
+                    contentColor   = de.familienwecker.famwake.ui.theme.OnboardingIndigo,
                     disabledContainerColor = Color.White.copy(alpha = 0.5f),
-                    disabledContentColor = Color(0xFF1A237E).copy(alpha = 0.5f)
+                    disabledContentColor = de.familienwecker.famwake.ui.theme.OnboardingIndigo.copy(alpha = 0.5f)
                 )
             ) {
                 if (isStarting) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
-                        color = Color(0xFF1A237E),
+                        color = de.familienwecker.famwake.ui.theme.OnboardingIndigo,
                         strokeWidth = 2.dp
                     )
                 } else {

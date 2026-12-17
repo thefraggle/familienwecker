@@ -803,7 +803,7 @@ private fun SnoozeBanner(
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             color = if (isDarkTheme) de.familienwecker.famwake.ui.theme.OnlineGreenLight
-                                    else Color(0xFF1B5E20)
+                                    else de.familienwecker.famwake.ui.theme.OnlineTextLight
                         )
                     }
                     TextButton(

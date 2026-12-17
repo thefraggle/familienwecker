@@ -8,19 +8,6 @@
 > - **iOS Promo-Text (App Store)**: Max. 170 Zeichen
 > - **Vollständige Beschreibung**: Max. 4.000 Zeichen (Google Play erlaubt `<b>`-HTML-Tags; iOS benötigt reinen Text ohne HTML/Emojis)
 
-## Übersicht der aktuellen ASO-Textänderungen (KW 47 / 16. November 2026)
-
-* **Deutsch (`de-DE`)**:
-  * **Google Play Titel (29 / 30 Zeichen)**: `FamWake Kinderwecker Zeitplan` (Fastlane `android/fastlane/metadata/android/de-DE/title.txt` synchronisiert; Applyra Health **72**).
-  * **iOS Untertitel (25 / 30 Zeichen)**: `Morgenroutine & Badplaner` + deduplizierte **iOS Keywords (93 / 100 Zeichen)** (Applyra-Simulation: Global **59 → 76 (+17)**, Coverage **43 → 96 (+53)**, 0 verlorene Phrasen).
-  * **Langbeschreibung (DE)**: Keyword-Stuffing (`wecker` 13x → 5x, `kinder` 12x → 6x) bereinigt und `zeitplan`/`adhs` gestärkt.
-* **Englisch (`en-US`, `en-GB`, `en-IN`)**:
-  * **Google Play Titel (28 / 30 Zeichen)**: `FamWake: Morning Routine App` (Fastlane synchronisiert).
-  * **iOS Untertitel (28 / 30 Zeichen)**: `Kids Alarm & Visual Schedule` (beseitigt `Morning Routine`-Dopplung zum Titel) + **iOS Keywords (97 / 100 Zeichen)** mit `tracker` & `clock`/`family` (0 verlorene Phrasen).
-  * **Langbeschreibung (EN)**: Keyword-Wiederholungen (`family`/`morning`/`routine`/`kids`/`alarm` von 14–15x auf 6–8x) reduziert; `adhd schedule app`, `kids habit tracker` & `visual timer kids` gezielt integriert.
-* **Alle 29 Sprachen (Play Store & App Store)**:
-  * iOS Keywords über alle 25 iOS-Locales gegen Titel + Untertitel dedupliziert (≤ 100 Zeichen).
-  * Alle 29 `android/fastlane/metadata/android/*` und 25 `ios/fastlane/metadata/*` Dateien vollständig aus dieser Quelle synchronisiert.
 ---
 
 ## Deutsch (Deutschland) (`de-DE` / iOS: `de-DE`)
