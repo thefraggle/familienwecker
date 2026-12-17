@@ -4,7 +4,7 @@
 
 ## 2.3.8 – 2026-12-17
 🔒 Security & Maintenance:
-• iOS Firebase Security Update: Updated `firebase-ios-sdk` requirement to `13.1.1+` (mitigating the compromised eMudhra intermediate CA certificates in Cloud Firestore).
+• iOS Firebase Security Update: Updated `firebase-ios-sdk` requirement to `12.19.3` (mitigating the compromised eMudhra intermediate CA certificates in Cloud Firestore while keeping `GoogleSignIn-iOS` compatibility).
 • Play Integrity Hardening: `verifyIntegrityToken` now requires a valid nonce (16–128 chars) with server-side single-use replay protection (`_integrity_nonces`, 15-minute TTL).
 • Code & Docs Cleanup: Moved remaining hardcoded Android UI colors into centralized `Color.kt` theme tokens and aligned `README.md`, `ARCHITECTURE.md`, and store listing documentation.
 

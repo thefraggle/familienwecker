@@ -4,7 +4,7 @@
 
 ## 2.3.8 – 2026-12-17
 🔒 Sicherheit & Wartung:
-• iOS Firebase-Sicherheitsupdate: `firebase-ios-sdk` auf `13.1.1+` angehoben (Schutz vor kompromittierten eMudhra-CA-Zertifikaten in Cloud Firestore).
+• iOS Firebase-Sicherheitsupdate: `firebase-ios-sdk` auf `12.19.3` angehoben (Schutz vor kompromittierten eMudhra-CA-Zertifikaten in Cloud Firestore; kompatibel mit `GoogleSignIn-iOS`).
 • Play-Integrity-Härtung: `verifyIntegrityToken` erzwingt nun eine gültige Nonce (16–128 Zeichen) mit serverseitigem Single-Use-Replay-Schutz (`_integrity_nonces`, 15 Min. TTL).
 • Code- & Doku-Bereinigung: Verbleibende direkte Farbwerte unter Android in zentrale Theme-Tokens (`Color.kt`) ausgelagert sowie `README.md`, `ARCHITECTURE.md` und Store-Dokumentation vereinheitlicht.
 
