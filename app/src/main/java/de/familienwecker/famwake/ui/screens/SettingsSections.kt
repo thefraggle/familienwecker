@@ -1379,7 +1379,7 @@ fun SettingsSupportSection(
                 onClick = {
                     val subject = Uri.encode("Feedback: FamWake App")
                     val intent = Intent(Intent.ACTION_SENDTO).apply {
-                        data = "mailto:famwake@goork.de?subject=$subject".toUri()
+                        data = "mailto:hey@goork.de?subject=$subject".toUri()
                     }
                     try {
                         context.startActivity(intent)

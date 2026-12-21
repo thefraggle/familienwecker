@@ -2,12 +2,13 @@ name: Alte Releases bereinigen (Manuell)
 on:
   workflow_dispatch: # Nur manuelles Starten im GitHub Actions Tab
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   clean:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout (für gh CLI)
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0

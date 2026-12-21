@@ -78,6 +78,13 @@ class FamWakeApplication : Application() {
         ensureUnlockedInitialized()
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+            com.airbnb.lottie.LottieCompositionFactory.clearCache(this)
+        }
+    }
+
     @Synchronized
     fun ensureUnlockedInitialized() {
         if (unlockedInitialized) return

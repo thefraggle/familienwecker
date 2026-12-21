@@ -133,6 +133,15 @@ export function formatAndroidString(template, ...args) {
 
 const stringsCache = new Map();
 
+function assertPathInside(baseDir, targetPath) {
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(targetPath);
+  if (resolvedTarget !== resolvedBase && !resolvedTarget.startsWith(resolvedBase + path.sep)) {
+    throw new Error(`Path outside allowed base directory: ${targetPath}`);
+  }
+  return resolvedTarget;
+}
+
 export function loadAndroidStrings(baseLang, repoRoot = REPO_ROOT) {
   const cacheKey = `${repoRoot}:${baseLang}`;
   if (stringsCache.has(cacheKey)) {
@@ -140,7 +149,7 @@ export function loadAndroidStrings(baseLang, repoRoot = REPO_ROOT) {
   }
 
   const valuesDirName = BASE_TO_VALUES_DIR[baseLang] || `values-${baseLang}`;
-  const xmlPath = path.join(repoRoot, 'app', 'src', 'main', 'res', valuesDirName, 'strings.xml');
+  const xmlPath = assertPathInside(repoRoot, path.join(repoRoot, 'app', 'src', 'main', 'res', valuesDirName, 'strings.xml'));
   if (!fs.existsSync(xmlPath)) {
     throw new Error(`Missing strings.xml for ${baseLang}: ${xmlPath}`);
   }

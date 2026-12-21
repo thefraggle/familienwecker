@@ -3,6 +3,15 @@ import re
 import subprocess
 import glob
 
+REPO_ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+
+
+def _ensure_in_repo(path):
+    real_path = os.path.realpath(path)
+    if os.path.commonpath([REPO_ROOT, real_path]) != REPO_ROOT:
+        raise ValueError(f"Path outside repository root: {path}")
+    return real_path
+
 def truncate_to_bytes(text, max_bytes=500, suffix="..."):
     """Play Store zählt UTF-8-Bytes, nicht Unicode-Zeichen.
     Sonderzeichen wie é, ñ, ó belegen 2 Bytes – daher bytebasiertes Kürzen."""
@@ -17,7 +26,7 @@ def truncate_to_bytes(text, max_bytes=500, suffix="..."):
 
 def safe_read_file(file_path):
     """Safely validate, canonicalize and read file content."""
-    real_path = os.path.realpath(file_path)
+    real_path = _ensure_in_repo(file_path)
     if not os.path.isfile(real_path):
         return None
     with open(real_path, 'r', encoding='utf-8') as f:

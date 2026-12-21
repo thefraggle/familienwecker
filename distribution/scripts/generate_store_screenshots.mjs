@@ -18,6 +18,16 @@ import {
 
 const PNG_SIG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
+function assertSafeOutputPath(targetPath) {
+  const resolved = path.resolve(targetPath);
+  const allowedRoots = [path.resolve(REPO_ROOT), path.resolve(os.tmpdir()), '/tmp', '/private/tmp'];
+  const ok = allowedRoots.some((base) => resolved === base || resolved.startsWith(base + path.sep));
+  if (!ok) {
+    throw new Error(`Output path outside allowed directories: ${targetPath}`);
+  }
+  return resolved;
+}
+
 function makePngChunk(type, data) {
   const len = Buffer.alloc(4);
   len.writeUInt32BE(data.length, 0);
@@ -374,8 +384,9 @@ async function createChromeRenderer() {
           clip: { x: 0, y: 0, width, height, scale: 1 },
         });
         const rgbBuffer = rgbaPngToRgbPng(Buffer.from(data, 'base64'));
-        fs.mkdirSync(path.dirname(outPath), { recursive: true });
-        fs.writeFileSync(outPath, rgbBuffer);
+        const safeOutPath = assertSafeOutputPath(outPath);
+        fs.mkdirSync(path.dirname(safeOutPath), { recursive: true });
+        fs.writeFileSync(safeOutPath, rgbBuffer);
       },
       async close() {
         await cleanupChromeSession({ ws, send, proc, userDataDir });

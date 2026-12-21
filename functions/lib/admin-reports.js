@@ -92,7 +92,7 @@ exports.sendFeedbackEmail = onCall(
           to: [NOTIFY_EMAIL],
           subject,
           html,
-          ...(replyTo ? { reply_to: replyTo } : {}),
+          ...(replyTo ? { replyTo, reply_to: replyTo } : {}),
         }),
         10000,
         "RESEND"

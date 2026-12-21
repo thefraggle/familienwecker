@@ -53,9 +53,19 @@ def strip_html(text):
     return re.sub(r'<[^>]+>', '', text)
 
 
+REPO_ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+
+
+def _ensure_in_repo(path):
+    real_path = os.path.realpath(path)
+    if os.path.commonpath([REPO_ROOT, real_path]) != REPO_ROOT:
+        raise ValueError(f"Path outside repository root: {path}")
+    return real_path
+
+
 def safe_read_file(file_path):
     """Safely validate, canonicalize and read file content."""
-    real_path = os.path.realpath(file_path)
+    real_path = _ensure_in_repo(file_path)
     if not os.path.isfile(real_path):
         return None
     with open(real_path, 'r', encoding='utf-8') as f:
@@ -324,8 +334,9 @@ SUBTITLES = {
 
 def write_file(path, content):
     """Write content to file, creating directories as needed."""
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'w', encoding='utf-8') as f:
+    real_path = _ensure_in_repo(path)
+    os.makedirs(os.path.dirname(real_path), exist_ok=True)
+    with open(real_path, 'w', encoding='utf-8') as f:
         f.write(content)
 
 

@@ -5,9 +5,22 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(SCRIPT_DIR, '..', '..');
 const DEFAULT_PACKAGE_NAME = process.env.PLAY_PACKAGE_NAME || 'de.familienwecker.famwake';
-const DEFAULT_METADATA_DIR = path.resolve(SCRIPT_DIR, '..', '..', 'android', 'fastlane', 'metadata', 'android');
+const DEFAULT_METADATA_DIR = path.resolve(REPO_ROOT, 'android', 'fastlane', 'metadata', 'android');
 const PNG_SIG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+
+function assertSafeRepoPath(targetPath) {
+  const resolved = path.resolve(targetPath);
+  const allowedRoots = [REPO_ROOT, fs.realpathSync(REPO_ROOT)];
+  const tmpDir = process.env.TMPDIR || '/tmp';
+  allowedRoots.push(path.resolve(tmpDir), '/tmp', '/private/tmp');
+  const ok = allowedRoots.some((base) => resolved === base || resolved.startsWith(base + path.sep));
+  if (!ok) {
+    throw new Error(`Path outside allowed workspace: ${targetPath}`);
+  }
+  return resolved;
+}
 
 const LIMITS = {
   title: 30,
@@ -20,7 +33,8 @@ function utf16Len(str) {
 }
 
 function assertValidRgbPng(filePath) {
-  const buf = fs.readFileSync(filePath);
+  const safePath = assertSafeRepoPath(filePath);
+  const buf = fs.readFileSync(safePath);
   if (buf.length < 26 || !buf.subarray(0, 8).equals(PNG_SIG)) {
     throw new Error(`Invalid PNG file: ${filePath}`);
   }
@@ -56,9 +70,9 @@ function readLocalPlayListings(metadataDir, localeFilter = null) {
       continue;
     }
 
-    const title = fs.readFileSync(titlePath, 'utf8').trim();
-    const shortDescription = fs.readFileSync(shortPath, 'utf8').trim();
-    const fullDescription = fs.readFileSync(fullPath, 'utf8').trim();
+    const title = fs.readFileSync(assertSafeRepoPath(titlePath), 'utf8').trim();
+    const shortDescription = fs.readFileSync(assertSafeRepoPath(shortPath), 'utf8').trim();
+    const fullDescription = fs.readFileSync(assertSafeRepoPath(fullPath), 'utf8').trim();
 
     if (utf16Len(title) > LIMITS.title) {
       throw new Error(`[${locale}] title exceeds ${LIMITS.title} UTF-16 units (${utf16Len(title)})`);
@@ -186,7 +200,7 @@ async function replaceLocaleImages({ token, baseUrl, uploadBaseUrl, editId, loca
 
   const uploadUrl = `${uploadBaseUrl}/edits/${editId}/listings/${encodeURIComponent(locale)}/${imageType}?uploadType=media`;
   for (const filePath of filePaths) {
-    const bytes = fs.readFileSync(filePath);
+    const bytes = fs.readFileSync(assertSafeRepoPath(filePath));
     await playApi(token, 'POST', uploadUrl, {
       body: bytes,
       contentType: 'image/png',
