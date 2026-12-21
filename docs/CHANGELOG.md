@@ -2,6 +2,11 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.9 – 2026-12-21
+⚡ Speicher & Sicherheit:
+• Sparsamerer Arbeitsspeicher: Die Onboarding-Grafiken und die Panda-Animation benötigen unter Android und iOS deutlich weniger RAM und geben Cache beim Wechsel in den Hintergrund automatisch frei.
+• Kleinere App & aktuelle Sicherheitspakete: Optimierte Code-Schrumpfung (R8) unter Android, vereinheitlichte Support-Kontaktadresse sowie aktualisierte Sicherheitsabhängigkeiten im Backend und den Release-Tools.
+
 ## 2.3.8 – 2026-12-17
 🔒 Sicherheit & Wartung:
 • iOS Firebase-Sicherheitsupdate: `firebase-ios-sdk` auf `12.19.3` angehoben (Schutz vor kompromittierten eMudhra-CA-Zertifikaten in Cloud Firestore; kompatibel mit `GoogleSignIn-iOS`).
