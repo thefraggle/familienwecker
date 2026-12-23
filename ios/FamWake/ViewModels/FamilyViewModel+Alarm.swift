@@ -39,7 +39,7 @@ extension FamilyViewModel {
                 checkDate = next
             }
             if cal.isDate(checkDate, inSameDayAs: today) {
-                let todayMembers = rawMembers.map { resolveEffectiveMember($0, forDate: today) }
+                let todayMembers = sortedForDate(rawMembers.map { resolveEffectiveMember($0, forDate: today) }, on: today)
                 let todayHasActive = todayMembers.contains { !$0.isPaused }
                 if todayHasActive {
                     let todaySchedule = Scheduler().calculateIdealSchedule(members: todayMembers, globalBufferMinutes: globalBufferMinutes)
@@ -56,7 +56,7 @@ extension FamilyViewModel {
                 uiTargetDate = checkDate
             }
         } else {
-            let todayMembers = rawMembers.map { resolveEffectiveMember($0, forDate: today) }
+            let todayMembers = sortedForDate(rawMembers.map { resolveEffectiveMember($0, forDate: today) }, on: today)
             let todayHasActive = todayMembers.contains { !$0.isPaused }
             if todayHasActive {
                 let todaySchedule = Scheduler().calculateIdealSchedule(members: todayMembers, globalBufferMinutes: globalBufferMinutes)
@@ -75,18 +75,10 @@ extension FamilyViewModel {
             }
         }
 
-        let effectiveUiMembers = rawMembers
-            .map { resolveEffectiveMember($0, forDate: uiTargetDate) }
-            .sorted {
-                let dow = cal.component(.weekday, from: uiTargetDate) == 1 ? 7 : cal.component(.weekday, from: uiTargetDate) - 1
-                let o1 = $0.dayProfiles?[dow]?.sequenceOrder ?? $0.sequenceOrder
-                let o2 = $1.dayProfiles?[dow]?.sequenceOrder ?? $1.sequenceOrder
-                if o1 != o2 { return o1 < o2 }
-                let c1 = $0.createdAt ?? 0
-                let c2 = $1.createdAt ?? 0
-                if c1 != c2 { return c1 < c2 }
-                return $0.id < $1.id
-            }
+        let effectiveUiMembers = sortedForDate(
+            rawMembers.map { resolveEffectiveMember($0, forDate: uiTargetDate) },
+            on: uiTargetDate
+        )
         var uiResult = Scheduler().calculateIdealSchedule(members: effectiveUiMembers, globalBufferMinutes: globalBufferMinutes)
         uiResult.targetDate = uiTargetDate
         self.schedule = uiResult
@@ -110,18 +102,7 @@ extension FamilyViewModel {
         }
 
         // Heutige berechnete Weckzeit für Grace-Period-Prüfung über Tageswechsel merken
-        let todayDow = cal.component(.weekday, from: today) == 1 ? 7 : cal.component(.weekday, from: today) - 1
-        let todayResolved = rawMembers
-            .map { resolveEffectiveMember($0, forDate: today) }
-            .sorted {
-                let o1 = $0.dayProfiles?[todayDow]?.sequenceOrder ?? $0.sequenceOrder
-                let o2 = $1.dayProfiles?[todayDow]?.sequenceOrder ?? $1.sequenceOrder
-                if o1 != o2 { return o1 < o2 }
-                let c1 = $0.createdAt ?? 0
-                let c2 = $1.createdAt ?? 0
-                if c1 != c2 { return c1 < c2 }
-                return $0.id < $1.id
-            }
+        let todayResolved = sortedForDate(rawMembers.map { resolveEffectiveMember($0, forDate: today) }, on: today)
         let todayScheduleForGrace = Scheduler().calculateIdealSchedule(members: todayResolved, globalBufferMinutes: globalBufferMinutes)
         let myTodayWakeUpDate: Date? = currentMyMemberId.flatMap { myId in
             todayScheduleForGrace.memberSchedules
@@ -138,10 +119,11 @@ extension FamilyViewModel {
             let checkIsoDow = candidateWeekday == 1 ? 7 : candidateWeekday - 1
 
             let dayHasActiveAlarms = rawMembers.contains { m in
+                let isDayActive = m.dayProfiles?[checkIsoDow]?.isActive ?? true
                 if let myId = currentMyMemberId, m.id == myId {
-                    return !m.isPaused && (m.dayProfiles?[checkIsoDow]?.isActive ?? false)
+                    return !m.isPaused && isDayActive
                 }
-                return currentMyMemberId == nil && !m.isPaused && (m.dayProfiles?[checkIsoDow]?.isActive ?? false)
+                return currentMyMemberId == nil && !m.isPaused && isDayActive
             }
 
             guard dayHasActiveAlarms else { continue }
@@ -173,18 +155,10 @@ extension FamilyViewModel {
             alarmTargetDate = tomorrow
         }
 
-        let alarmDow = cal.component(.weekday, from: alarmTargetDate) == 1 ? 7 : cal.component(.weekday, from: alarmTargetDate) - 1
-        let effectiveAlarmMembers = rawMembers
-            .map { resolveEffectiveMember($0, forDate: alarmTargetDate) }
-            .sorted {
-                let o1 = $0.dayProfiles?[alarmDow]?.sequenceOrder ?? $0.sequenceOrder
-                let o2 = $1.dayProfiles?[alarmDow]?.sequenceOrder ?? $1.sequenceOrder
-                if o1 != o2 { return o1 < o2 }
-                let c1 = $0.createdAt ?? 0
-                let c2 = $1.createdAt ?? 0
-                if c1 != c2 { return c1 < c2 }
-                return $0.id < $1.id
-            }
+        let effectiveAlarmMembers = sortedForDate(
+            rawMembers.map { resolveEffectiveMember($0, forDate: alarmTargetDate) },
+            on: alarmTargetDate
+        )
         var alarmResult = Scheduler().calculateIdealSchedule(members: effectiveAlarmMembers, globalBufferMinutes: globalBufferMinutes)
         alarmResult.targetDate = alarmTargetDate
         self.deviceSchedule = alarmResult
@@ -434,12 +408,22 @@ extension FamilyViewModel {
         }
     }
 
+    private func sortedForDate(_ members: [FamilyMember], on date: Date) -> [FamilyMember] {
+        let cal = Calendar.current
+        let dow = cal.component(.weekday, from: date) == 1 ? 7 : cal.component(.weekday, from: date) - 1
+        return members.sorted {
+            let o1 = $0.dayProfiles?[dow]?.sequenceOrder ?? $0.sequenceOrder
+            let o2 = $1.dayProfiles?[dow]?.sequenceOrder ?? $1.sequenceOrder
+            if o1 != o2 { return o1 < o2 }
+            let c1 = $0.createdAt ?? 0
+            let c2 = $1.createdAt ?? 0
+            if c1 != c2 { return c1 < c2 }
+            return $0.id < $1.id
+        }
+    }
+
     /// Ermittelt den aktuell relevanten DayProfile-Slot für einen Member.
     func resolveEffectiveMember(_ member: FamilyMember, forDate: Date? = nil) -> FamilyMember {
-        guard let dayProfiles = member.dayProfiles else {
-            return member
-        }
-
         let cal = Calendar.current
         let now = Date()
         let today = cal.startOfDay(for: now)
@@ -448,7 +432,7 @@ extension FamilyViewModel {
         let targetDate: Date
         if let fd = forDate {
             targetDate = fd
-        } else {
+        } else if let dayProfiles = member.dayProfiles {
             let todayDow = cal.component(.weekday, from: today)
             let todayIso = todayDow == 1 ? 7 : todayDow - 1
             let todayProfile = dayProfiles[todayIso]
@@ -459,27 +443,32 @@ extension FamilyViewModel {
             } else {
                 targetDate = cal.date(byAdding: .day, value: 1, to: today) ?? today
             }
-        }
-
-        let targetDowRaw = cal.component(.weekday, from: targetDate)
-        let targetDow = targetDowRaw == 1 ? 7 : targetDowRaw - 1
-
-        guard let profile = dayProfiles[targetDow], profile.isActive else {
-            var paused = member
-            paused.isPaused = true
-            return paused
+        } else {
+            let latestMinutes = (member.latestWakeUp.hour ?? 0) * 60 + (member.latestWakeUp.minute ?? 0)
+            targetDate = nowMinutes < latestMinutes ? today : (cal.date(byAdding: .day, value: 1, to: today) ?? today)
         }
 
         var resolved = member
-        resolved.earliestWakeUp = profile.earliestWakeUp
-        resolved.latestWakeUp = profile.latestWakeUp
-        resolved.bathroomDurationMinutes = profile.bathroomDurationMinutes
-        resolved.wantsBreakfast = profile.wantsBreakfast
-        resolved.leaveHomeTime = profile.leaveHomeTime
-        resolved.breakfastDurationMinutes = profile.breakfastDurationMinutes ?? member.breakfastDurationMinutes
-        resolved.sequenceOrder = profile.sequenceOrder ?? member.sequenceOrder
-        resolved.dayProfiles = [targetDow: profile]
-        resolved.isSimpleMode = profile.isSimpleMode
+        if let dayProfiles = member.dayProfiles {
+            let targetDowRaw = cal.component(.weekday, from: targetDate)
+            let targetDow = targetDowRaw == 1 ? 7 : targetDowRaw - 1
+
+            guard let profile = dayProfiles[targetDow], profile.isActive else {
+                var paused = member
+                paused.isPaused = true
+                return paused
+            }
+
+            resolved.earliestWakeUp = profile.earliestWakeUp
+            resolved.latestWakeUp = profile.latestWakeUp
+            resolved.bathroomDurationMinutes = profile.bathroomDurationMinutes
+            resolved.wantsBreakfast = profile.wantsBreakfast
+            resolved.leaveHomeTime = profile.leaveHomeTime
+            resolved.breakfastDurationMinutes = profile.breakfastDurationMinutes ?? member.breakfastDurationMinutes
+            resolved.sequenceOrder = profile.sequenceOrder ?? member.sequenceOrder
+            resolved.dayProfiles = [targetDow: profile]
+            resolved.isSimpleMode = profile.isSimpleMode
+        }
 
         let isToday = cal.isDate(targetDate, inSameDayAs: today)
         if !isToday {

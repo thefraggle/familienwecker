@@ -26,13 +26,13 @@ object NextAlarmCalculator {
         forDate: LocalDate? = null,
         timeZone: TimeZone = TimeZone.currentSystemDefault()
     ): FamilyMember {
-        val profiles = member.dayProfiles ?: return member
+        val profiles = member.dayProfiles
         val today = Clock.System.todayIn(timeZone)
         val nowTime = Clock.System.now().toLocalDateTime(timeZone).time
 
         val targetDate = if (forDate != null) {
             forDate
-        } else {
+        } else if (profiles != null) {
             val todayDow = today.dayOfWeek.value
             val todayProfile = profiles[todayDow]
             if (todayProfile != null && todayProfile.isActive && nowTime < todayProfile.latestWakeUp) {
@@ -40,25 +40,34 @@ object NextAlarmCalculator {
             } else {
                 today.plus(1, DateTimeUnit.DAY)
             }
+        } else {
+            if (nowTime < member.latestWakeUp) today else today.plus(1, DateTimeUnit.DAY)
         }
 
-        val targetDow = targetDate.dayOfWeek.value
-        val profile = profiles[targetDow] ?: return member.copy(isPaused = true)
-        if (!profile.isActive) return member.copy(isPaused = true)
+        val resolved = if (profiles == null) {
+            member.copy(
+                snoozeUntil = if (targetDate == today) member.snoozeUntil else null,
+                snoozeCount = if (targetDate == today) member.snoozeCount else 0
+            )
+        } else {
+            val targetDow = targetDate.dayOfWeek.value
+            val profile = profiles[targetDow] ?: return member.copy(isPaused = true)
+            if (!profile.isActive) return member.copy(isPaused = true)
 
-        val resolved = member.copy(
-            earliestWakeUp = profile.earliestWakeUp,
-            latestWakeUp = profile.latestWakeUp,
-            bathroomDurationMinutes = profile.bathroomDurationMinutes,
-            wantsBreakfast = profile.wantsBreakfast,
-            leaveHomeTime = profile.leaveHomeTime,
-            breakfastDurationMinutes = profile.breakfastDurationMinutes ?: member.breakfastDurationMinutes,
-            sequenceOrder = profile.sequenceOrder ?: member.sequenceOrder,
-            dayProfiles = mapOf(targetDow to profile),
-            isSimpleMode = profile.isSimpleMode,
-            snoozeUntil = if (targetDate == today) member.snoozeUntil else null,
-            snoozeCount = if (targetDate == today) member.snoozeCount else 0
-        )
+            member.copy(
+                earliestWakeUp = profile.earliestWakeUp,
+                latestWakeUp = profile.latestWakeUp,
+                bathroomDurationMinutes = profile.bathroomDurationMinutes,
+                wantsBreakfast = profile.wantsBreakfast,
+                leaveHomeTime = profile.leaveHomeTime,
+                breakfastDurationMinutes = profile.breakfastDurationMinutes ?: member.breakfastDurationMinutes,
+                sequenceOrder = profile.sequenceOrder ?: member.sequenceOrder,
+                dayProfiles = mapOf(targetDow to profile),
+                isSimpleMode = profile.isSimpleMode,
+                snoozeUntil = if (targetDate == today) member.snoozeUntil else null,
+                snoozeCount = if (targetDate == today) member.snoozeCount else 0
+            )
+        }
 
         // Snooze-Constraint: Wenn dieser Member heute aktiv snoozed, fixiere Weckzeit
         val snoozeUntil = resolved.snoozeUntil

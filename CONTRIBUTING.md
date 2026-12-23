@@ -51,5 +51,5 @@ npm --prefix functions test
 
 ## Questions & Contact
 
-For questions, support, or feedback, please reach out to **famwake@goork.de** or open an issue on GitHub.
+For questions, support, or feedback, please reach out to **hey@goork.de** or open an issue on GitHub.
 

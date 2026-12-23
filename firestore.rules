@@ -174,8 +174,9 @@ service cloud.firestore {
               isValidMemberData('dayProfiles' in request.resource.data.diff(resource.data).affectedKeys()) &&
               (
                 // Alle dürfen koordinative Felder schreiben (Wecker-Koordination).
-                // Implizit erlaubt: isPaused, isAwakeToday, lastResetDate, sequenceOrder,
-                // dayProfiles, deviceAlarmEnabled, snoozeUntil, snoozeCount, lastUpdatedAt, etc.
+                // Erlaubt sind u.a. isPaused, isAwakeToday, lastResetDate, sequenceOrder,
+                // dayProfiles, snoozeUntil, snoozeCount, lastUpdatedAt.
+                // Geschützt sind u.a. name, claimedBy*, deviceAlarmEnabled, soundUri, createdAt.
                 !request.resource.data.diff(resource.data).affectedKeys()
                   .hasAny(['name', 'claimedByUserId', 'claimedByUserName', 'claimedByDeviceId', 'soundUri', 'wakeWindowMinutes', 'bathroomMinutes', 'systemResetAt', 'deviceAlarmEnabled', 'createdAt'])
                 ||
@@ -232,6 +233,10 @@ service cloud.firestore {
     }
     // Push-Notification Rate-Limit (5s pro Familie) – nur Cloud Functions dürfen schreiben.
     match /_pushLocks/{doc} {
+      allow read, write: if false;
+    }
+    // Play Integrity Single-Use Nonces (15 Min. TTL) – nur Cloud Functions dürfen lesen/schreiben.
+    match /_integrity_nonces/{doc} {
       allow read, write: if false;
     }
     match /_admins/{userId} {

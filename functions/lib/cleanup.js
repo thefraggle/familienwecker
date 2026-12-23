@@ -459,3 +459,58 @@ exports.cleanupAnonymousUsers = onSchedule(
     console.log(`Successfully deleted ${deletedCount}/${staleAnonymousUsers.length} anonymous users.`);
   }
 );
+
+// ─── Helper & Scheduled Function: Bereinigung abgelaufener Feedback-, Nonce- & Rate-Limit-Daten ───
+async function deleteQueryInBatches(db, query, batchSize = 450) {
+  let totalDeleted = 0;
+  // Loop until no matching docs remain (safe for large collections)
+  while (true) {
+    const snap = await query.limit(batchSize).get();
+    if (snap.empty) break;
+    const batch = db.batch();
+    snap.docs.forEach((doc) => batch.delete(doc.ref));
+    await batch.commit();
+    totalDeleted += snap.size;
+    if (snap.size < batchSize) break;
+  }
+  return totalDeleted;
+}
+
+async function cleanupExpiredCollections(db, nowMs = Date.now()) {
+  const feedbackCutoffDate = new Date(nowMs - 365 * 24 * 60 * 60 * 1000);
+  const rateLimitCutoffMs = nowMs - 48 * 60 * 60 * 1000;
+
+  const [feedbackDeleted, noncesDeleted, rateLimitsDeleted] = await Promise.all([
+    deleteQueryInBatches(
+      db,
+      db.collection("feedback").where("createdAt", "<", feedbackCutoffDate)
+    ),
+    deleteQueryInBatches(
+      db,
+      db.collection("_integrity_nonces").where("expiresAtMs", "<=", nowMs)
+    ),
+    deleteQueryInBatches(
+      db,
+      db.collection("_rate_limits").where("windowStart", "<", rateLimitCutoffMs)
+    ),
+  ]);
+
+  return { feedbackDeleted, noncesDeleted, rateLimitsDeleted };
+}
+
+exports.cleanupExpiredCollections = cleanupExpiredCollections;
+
+exports.cleanupExpiredInternalData = onSchedule(
+  {
+    schedule: "30 3 * * 0",
+    region: "europe-west3",
+    timeZone: "Europe/Berlin",
+  },
+  async () => {
+    const db = admin.firestore();
+    const { feedbackDeleted, noncesDeleted, rateLimitsDeleted } = await cleanupExpiredCollections(db);
+    console.log(
+      `Expired internal data cleanup completed: feedback=${feedbackDeleted}, nonces=${noncesDeleted}, rateLimits=${rateLimitsDeleted}`
+    );
+  }
+);

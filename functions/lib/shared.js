@@ -118,7 +118,7 @@ async function checkEmailRateLimit(email, type = "email") {
   if (isLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
 }
 
-const NOTIFY_EMAIL = process.env.NOTIFY_EMAIL || "famwake@goork.de";
+const NOTIFY_EMAIL = process.env.NOTIFY_EMAIL || "hey@goork.de";
 // Security: PRIMARY_ADMIN_UID aus Firebase Secret Manager – nicht hartkodiert.
 const primaryAdminUidSecret = defineSecret("PRIMARY_ADMIN_UID");
 const BRAND_BLUE = "#1A3A5C";

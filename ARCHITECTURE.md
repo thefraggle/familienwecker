@@ -69,10 +69,10 @@ flowchart TB
 | [`/distribution`](distribution) | Python, Shell, Fastlane | Store listings across 29 locales, store assets, icons, feature graphics, and release automation scripts. |
 | [`/docs`](docs) | Markdown | Comprehensive architecture, guidelines, and bilingual release changelogs (`CHANGELOG.md` & `CHANGELOG.en.md`). |
 
-### KMP-Strategie & Modul-Rolle (`:shared`)
-- **Architektur-Entscheidung:** Das Modul `:shared` beherbergt plattformunabhängige Domänenmodelle, den Kern-Planungsalgorithmus (`Scheduler.kt`), Multiplatform Settings und die Room-Datenbank.
-- **Android:** `:shared` wird direkt vom Android-Client (`:app`) als Kernbibliothek eingebunden.
-- **iOS:** Die iOS-Applikation setzt auf 100% natives Swift/SwiftUI mit tief integrierten Systemdiensten (AlarmKit, ActivityKit). Die Planungslogik ist in purem Swift gespiegelt (`Scheduler.swift`), um maximale Performance und minimale Binary-Größe ohne Kotlin/Native-Overhead zu garantieren. `:shared` ist als KMP-Basis vorbereitet, falls künftig gemeinsame Logik via XCFramework geteilt werden soll.
+### KMP Strategy & Module Role (`:shared`)
+- **Architectural Decision:** The `:shared` module hosts platform-independent domain models, the core scheduling algorithm (`Scheduler.kt`, `AlarmPlanner.kt`), multiplatform settings, and the Room database.
+- **Android:** `:shared` is linked directly by the Android client (`:app`) as its core library.
+- **iOS:** The iOS application is built with 100% native Swift/SwiftUI and deep system integrations (`AlarmKit`, `ActivityKit`). The scheduling logic is mirrored in pure Swift (`Scheduler.swift`) to guarantee maximum performance and minimal binary size without Kotlin/Native overhead, while `:shared` remains ready if shared logic is later exported via XCFramework.
 
 ---
 
@@ -155,7 +155,7 @@ flowchart LR
 /_admins/{userId}
     └── email: string, promotedAt: timestamp
 
-/_rate_limits / _pushLocks (Internal Cloud Functions locks)
+/_rate_limits / _pushLocks / _integrity_nonces (Internal Cloud Functions locks & single-use Play Integrity nonces)
 ```
 
 ### Security Rules (`firestore.rules`)

@@ -50,7 +50,7 @@ struct HelpFeedbackSettingsCard: View {
 
             // Direct Email Support Button (1:1 Parität mit Android SettingsSections.kt)
             Button(action: {
-                guard let url = URL(string: "mailto:info@familienwecker.de?subject=FamWake%20Feedback") else { return }
+                guard let url = URL(string: "mailto:hey@goork.de?subject=FamWake%20Feedback") else { return }
                 if UIApplication.shared.canOpenURL(url) {
                     UIApplication.shared.open(url)
                 } else {

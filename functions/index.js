@@ -25,6 +25,7 @@ exports.cleanupUnverifiedUsers = cleanup.cleanupUnverifiedUsers;
 exports.cleanupInactiveFamilies = cleanup.cleanupInactiveFamilies;
 exports.scheduledMemberReset = cleanup.scheduledMemberReset;
 exports.cleanupAnonymousUsers = cleanup.cleanupAnonymousUsers;
+exports.cleanupExpiredInternalData = cleanup.cleanupExpiredInternalData;
 
 // Admin & Sonstige
 exports.sendFeedbackEmail = adminReports.sendFeedbackEmail;

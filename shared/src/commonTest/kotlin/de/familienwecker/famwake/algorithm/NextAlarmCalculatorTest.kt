@@ -105,4 +105,37 @@ class NextAlarmCalculatorTest {
 
         assertNull(wakeUp)
     }
+
+    @Test
+    fun resolveEffectiveMember_withoutDayProfiles_appliesSnoozeForTodayAndClearsForTomorrow() {
+        val now = kotlinx.datetime.Clock.System.now()
+            .let { kotlinx.datetime.Instant.fromEpochMilliseconds(it.toEpochMilliseconds()) }
+        val tz = kotlinx.datetime.TimeZone.currentSystemDefault()
+        val today = kotlinx.datetime.LocalDateTime(
+            kotlinx.datetime.LocalDate(2026, 12, 23),
+            kotlinx.datetime.LocalTime(7, 10)
+        )
+        // Test mit explizitem date = today via calculateNextWakeUpForDate nicht möglich da resolveEffectiveMember Clock.System nutzt;
+        // Daher prüfen wir mit zukünftigem snoozeUntil heute (Clock.System + 10 Min) über resolveEffectiveMember:
+        val nowInstant = kotlinx.datetime.Clock.System.now()
+        val futureSnooze = kotlinx.datetime.Instant.fromEpochMilliseconds(nowInstant.toEpochMilliseconds() + 10 * 60 * 1000)
+            .let { kotlinx.datetime.LocalDateTime.parse(it.toString().substringBefore("Z").substringBefore(".")) }
+        val todayDate = futureSnooze.date
+        val tomorrowDate = kotlinx.datetime.LocalDate.fromEpochDays(todayDate.toEpochDays() + 1)
+
+        val member = testMember(bathroomDurationMinutes = 20L, dayProfiles = null).copy(
+            snoozeUntil = futureSnooze,
+            snoozeCount = 1
+        )
+
+        val resolvedToday = NextAlarmCalculator.resolveEffectiveMember(member, forDate = todayDate, timeZone = kotlinx.datetime.TimeZone.UTC)
+        assertEquals(futureSnooze.time, resolvedToday.earliestWakeUp)
+        assertEquals(futureSnooze.time, resolvedToday.latestWakeUp)
+        assertEquals(15L, resolvedToday.bathroomDurationMinutes) // 5 Min. Badzeit absorbiert
+
+        val resolvedTomorrow = NextAlarmCalculator.resolveEffectiveMember(member, forDate = tomorrowDate, timeZone = kotlinx.datetime.TimeZone.UTC)
+        assertEquals(LocalTime(6, 30), resolvedTomorrow.earliestWakeUp)
+        assertNull(resolvedTomorrow.snoozeUntil)
+        assertEquals(0, resolvedTomorrow.snoozeCount)
+    }
 }

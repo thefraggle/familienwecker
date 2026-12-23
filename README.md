@@ -48,6 +48,11 @@ For local builds, template files are provided and must be populated:
   * Place your iOS Firebase configuration in `ios/FamWake/GoogleService-Info.plist`.
 * **Cloud Functions**:
   * Copy `functions/.env.example` to `functions/.env` and configure `OPERATOR_NAME`, `OPERATOR_ADDRESS`, and `NOTIFY_EMAIL` for notification emails and feedback forwarding.
+  * For deployments, configure Firebase Secret Manager keys: `RESEND_API_KEY` (Resend transactional email API key) and `PRIMARY_ADMIN_UID` (Firebase UID of the primary admin).
+  * Start local Firebase Emulators for Auth/Firestore/Functions testing:
+    ```bash
+    npx --package firebase-tools firebase emulators:start
+    ```
 
 ### Project Structure
 * `/app`: Android Application (Jetpack Compose, Room, Kotlin)

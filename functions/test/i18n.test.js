@@ -59,7 +59,7 @@ describe("Functions i18n Localization Integrity", () => {
           `Missing or empty field '${field}' in EMAIL_CONTENT for language: ${lang}`
         );
       }
-      assert.ok(content.security.includes("famwake@goork.de"), `Security note for ${lang} must contain famwake@goork.de`);
+      assert.ok(content.security.includes("hey@goork.de"), `Security note for ${lang} must contain hey@goork.de`);
     }
   });
 
@@ -77,7 +77,7 @@ describe("Functions i18n Localization Integrity", () => {
           `Missing or empty field '${field}' in EMAIL_CONTENT_CONFIRM for language: ${lang}`
         );
       }
-      assert.ok(content.security.includes("famwake@goork.de"), `Confirm security note for ${lang} must contain famwake@goork.de`);
+      assert.ok(content.security.includes("hey@goork.de"), `Confirm security note for ${lang} must contain hey@goork.de`);
     }
   });
 
