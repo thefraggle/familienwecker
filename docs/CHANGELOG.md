@@ -2,6 +2,10 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.10 – 2026-12-23
+• Einheitliche Weck- & Schlummerlogik: iOS und Android planen Profile ohne einzelne Wochentags-Einstellungen sowie aktive Schlummer-Zeiten nun vollständig identisch.
+• Datenschutz & Support: Automatische 12-Monats-Bereinigung für Feedback-Daten im Backend ergänzt und alle Support-Kontakte auf hey@goork.de vereinheitlicht.
+
 ## 2.3.9 – 2026-12-21
 ⚡ Speicher & Sicherheit:
 • Sparsamerer Arbeitsspeicher: Die Onboarding-Grafiken und die Panda-Animation benötigen unter Android und iOS deutlich weniger RAM und geben Cache beim Wechsel in den Hintergrund automatisch frei.

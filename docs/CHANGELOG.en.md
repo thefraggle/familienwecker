@@ -2,6 +2,10 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.10 – 2026-12-23
+• Consistent Alarm & Snooze Logic: iOS and Android now handle profiles without per-weekday schedules and active snoozes identically across multi-day lookaheads.
+• Privacy & Support: Added automated 12-month backend cleanup for feedback data and unified all support contact links to hey@goork.de.
+
 ## 2.3.9 – 2026-12-21
 ⚡ Memory & Security:
 • Lower Memory Footprint: Onboarding artwork and the Panda animation now use significantly less RAM on Android and iOS, and cached animation frames are cleared automatically when moving to the background.
