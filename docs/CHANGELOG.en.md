@@ -2,6 +2,10 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.11 – 2026-12-26
+• Cleaner Design & Settings: Unified spacing, clearer profile, language, and vacation pickers, plus direct in-app account deletion.
+• Faster Setup: New profiles start with active weekdays (Mon–Fri), member cards show active days & wake times, and time selection includes a clock dial.
+
 ## 2.3.10 – 2026-12-23
 • Consistent Alarm & Snooze Logic: iOS and Android now handle profiles without per-weekday schedules and active snoozes identically across multi-day lookaheads.
 • Privacy & Support: Added automated 12-month backend cleanup for feedback data and unified all support contact links to hey@goork.de.

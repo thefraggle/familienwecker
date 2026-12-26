@@ -21,7 +21,7 @@ FamWake is built with a **Client-First & Privacy-Focused** mindset:
 flowchart TB
     subgraph Clients["Native Mobile Clients"]
         subgraph Android["Android App (/app & /shared)"]
-            AndroidUI["Jetpack Compose UI\n(Material 3)"]
+            AndroidUI["Jetpack Compose UI\n(Material 3 / FamWake Design System)"]
             AndroidVM["ViewModels & StateFlow"]
             AndroidScheduler["AlarmManager &\nRingingService"]
             SharedModule[":shared KMP Module\n(Scheduler, Room DB, Models)"]
@@ -31,7 +31,7 @@ flowchart TB
         end
 
         subgraph iOS["iOS App (/ios)"]
-            iOSUI["SwiftUI\n(Liquid / Modern Glass)"]
+            iOSUI["SwiftUI\n(FamWake Design System)"]
             iOSVM["Observable ViewModels"]
             iOSAlarm["AlarmKit &\nActivityKit (Live Activity)"]
             iOSCore["Swift Models &\nLocal Scheduler Engine"]
@@ -63,7 +63,7 @@ flowchart TB
 | Directory | Platform / Technology | Purpose |
 |---|---|---|
 | [`/app`](app) | Kotlin, Jetpack Compose | Native Android application, receivers (`BootReceiver`, `AlarmReceiver`), services (`FamWakeTileService`). |
-| [`/shared`](shared) | Kotlin Multiplatform (KMP), Room DB | Shared scheduling & alarm planning (`Scheduler.kt`, `AlarmPlanner.kt`), domain models (`FamilyModels.kt`), Room database cache, and settings. |
+| [`/shared`](shared) | Kotlin Multiplatform (KMP), Room DB | Shared scheduling & alarm planning (`Scheduler.kt`, `AlarmPlanner.kt`), schedule summary & tooltip helpers (`MemberScheduleSummary.kt`), domain models (`FamilyModels.kt`), Room database cache, and settings. |
 | [`/ios`](ios) | Swift, SwiftUI, AlarmKit | Native iOS application, Live Activities, lock screen interactions, and local persistence. |
 | [`/functions`](functions) | Node.js 22, Firebase SDK v2 | Cloud Functions for background maintenance, family management (`deleteFamily`, `joinFamilyByCode`), and transactional emails. |
 | [`/distribution`](distribution) | Python, Shell, Fastlane | Store listings across 29 locales, store assets, icons, feature graphics, and release automation scripts. |
@@ -98,7 +98,17 @@ flowchart LR
 
 ---
 
-## 5. Data Persistence & Security
+## 5. Cross-Platform UI & Design System
+
+Both native clients share a 1:1 visual and interaction contract without sacrificing platform-native ergonomics:
+
+- **Shared Design Tokens & Core Components:** Android (`ui/theme/Shape.kt`, `Theme.kt`, `ui/components/CommonUI.kt`) and iOS (`Theme/FamWakeColors.swift`, `Components/UIComponents.swift`) enforce an identical `8 / 12 / 16 / 24` spacing grid, a `24 / 20 / 16 / 12 / 8` corner-radius hierarchy, and dark-mode `NightBlue` surface container levels (`surfaceContainerLowest` through `surfaceContainerHighest`).
+- **Consistent Control & Modal Hierarchy:** Shared primitives (`FamWakeSectionCard` / `FamWakeCard`, `FamWakeSectionHeader`, `FamWakeTextField`, `FamWakeSelectField`, `FamWakeToggleRow`, `FamWakeNavRow`, `FamWakeStepper`, `FamWakeBanner`) standardize inputs, inline loading states, and modal choices (dropdowns for short profile selection, searchable/single-column sheets for 26 languages and schedule reordering, native M3 `TimePicker` dial + keyboard toggle / `DatePickerDialog` on Android, and native wheel/date sheets on iOS).
+- **Accessibility & Onboarding Ergonomics:** All interactive elements meet WCAG AA contrast and touch-target minimums and respect system Reduced Motion preferences. New member profiles default to active weekdays (`Mon–Fri`) with one-tap weekday presets, single-tooltip gating (`selectActiveTooltipKey`), compact active-day summaries on member cards (`MemberScheduleSummary`), and direct in-app account deletion on both platforms (with automatic web-deletion fallback if recent re-authentication is required).
+
+---
+
+## 6. Data Persistence & Security
 
 ### Local Storage
 - **Android:**

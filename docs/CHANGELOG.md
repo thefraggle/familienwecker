@@ -2,6 +2,10 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.11 – 2026-12-26
+• Aufgeräumtes Design & Einstellungen: Einheitliche Abstände, klarere Profil-, Sprach- und Urlaubsauswahl sowie direkte Kontolöschung in der App.
+• Schnellerer Einstieg: Neue Mitglieder starten mit aktiven Werktagen (Mo–Fr), Karten zeigen aktive Tage & Weckzeiten und die Zeitwahl bietet ein Uhrenrad.
+
 ## 2.3.10 – 2026-12-23
 • Einheitliche Weck- & Schlummerlogik: iOS und Android planen Profile ohne einzelne Wochentags-Einstellungen sowie aktive Schlummer-Zeiten nun vollständig identisch.
 • Datenschutz & Support: Automatische 12-Monats-Bereinigung für Feedback-Daten im Backend ergänzt und alle Support-Kontakte auf hey@goork.de vereinheitlicht.
