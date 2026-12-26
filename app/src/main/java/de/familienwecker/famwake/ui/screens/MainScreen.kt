@@ -347,42 +347,43 @@ fun MainScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 
+                val hasActiveSchedule = members.any { !it.isPaused }
                 // Exakter Alarm Warnung (Android 14)
-                item {
-                    val hasActiveSchedule = members.any { !it.isPaused }
-                    if (!FamWakeApplication.isScreenshotMode) {
+                if (!FamWakeApplication.isScreenshotMode && !isExactAlarmPermitted.value && isAlarmEnabled && hasActiveSchedule && myMemberId != null) {
+                    item(key = "exact_alarm_warning") {
                         ExactAlarmWarningBanner(
-                            isVisible = !isExactAlarmPermitted.value && isAlarmEnabled && hasActiveSchedule && myMemberId != null,
+                            isVisible = true,
                             isDarkTheme = isDarkTheme,
                             onRequestPermission = { de.familienwecker.famwake.util.AlarmPermissionUtils.requestExactAlarmPermission(context) }
                         )
                     }
                 }
-                
+
                 // Full Screen Intent Warnung (Android 14+) - wird erst gezeigt, wenn Exact Alarm erlaubt ist
-                item {
-                    val hasActiveSchedule = members.any { !it.isPaused }
-                    if (!FamWakeApplication.isScreenshotMode) {
+                if (!FamWakeApplication.isScreenshotMode && isExactAlarmPermitted.value && !isFullScreenIntentPermitted.value && isAlarmEnabled && hasActiveSchedule && myMemberId != null) {
+                    item(key = "fullscreen_warning") {
                         FullScreenIntentWarningBanner(
-                            isVisible = isExactAlarmPermitted.value && !isFullScreenIntentPermitted.value && isAlarmEnabled && hasActiveSchedule && myMemberId != null,
+                            isVisible = true,
                             isDarkTheme = isDarkTheme,
                             onRequestPermission = { de.familienwecker.famwake.util.AlarmPermissionUtils.requestFullScreenIntentPermission(context) }
                         )
                     }
                 }
-                
+
                 // Fehlermeldung (falls vorhanden)
-                item {
-                    ErrorMessageBanner(
-                        errorMessage = errorMessage,
-                        isDarkTheme = isDarkTheme,
-                        onClearError = { viewModel.clearError() },
-                        onLeaveFamily = onLeaveFamily
-                    )
+                if (errorMessage != null) {
+                    item(key = "error_banner") {
+                        ErrorMessageBanner(
+                            errorMessage = errorMessage,
+                            isDarkTheme = isDarkTheme,
+                            onClearError = { viewModel.clearError() },
+                            onLeaveFamily = onLeaveFamily
+                        )
+                    }
                 }
-                
+
                 // 0b. Wecker Ein/Aus Schalter
-                item {
+                item(key = "alarm_toggle_section") {
                     AlarmToggleSection(
                         viewModel = viewModel,
                         context = context,
@@ -398,23 +399,21 @@ fun MainScreen(
                     )
                 }
 
-                item {
-                    SnoozeBanner(
-                        snoozeUntil = snoozeUntil,
-                        snoozeCount = snoozeCount,
-                        myMemberId = myMemberId,
-                        isDarkTheme = isDarkTheme,
-                        timeFormatter = timeFormatter,
-                        onCancelSnooze = { myMemberId?.let { viewModel.cancelSnooze(it) } }
-                    )
+                if (snoozeUntil != null && myMemberId != null) {
+                    item(key = "snooze_banner") {
+                        SnoozeBanner(
+                            snoozeUntil = snoozeUntil,
+                            snoozeCount = snoozeCount,
+                            myMemberId = myMemberId,
+                            isDarkTheme = isDarkTheme,
+                            timeFormatter = timeFormatter,
+                            onCancelSnooze = { myMemberId?.let { viewModel.cancelSnooze(it) } }
+                        )
+                    }
                 }
 
-                item {
-                    AnimatedVisibility(
-                        visible = myMemberId == null && members.isNotEmpty() && !isAutoClaimInProgress,
-                        enter = fadeIn(animationSpec = tween(durationMillis = 300, delayMillis = 2000)),
-                        exit = fadeOut(animationSpec = tween(durationMillis = 200))
-                    ) {
+                if (myMemberId == null && members.isNotEmpty() && !isAutoClaimInProgress) {
+                    item(key = "no_profile_warning") {
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -465,8 +464,10 @@ fun MainScreen(
                     timeFormatter = timeFormatter
                 )
 
-                item {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+                if (members.isNotEmpty()) {
+                    item(key = "section_divider") {
+                        de.familienwecker.famwake.ui.components.FamWakeDivider()
+                    }
                 }
 
                 // Liste der Familienmitglieder

@@ -5,14 +5,17 @@ import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 /**
- * Zentrale Material-3-Shapes für FamWake.
- * Pill-orientiert (Pixel-Style): extraLarge ist fast kreisförmig.
- * Wird in FamilienweckerTheme als MaterialTheme.shapes eingebunden.
+ * Zentrale Material-3-Shapes für FamWake (1:1 Radius-Hierarchie Android & iOS):
+ * - extraSmall (8dp):  Chips, Status-Badges
+ * - small      (12dp): Inputs, Buttons, Stepper, Nav-Rows
+ * - medium     (16dp): Sub-Cards, Schedule-Tiles
+ * - large      (20dp): BottomSheets
+ * - extraLarge (24dp): Primär-Cards (1:1 mit iOS 24pt)
  */
 val FamWakeShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),   // Chips, kleine Tags
-    small       = RoundedCornerShape(12.dp),  // Kleine Cards, TextField
-    medium      = RoundedCornerShape(20.dp),  // Standard-Cards, Dialoge
-    large       = RoundedCornerShape(28.dp),  // BottomSheets, große Panels
-    extraLarge  = RoundedCornerShape(32.dp),  // Login-Card, Full-Screen-Sheets
+    extraSmall = RoundedCornerShape(8.dp),
+    small      = RoundedCornerShape(12.dp),
+    medium     = RoundedCornerShape(16.dp),
+    large      = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(24.dp),
 )

@@ -117,11 +117,111 @@ struct DayProfile: Codable, Equatable {
         self.shiftName = shiftName
     }
 
-    /// Alle Tage standardmäßig inaktiv (Opt-In für neue Mitglieder)
+    /// Alle Tage standardmäßig inaktiv (Legacy-Fallback)
     static func defaults() -> [Int: DayProfile] {
         Dictionary(uniqueKeysWithValues: (1...7).map { day in
             (day, DayProfile(isActive: false))
         })
+    }
+
+    /// Standard-Wochenplan beim Neuanlegen eines Mitglieds: Mo–Fr aktiv, Sa–So inaktiv
+    static func newMemberDefaults(
+        earliestWakeUp: DateComponents = DateComponents(hour: 6, minute: 0),
+        latestWakeUp: DateComponents = DateComponents(hour: 7, minute: 30),
+        bathroomDurationMinutes: Int = 20,
+        wantsBreakfast: Bool = true,
+        leaveHomeTime: DateComponents? = nil,
+        breakfastDurationMinutes: Int? = nil,
+        isSimpleMode: Bool = false
+    ) -> [Int: DayProfile] {
+        Dictionary(uniqueKeysWithValues: (1...7).map { day in
+            (day, DayProfile(
+                isActive: day <= 5,
+                earliestWakeUp: earliestWakeUp,
+                latestWakeUp: latestWakeUp,
+                bathroomDurationMinutes: bathroomDurationMinutes,
+                wantsBreakfast: wantsBreakfast,
+                leaveHomeTime: leaveHomeTime,
+                isSimpleMode: isSimpleMode,
+                breakfastDurationMinutes: breakfastDurationMinutes
+            ))
+        })
+    }
+
+    /// Fallback für bestehende Legacy-Mitglieder ohne dayProfiles (alle 7 Tage aktiv)
+    static func legacyFallbackDefaults(from member: FamilyMember) -> [Int: DayProfile] {
+        Dictionary(uniqueKeysWithValues: (1...7).map { day in
+            (day, DayProfile(
+                isActive: true,
+                earliestWakeUp: member.earliestWakeUp,
+                latestWakeUp: member.latestWakeUp,
+                bathroomDurationMinutes: member.bathroomDurationMinutes,
+                wantsBreakfast: member.wantsBreakfast,
+                leaveHomeTime: member.leaveHomeTime,
+                isSimpleMode: member.isSimpleMode,
+                breakfastDurationMinutes: member.breakfastDurationMinutes
+            ))
+        })
+    }
+
+    static func togglePresetDays(profiles: [Int: DayProfile], targetDays: Set<Int>) -> [Int: DayProfile] {
+        let allActive = !targetDays.isEmpty && targetDays.allSatisfy { profiles[$0]?.isActive == true }
+        let nextState = !allActive
+        var result: [Int: DayProfile] = [:]
+        for day in 1...7 {
+            var existing = profiles[day] ?? DayProfile(isActive: false)
+            if targetDays.contains(day) {
+                existing.isActive = nextState
+            }
+            result[day] = existing
+        }
+        return result
+    }
+
+    static func formatActiveDaysSummary(_ dayProfiles: [Int: DayProfile]?, shortDayLabel: (Int) -> String) -> String? {
+        let activeDays: [Int]
+        if let dayProfiles {
+            activeDays = (1...7).filter { dayProfiles[$0]?.isActive == true }
+        } else {
+            activeDays = Array(1...7)
+        }
+        guard !activeDays.isEmpty else { return nil }
+        if activeDays.count == 7 { return "\(shortDayLabel(1))–\(shortDayLabel(7))" }
+        if activeDays == [6, 7] { return "\(shortDayLabel(6))–\(shortDayLabel(7))" }
+
+        let isContiguous = zip(activeDays, activeDays.dropFirst()).allSatisfy { $1 == $0 + 1 }
+        if isContiguous && activeDays.count >= 3, let first = activeDays.first, let last = activeDays.last {
+            return "\(shortDayLabel(first))–\(shortDayLabel(last))"
+        }
+        return activeDays.map(shortDayLabel).joined(separator: ", ")
+    }
+}
+
+extension FamilyMember {
+    func referenceWakeProfile(preferredDay: Int) -> DayProfile? {
+        guard let profiles = dayProfiles else {
+            return DayProfile(
+                isActive: true,
+                earliestWakeUp: earliestWakeUp,
+                latestWakeUp: latestWakeUp,
+                bathroomDurationMinutes: bathroomDurationMinutes,
+                wantsBreakfast: wantsBreakfast,
+                leaveHomeTime: leaveHomeTime,
+                isSimpleMode: isSimpleMode,
+                breakfastDurationMinutes: breakfastDurationMinutes
+            )
+        }
+        if let preferred = profiles[preferredDay], preferred.isActive {
+            return preferred
+        }
+        return (1...7).compactMap { profiles[$0] }.first { $0.isActive }
+    }
+}
+
+enum TooltipGate {
+    static func activeKey(tooltipsEnabled: Bool, candidates: [(String, Bool)]) -> String? {
+        guard tooltipsEnabled else { return nil }
+        return candidates.first { !$0.1 }?.0
     }
 }
 

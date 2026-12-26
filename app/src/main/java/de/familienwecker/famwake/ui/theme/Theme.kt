@@ -50,7 +50,12 @@ private val LightColorScheme = lightColorScheme(
     onSurface = md_theme_light_onSurface,
     surfaceVariant = md_theme_light_surfaceVariant,
     onSurfaceVariant = md_theme_light_onSurfaceVariant,
-    outline = md_theme_light_outline
+    outline = md_theme_light_outline,
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = NightBlue050,
+    surfaceContainer = Color(0xFFFFFFFF),
+    surfaceContainerHigh = Color(0xFFFFFFFF),
+    surfaceContainerHighest = NightBlue080
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -76,7 +81,12 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = md_theme_dark_onSurface,
     surfaceVariant = md_theme_dark_surfaceVariant,
     onSurfaceVariant = md_theme_dark_onSurfaceVariant,
-    outline = md_theme_dark_outline
+    outline = md_theme_dark_outline,
+    surfaceContainerLowest = NightBlue950,
+    surfaceContainerLow = NightBlue900,
+    surfaceContainer = NightBlue800,
+    surfaceContainerHigh = NightBlue800,
+    surfaceContainerHighest = NightBlue700
 )
 
 @Composable

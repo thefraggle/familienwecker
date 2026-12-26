@@ -178,7 +178,7 @@ fun SettingsScreen(
                         .padding(padding)
                         .padding(16.dp)
                         .verticalScroll(scrollState),
-                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // Profil- & Alarmeinstellungen
                     SettingsProfileSection(

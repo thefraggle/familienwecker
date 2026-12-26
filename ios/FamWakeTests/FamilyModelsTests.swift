@@ -62,4 +62,74 @@ final class FamilyModelsTests: XCTestCase {
         let changed = oldProfile != newProfile
         XCTAssertTrue(changed)
     }
+
+    private func shortDay(_ day: Int) -> String {
+        switch day {
+        case 1: return "Mo"
+        case 2: return "Di"
+        case 3: return "Mi"
+        case 4: return "Do"
+        case 5: return "Fr"
+        case 6: return "Sa"
+        case 7: return "So"
+        default: return ""
+        }
+    }
+
+    func testNewMemberDefaults_activatesWeekdaysOnly() {
+        let profiles = DayProfile.newMemberDefaults()
+        XCTAssertEqual(profiles.count, 7)
+        for day in 1...5 {
+            XCTAssertTrue(profiles[day]?.isActive == true)
+        }
+        for day in 6...7 {
+            XCTAssertTrue(profiles[day]?.isActive == false)
+        }
+    }
+
+    func testTogglePresetDays_preservesConfiguredTimes() {
+        var profiles = DayProfile.newMemberDefaults()
+        profiles[1] = DayProfile(
+            isActive: true,
+            earliestWakeUp: DateComponents(hour: 5, minute: 15),
+            latestWakeUp: DateComponents(hour: 6, minute: 0)
+        )
+        profiles[3]?.isActive = false
+
+        let activated = DayProfile.togglePresetDays(profiles: profiles, targetDays: Set(1...5))
+        for day in 1...5 {
+            XCTAssertTrue(activated[day]?.isActive == true)
+        }
+        XCTAssertEqual(activated[1]?.earliestWakeUp.hour, 5)
+        XCTAssertEqual(activated[1]?.earliestWakeUp.minute, 15)
+
+        let deactivated = DayProfile.togglePresetDays(profiles: activated, targetDays: Set(1...5))
+        for day in 1...5 {
+            XCTAssertTrue(deactivated[day]?.isActive == false)
+        }
+        XCTAssertEqual(deactivated[1]?.earliestWakeUp.hour, 5)
+    }
+
+    func testFormatActiveDaysSummary_formatsRangesAndLists() {
+        XCTAssertEqual(DayProfile.formatActiveDaysSummary(nil, shortDayLabel: shortDay), "Mo–So")
+        XCTAssertEqual(DayProfile.formatActiveDaysSummary(DayProfile.newMemberDefaults(), shortDayLabel: shortDay), "Mo–Fr")
+
+        let weekend = Dictionary(uniqueKeysWithValues: (1...7).map { ($0, DayProfile(isActive: $0 >= 6)) })
+        XCTAssertEqual(DayProfile.formatActiveDaysSummary(weekend, shortDayLabel: shortDay), "Sa–So")
+
+        let nonContiguous = Dictionary(uniqueKeysWithValues: (1...7).map { ($0, DayProfile(isActive: [1, 3, 5].contains($0))) })
+        XCTAssertEqual(DayProfile.formatActiveDaysSummary(nonContiguous, shortDayLabel: shortDay), "Mo, Mi, Fr")
+
+        let none = Dictionary(uniqueKeysWithValues: (1...7).map { ($0, DayProfile(isActive: false)) })
+        XCTAssertNil(DayProfile.formatActiveDaysSummary(none, shortDayLabel: shortDay))
+    }
+
+    func testTooltipGate_returnsAtMostOneUnseenKey() {
+        let key = TooltipGate.activeKey(
+            tooltipsEnabled: true,
+            candidates: [("weekdays", true), ("wake_window", false), ("bathroom", false)]
+        )
+        XCTAssertEqual(key, "wake_window")
+        XCTAssertNil(TooltipGate.activeKey(tooltipsEnabled: false, candidates: [("wake_window", false)]))
+    }
 }

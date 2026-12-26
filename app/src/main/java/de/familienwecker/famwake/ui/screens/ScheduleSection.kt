@@ -344,16 +344,14 @@ fun LazyListScope.scheduleSection(
     if (schedule != null && schedule.isValid && schedule.memberSchedules.isNotEmpty()) {
         val totalItems = schedule.memberSchedules.size
 
-        if (totalItems > 1) {
+        if (totalItems > 1 && tooltipsEnabled && !tooltipDragSeen) {
             item(key = "tooltip_drag") {
-                if (tooltipsEnabled && !tooltipDragSeen) {
-                    TooltipBubble(
-                        visible = true,
-                        text = stringResource(R.string.tooltip_drag_handle),
-                        onDismiss = { viewModel.markTooltipSeen(viewModel.tooltipKeyDrag) },
-                        isDark = isDarkTheme
-                    )
-                }
+                TooltipBubble(
+                    visible = true,
+                    text = stringResource(R.string.tooltip_drag_handle),
+                    onDismiss = { viewModel.markTooltipSeen(viewModel.tooltipKeyDrag) },
+                    isDark = isDarkTheme
+                )
             }
         }
 

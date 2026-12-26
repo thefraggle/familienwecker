@@ -394,7 +394,6 @@ fun SettingsPermissionsSection(
             isDarkTheme = isDarkTheme,
             onAction = { BatteryUtils.requestIgnoreBatteryOptimizations(context) }
         )
-        Spacer(modifier = Modifier.height(16.dp))
     }
 
     if (!isExactAlarmPermitted.value) {
@@ -405,7 +404,6 @@ fun SettingsPermissionsSection(
             isDarkTheme = isDarkTheme,
             onAction = { AlarmPermissionUtils.requestExactAlarmPermission(context) }
         )
-        Spacer(modifier = Modifier.height(16.dp))
     }
 
     if (!isFullScreenIntentPermitted.value) {
@@ -416,7 +414,6 @@ fun SettingsPermissionsSection(
             isDarkTheme = isDarkTheme,
             onAction = { AlarmPermissionUtils.requestFullScreenIntentPermission(context) }
         )
-        Spacer(modifier = Modifier.height(16.dp))
     }
 
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
@@ -490,7 +487,6 @@ fun SettingsPermissionsSection(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -1322,8 +1318,6 @@ fun SettingsSupportSection(
             }
         }
     }
-
-    Spacer(modifier = Modifier.height(16.dp))
 
     // Hilfe & Feedback-Karte
     Card(
