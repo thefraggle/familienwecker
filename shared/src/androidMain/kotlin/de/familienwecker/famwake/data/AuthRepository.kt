@@ -186,4 +186,16 @@ class AuthRepository {
             Result.failure(e)
         }
     }
+
+    suspend fun deleteCurrentUser(): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val user = auth.currentUser ?: return@withContext Result.failure(Exception("NOT_LOGGED_IN"))
+            user.delete()
+            Result.success(Unit)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

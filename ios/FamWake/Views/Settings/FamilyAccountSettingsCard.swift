@@ -203,39 +203,28 @@ struct FamilyAccountSettingsCard: View {
             .padding(.bottom, 8)
 
             // Leave and Delete Family Buttons
-            VStack(spacing: 8) {
-                // Leave Family
-                Button(action: { showLeaveFamilyAlert = true }) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "rectangle.portrait.and.arrow.right")
-                        Text(L.settingsLeaveFamily)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                }
-                .foregroundStyle(theme.onSurface)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.outline.opacity(0.4), lineWidth: 1))
-                .accessibilityLabel(L.s("accessibility_leave_family"))
+            FamWakeDivider()
 
-                // Delete Family
-                Button(action: {
-                    if canDeleteFamily {
-                        showDeleteFamilyAlert = true
-                    } else {
-                        familyViewModel.errorMessage = L.errorDeleteNotAdmin
-                    }
-                }) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "trash.fill")
-                        Text(L.settingsDeleteFamily)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                }
-                .foregroundStyle(canDeleteFamily ? theme.error : theme.outline)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke((canDeleteFamily ? theme.error : theme.outline).opacity(0.6), lineWidth: 1))
-                .accessibilityLabel(L.s("accessibility_delete_family"))
+            FamWakeNavRow(
+                title: L.settingsLeaveFamily,
+                leadingIcon: "rectangle.portrait.and.arrow.right"
+            ) {
+                showLeaveFamilyAlert = true
             }
+            .accessibilityLabel(L.s("accessibility_leave_family"))
+
+            FamWakeNavRow(
+                title: L.settingsDeleteFamily,
+                leadingIcon: "trash.fill",
+                isDestructive: canDeleteFamily
+            ) {
+                if canDeleteFamily {
+                    showDeleteFamilyAlert = true
+                } else {
+                    familyViewModel.errorMessage = L.errorDeleteNotAdmin
+                }
+            }
+            .accessibilityLabel(L.s("accessibility_delete_family"))
         }
     }
 

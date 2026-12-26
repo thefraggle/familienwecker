@@ -34,6 +34,7 @@ import de.familienwecker.famwake.ui.components.bounceClick
 import de.familienwecker.famwake.ui.theme.LocalDarkTheme
 import de.familienwecker.famwake.ui.viewmodel.*
 import de.familienwecker.famwake.util.findActivity
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,7 +47,8 @@ fun SettingsScreen(
     onLeaveFamily: () -> Unit,
     onStartOnboarding: () -> Unit = {},
     isAnonymous: Boolean = false,
-    onNavigateToLogin: () -> Unit = {}
+    onNavigateToLogin: () -> Unit = {},
+    onDeleteAccount: (onError: (String) -> Unit) -> Unit = {}
 ) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
@@ -253,8 +255,14 @@ fun SettingsScreen(
                     if (!isAnonymous) {
                         SettingsLogoutSection(
                             isDarkTheme = isDarkTheme,
-                            context = context,
-                            onLogout = onLogout
+                            onLogout = onLogout,
+                            onDeleteAccount = {
+                                onDeleteAccount { errMsg ->
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar(errMsg)
+                                    }
+                                }
+                            }
                         )
                     }
 
@@ -306,7 +314,7 @@ fun SettingsScreen(
 
     if (showDonationDialog) {
         if (activity != null) {
-            DonationDialog(
+            DonationBottomSheet(
                 onDismiss = { showDonationDialog = false },
                 onDonate = { pkg -> donationViewModel.purchasePackage(activity, pkg) },
                 offerings = offerings,

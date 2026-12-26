@@ -532,52 +532,58 @@ fun MainScreen(
             }
             val dayName = stringResource(dayNameRes)
 
-            AlertDialog(
+            val reorderSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            ModalBottomSheet(
                 onDismissRequest = { pendingReorder = null },
-                title = { Text(text = stringResource(R.string.reorder_dialog_title)) },
-                text = {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
+                sheetState = reorderSheetState
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .padding(bottom = 32.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.reorder_dialog_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = stringResource(R.string.reorder_dialog_message, dayName),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = {
+                            viewModel.moveMemberOrder(fromIdx, toIdx, wholeWeek = false)
+                            viewModel.saveMemberOrder()
+                            pendingReorder = null
+                        },
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth().height(52.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.reorder_dialog_message, dayName),
-                            modifier = Modifier.padding(bottom = 12.dp)
-                        )
-                        Button(
-                            onClick = {
-                                viewModel.moveMemberOrder(fromIdx, toIdx, wholeWeek = false)
-                                viewModel.saveMemberOrder()
-                                pendingReorder = null
-                            },
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth().height(56.dp)
-                        ) {
-                            Text(text = stringResource(R.string.reorder_dialog_today, dayName))
-                        }
-                        Button(
-                            onClick = {
-                                viewModel.moveMemberOrder(fromIdx, toIdx, wholeWeek = true)
-                                viewModel.saveMemberOrder()
-                                pendingReorder = null
-                            },
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth().height(56.dp)
-                        ) {
-                            Text(text = stringResource(R.string.reorder_dialog_week))
-                        }
-                        OutlinedButton(
-                            onClick = { pendingReorder = null },
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth().height(56.dp)
-                        ) {
-                            Text(text = stringResource(R.string.cancel_button))
-                        }
+                        Text(text = stringResource(R.string.reorder_dialog_today, dayName))
                     }
-                },
-                confirmButton = {},
-                dismissButton = {}
-            )
+                    FilledTonalButton(
+                        onClick = {
+                            viewModel.moveMemberOrder(fromIdx, toIdx, wholeWeek = true)
+                            viewModel.saveMemberOrder()
+                            pendingReorder = null
+                        },
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth().height(52.dp)
+                    ) {
+                        Text(text = stringResource(R.string.reorder_dialog_week))
+                    }
+                    TextButton(
+                        onClick = { pendingReorder = null },
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text(text = stringResource(R.string.cancel_button))
+                    }
+                }
+            }
         }
     }
 

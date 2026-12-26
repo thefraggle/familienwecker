@@ -28,82 +28,93 @@ data class LangEntry(val code: String, val label: String)
 data class ThemeOption(val code: String, val icon: ImageVector, val description: String)
 
 /**
- * Dialog zur Anzeige der In-App-Kaufoptionen (RevenueCat Offerings).
+ * Kompaktes ModalBottomSheet zur Anzeige der In-App-Kaufoptionen (RevenueCat Offerings).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DonationDialog(
+fun DonationBottomSheet(
     onDismiss: () -> Unit,
     onDonate: (Package) -> Unit,
     offerings: Offerings?,
     purchaseState: PurchaseState
 ) {
-    AlertDialog(
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
         onDismissRequest = { if (purchaseState !is PurchaseState.Loading) onDismiss() },
-        title = {
+        sheetState = sheetState
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(Icons.Default.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_support_donate))
+                Text(
+                    text = stringResource(R.string.settings_support_donate),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
             }
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                if (purchaseState is PurchaseState.Loading) {
-                    CircularProgressIndicator(modifier = Modifier.padding(16.dp))
-                    Text(stringResource(R.string.settings_donate_purchase_loading))
-                } else if (purchaseState is PurchaseState.Error) {
+
+            if (purchaseState is PurchaseState.Loading) {
+                CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+                Text(stringResource(R.string.settings_donate_purchase_loading))
+            } else if (purchaseState is PurchaseState.Error) {
+                Text(
+                    text = purchaseState.uiText.asString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(16.dp)
+                )
+            } else {
+                val currentOffering = offerings?.current
+                if (currentOffering != null && currentOffering.availablePackages.isNotEmpty()) {
+                    currentOffering.availablePackages.forEach { pkg ->
+                        val displayName = if (pkg.product.name.isNotBlank()) pkg.product.name
+                            else pkg.product.title.substringBeforeLast(" (").trim()
+                        val label = "$displayName (${pkg.product.price.formatted})"
+
+                        val interactionSource = remember { MutableInteractionSource() }
+                        Button(
+                            onClick = { onDonate(pkg) },
+                            modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(interactionSource),
+                            interactionSource = interactionSource,
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                        ) {
+                            Text(label)
+                        }
+                    }
+                } else if (offerings != null) {
                     Text(
-                        text = purchaseState.uiText.asString(),
+                        text = stringResource(R.string.settings_donate_no_offers),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(16.dp)
+                        color = MaterialTheme.colorScheme.error
                     )
                 } else {
-                    val currentOffering = offerings?.current
-                    if (currentOffering != null && currentOffering.availablePackages.isNotEmpty()) {
-                        currentOffering.availablePackages.forEach { pkg ->
-                            val displayName = if (pkg.product.name.isNotBlank()) pkg.product.name
-                                else pkg.product.title.substringBeforeLast(" (").trim()
-                            val label = "$displayName (${pkg.product.price.formatted})"
-
-                            val interactionSource = remember { MutableInteractionSource() }
-                            Button(
-                                onClick = { onDonate(pkg) },
-                                modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(interactionSource),
-                                interactionSource = interactionSource,
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                            ) {
-                                Text(label)
-                            }
-                        }
-                    } else if (offerings != null) {
-                        Text(
-                            text = stringResource(R.string.settings_donate_no_offers),
-                            style = MaterialTheme.typography.bodyMedium,
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    } else {
-                        CircularProgressIndicator(modifier = Modifier.padding(16.dp))
-                        Text(stringResource(R.string.settings_donate_loading))
-                    }
+                    CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+                    Text(stringResource(R.string.settings_donate_loading))
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
+
+            TextButton(
+                onClick = onDismiss,
+                enabled = purchaseState !is PurchaseState.Loading,
+                modifier = Modifier.align(Alignment.End)
+            ) {
                 Text(stringResource(R.string.cancel_button))
             }
         }
-    )
+    }
 }
 
 /**
@@ -141,34 +152,25 @@ fun PermissionWarningCard(
     isDarkTheme: Boolean,
     onAction: () -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                             else MaterialTheme.colorScheme.surface
-        )
+    de.familienwecker.famwake.ui.components.FamWakeSectionCard(
+        isDarkTheme = isDarkTheme,
+        borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.error
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(modifier = Modifier.height(12.dp))
-            val interactionSource = remember { MutableInteractionSource() }
-            Button(
-                onClick = onAction,
-                modifier = Modifier.fillMaxWidth().bounceClick(interactionSource),
-                interactionSource = interactionSource,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-            ) { Text(buttonLabel) }
-        }
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.error
+        )
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val interactionSource = remember { MutableInteractionSource() }
+        Button(
+            onClick = onAction,
+            modifier = Modifier.fillMaxWidth().height(52.dp).bounceClick(interactionSource),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+            interactionSource = interactionSource,
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+        ) { Text(buttonLabel) }
     }
 }
 

@@ -9,19 +9,80 @@ import android.media.RingtoneManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.BrightnessAuto
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.PersonOff
+import androidx.compose.material.icons.filled.PersonRemove
+import androidx.compose.material.icons.filled.RateReview
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -31,6 +92,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.aptabase.Aptabase
 import de.familienwecker.famwake.R
 import de.familienwecker.famwake.model.FamilyMember
+import de.familienwecker.famwake.ui.components.FamWakeDivider
+import de.familienwecker.famwake.ui.components.FamWakeNavRow
+import de.familienwecker.famwake.ui.components.FamWakeSectionCard
+import de.familienwecker.famwake.ui.components.FamWakeSectionHeader
+import de.familienwecker.famwake.ui.components.FamWakeSelectField
+import de.familienwecker.famwake.ui.components.FamWakeSpacing
+import de.familienwecker.famwake.ui.components.FamWakeToggleRow
 import de.familienwecker.famwake.ui.components.TooltipBubble
 import de.familienwecker.famwake.ui.components.bounceClick
 import de.familienwecker.famwake.ui.viewmodel.*
@@ -59,7 +127,8 @@ fun SettingsProfileSection(
     coroutineScope: CoroutineScope,
     snackbarHostState: SnackbarHostState
 ) {
-    var showMemberPicker by remember { mutableStateOf(false) }
+    var profileMenuExpanded by remember { mutableStateOf(false) }
+    var memberToSteal by remember { mutableStateOf<FamilyMember?>(null) }
 
     val ringtonePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -77,285 +146,212 @@ fun SettingsProfileSection(
         }
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            else MaterialTheme.colorScheme.surface
+    FamWakeSectionCard(isDarkTheme = isDarkTheme) {
+        FamWakeSectionHeader(
+            title = stringResource(R.string.settings_profile_title),
+            icon = Icons.Default.Person
         )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.settings_profile_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(stringResource(R.string.settings_profile_desc))
-            Spacer(modifier = Modifier.height(16.dp))
 
-            val selectedMember = members.find { it.id == myMemberId }
-            val memberButtonLabel = when {
-                members.isEmpty() -> stringResource(R.string.settings_no_members)
-                selectedMember != null -> selectedMember.name
-                else -> stringResource(R.string.settings_please_select)
+        Text(
+            text = stringResource(R.string.settings_profile_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        val selectedMember = members.find { it.id == myMemberId }
+        val memberButtonLabel = when {
+            members.isEmpty() -> stringResource(R.string.settings_no_members)
+            selectedMember != null -> selectedMember.name
+            else -> stringResource(R.string.settings_please_select)
+        }
+        val currentUid = viewModel.currentUserId
+
+        ExposedDropdownMenuBox(
+            expanded = profileMenuExpanded,
+            onExpandedChange = { wantExpand ->
+                if (wantExpand) {
+                    if (isOffline) {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(context.getString(R.string.error_profile_claim_offline))
+                        }
+                    } else if (members.isNotEmpty()) {
+                        profileMenuExpanded = true
+                    }
+                } else {
+                    profileMenuExpanded = false
+                }
             }
-            OutlinedButton(
+        ) {
+            FamWakeSelectField(
+                label = stringResource(R.string.settings_profile_title),
+                value = memberButtonLabel,
+                leadingIcon = Icons.Default.Person,
+                enabled = members.isNotEmpty(),
+                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
                 onClick = {
                     if (isOffline) {
                         coroutineScope.launch {
                             snackbarHostState.showSnackbar(context.getString(R.string.error_profile_claim_offline))
                         }
                     } else if (members.isNotEmpty()) {
-                        showMemberPicker = true
+                        profileMenuExpanded = !profileMenuExpanded
                     }
-                },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                enabled = members.isNotEmpty()
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(memberButtonLabel, style = MaterialTheme.typography.bodyMedium)
-                    Icon(
-                        Icons.Default.Person,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
                 }
-            }
+            )
 
-            if (showMemberPicker) {
-                val memberSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                var memberToSteal by remember { mutableStateOf<FamilyMember?>(null) }
-                ModalBottomSheet(
-                    onDismissRequest = { showMemberPicker = false },
-                    sheetState = memberSheetState
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_profile_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp)
-                    )
-                    if (myMemberId != null) {
-                        OutlinedButton(
-                            onClick = {
-                                viewModel.setMyMemberId(null) { _: Boolean -> }
-                                showMemberPicker = false
-                            },
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp)
-                                .padding(bottom = 12.dp)
-                                .height(56.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
+            ExposedDropdownMenu(
+                expanded = profileMenuExpanded,
+                onDismissRequest = { profileMenuExpanded = false }
+            ) {
+                if (myMemberId != null) {
+                    DropdownMenuItem(
+                        text = {
                             Text(
                                 text = stringResource(R.string.settings_no_profile),
                                 color = MaterialTheme.colorScheme.error
                             )
-                        }
-                    }
-                    val currentUid = viewModel.currentUserId
-                    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-                        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .fillMaxHeight(0.6f)
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = PaddingValues(bottom = 24.dp)
-                    ) {
-                        items(members.size) { i ->
-                            val member = members[i]
-                            val isClaimedByOther = member.claimedByUserId != null &&
-                                member.claimedByUserId != currentUid
-                            val isSelected = member.id == myMemberId
-                            FilterChip(
-                                selected = isSelected,
-                                enabled = true,
-                                onClick = {
-                                    if (isClaimedByOther) {
-                                        memberToSteal = member
-                                    } else {
-                                        val errorMsg = context.getString(R.string.error_profile_taken)
-                                        viewModel.setMyMemberId(member.id) { success: Boolean ->
-                                            if (!success) {
-                                                coroutineScope.launch {
-                                                    snackbarHostState.showSnackbar(errorMsg)
-                                                }
-                                            }
-                                        }
-                                        showMemberPicker = false
-                                    }
-                                },
-                                label = {
-                                    Column {
-                                        Text(member.name, style = MaterialTheme.typography.bodyMedium)
-                                        if (isClaimedByOther) {
-                                            Text(
-                                                text = stringResource(R.string.settings_already_claimed),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.error
-                                            )
-                                        }
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth()
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.PersonOff,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error
                             )
+                        },
+                        onClick = {
+                            viewModel.setMyMemberId(null) { _: Boolean -> }
+                            profileMenuExpanded = false
                         }
-                    }
-                    memberToSteal?.let { member ->
-                        AlertDialog(
-                            onDismissRequest = { memberToSteal = null },
-                            title = { Text(stringResource(R.string.settings_steal_title)) },
-                            text = { Text(stringResource(R.string.settings_steal_text, member.name)) },
-                            confirmButton = {
-                                TextButton(onClick = {
-                                    viewModel.setMyMemberId(member.id, force = true) { _: Boolean -> }
-                                    memberToSteal = null
-                                    showMemberPicker = false
-                                }) { Text(stringResource(R.string.settings_steal_confirm), color = MaterialTheme.colorScheme.error) }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = { memberToSteal = null }) {
-                                    Text(stringResource(R.string.settings_delete_family_dialog_cancel))
+                    )
+                    FamWakeDivider()
+                }
+
+                members.forEach { member ->
+                    val isClaimedByOther = member.claimedByUserId != null && member.claimedByUserId != currentUid
+                    val isSelected = member.id == myMemberId
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(
+                                    text = member.name,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                                )
+                                if (isClaimedByOther) {
+                                    Text(
+                                        text = stringResource(R.string.settings_already_claimed),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
                                 }
                             }
-                        )
-                    }
-                }
-            }
-
-            // Alarm-Ton
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Default.Notifications,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.settings_alarm_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-
-            val ringtoneName = remember(alarmSoundUri) {
-                val currentUri = alarmSoundUri
-                if (currentUri != null) {
-                    RingtoneManager.getRingtone(context, currentUri.toUri())?.getTitle(context)
-                } else {
-                    context.getString(R.string.settings_alarm_default)
-                }
-            }
-
-            val ringtoneInteractionSource = remember { MutableInteractionSource() }
-            OutlinedButton(
-                onClick = {
-                    val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, context.getString(R.string.settings_alarm_picker_title))
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-                        alarmSoundUri?.let {
-                            putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, it.toUri())
+                        },
+                        trailingIcon = if (isSelected) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        } else null,
+                        onClick = {
+                            profileMenuExpanded = false
+                            if (isClaimedByOther) {
+                                memberToSteal = member
+                            } else {
+                                val errorMsg = context.getString(R.string.error_profile_taken)
+                                viewModel.setMyMemberId(member.id) { success: Boolean ->
+                                    if (!success) {
+                                        coroutineScope.launch {
+                                            snackbarHostState.showSnackbar(errorMsg)
+                                        }
+                                    }
+                                }
+                            }
                         }
-                    }
-                    ringtonePickerLauncher.launch(intent)
-                },
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(ringtoneInteractionSource),
-                interactionSource = ringtoneInteractionSource
-            ) {
-                Text(stringResource(R.string.settings_alarm_select, ringtoneName ?: ""))
-            }
-
-            if (tooltipsEnabled && !tooltipAlarmSoundSeen) {
-                TooltipBubble(
-                    visible = true,
-                    text = stringResource(R.string.tooltip_alarm_sound),
-                    onDismiss = { viewModel.markTooltipSeen(viewModel.tooltipKeyAlarmSound) }
-                )
-            }
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-
-            // Sanftes Wecken
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_gentle_wake_title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.settings_gentle_wake_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Switch(
-                    checked = isGentleWakeEnabled,
-                    onCheckedChange = { viewModel.setGentleWakeEnabled(it) }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Abendlicher Check-In Reminder
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_evening_reminder_title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.settings_evening_reminder_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(
-                    checked = isEveningReminderEnabled,
-                    onCheckedChange = { viewModel.setEveningReminderEnabled(it) }
-                )
             }
         }
+
+        FamWakeDivider()
+
+        val ringtoneName = remember(alarmSoundUri) {
+            val currentUri = alarmSoundUri
+            if (currentUri != null) {
+                RingtoneManager.getRingtone(context, currentUri.toUri())?.getTitle(context)
+            } else {
+                context.getString(R.string.settings_alarm_default)
+            }
+        }
+
+        FamWakeSelectField(
+            label = stringResource(R.string.settings_alarm_title),
+            value = ringtoneName ?: stringResource(R.string.settings_alarm_default),
+            leadingIcon = Icons.Default.Notifications,
+            onClick = {
+                val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, context.getString(R.string.settings_alarm_picker_title))
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                    alarmSoundUri?.let {
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, it.toUri())
+                    }
+                }
+                ringtonePickerLauncher.launch(intent)
+            }
+        )
+
+        if (tooltipsEnabled && !tooltipAlarmSoundSeen) {
+            TooltipBubble(
+                visible = true,
+                text = stringResource(R.string.tooltip_alarm_sound),
+                onDismiss = { viewModel.markTooltipSeen(viewModel.tooltipKeyAlarmSound) }
+            )
+        }
+
+        FamWakeDivider()
+
+        FamWakeToggleRow(
+            title = stringResource(R.string.settings_gentle_wake_title),
+            subtitle = stringResource(R.string.settings_gentle_wake_desc),
+            checked = isGentleWakeEnabled,
+            onCheckedChange = { viewModel.setGentleWakeEnabled(it) }
+        )
+
+        FamWakeDivider()
+
+        FamWakeToggleRow(
+            title = stringResource(R.string.settings_evening_reminder_title),
+            subtitle = stringResource(R.string.settings_evening_reminder_desc),
+            checked = isEveningReminderEnabled,
+            onCheckedChange = { viewModel.setEveningReminderEnabled(it) }
+        )
+    }
+
+    memberToSteal?.let { member ->
+        AlertDialog(
+            onDismissRequest = { memberToSteal = null },
+            title = { Text(stringResource(R.string.settings_steal_title)) },
+            text = { Text(stringResource(R.string.settings_steal_text, member.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.setMyMemberId(member.id, force = true) { _: Boolean -> }
+                    memberToSteal = null
+                }) {
+                    Text(
+                        stringResource(R.string.settings_steal_confirm),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { memberToSteal = null }) {
+                    Text(stringResource(R.string.settings_delete_family_dialog_cancel))
+                }
+            }
+        )
     }
 }
 
@@ -434,57 +430,42 @@ fun SettingsPermissionsSection(
         }
 
         if (!notifGranted) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                    else MaterialTheme.colorScheme.surface
-                )
+            FamWakeSectionCard(
+                isDarkTheme = isDarkTheme,
+                borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Notifications, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            stringResource(R.string.notif_permission_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        stringResource(R.string.notif_permission_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    val notifBtnInteractionSource = remember { MutableInteractionSource() }
-                    Button(
-                        onClick = {
-                            val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                                putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                FamWakeSectionHeader(
+                    title = stringResource(R.string.notif_permission_title),
+                    icon = Icons.Default.Notifications,
+                    iconTint = MaterialTheme.colorScheme.error
+                )
+                Text(
+                    stringResource(R.string.notif_permission_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                val notifBtnInteractionSource = remember { MutableInteractionSource() }
+                Button(
+                    onClick = {
+                        val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                            putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        }
+                        try {
+                            context.startActivity(intent)
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            runCatching {
+                                context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                    data = android.net.Uri.parse("package:${context.packageName}")
+                                })
                             }
-                            try {
-                                context.startActivity(intent)
-                            } catch (_: android.content.ActivityNotFoundException) {
-                                runCatching {
-                                    context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                        data = android.net.Uri.parse("package:${context.packageName}")
-                                    })
-                                }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(notifBtnInteractionSource),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                        interactionSource = notifBtnInteractionSource,
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                    ) {
-                        Text(stringResource(R.string.notif_permission_button))
-                    }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(52.dp).bounceClick(notifBtnInteractionSource),
+                    shape = RoundedCornerShape(12.dp),
+                    interactionSource = notifBtnInteractionSource,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text(stringResource(R.string.notif_permission_button))
                 }
             }
         }
@@ -492,8 +473,9 @@ fun SettingsPermissionsSection(
 }
 
 /**
- * Urlaubs- und Pausenmodus-Bereich.
+ * Urlaubs- und Pausenmodus-Bereich mit nativem Material-3 DatePickerDialog.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsVacationSection(
     viewModel: FamilyViewModel,
@@ -504,52 +486,58 @@ fun SettingsVacationSection(
     var showVacationDatePicker by remember { mutableStateOf(false) }
 
     if (showVacationDatePicker) {
-        val nowCal = java.util.Calendar.getInstance()
-        val datePickerDialog = android.app.DatePickerDialog(
-            context,
-            { _, year, month, dayOfMonth ->
-                val selectedDate = String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth)
-                viewModel.setVacationUntil(selectedDate)
-                showVacationDatePicker = false
-            },
-            nowCal.get(java.util.Calendar.YEAR),
-            nowCal.get(java.util.Calendar.MONTH),
-            nowCal.get(java.util.Calendar.DAY_OF_MONTH)
+        val todayStartUtcMillis = remember {
+            java.time.LocalDate.now()
+                .atStartOfDay(java.time.ZoneOffset.UTC)
+                .toInstant()
+                .toEpochMilli()
+        }
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = todayStartUtcMillis + 86_400_000L,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    return utcTimeMillis >= todayStartUtcMillis
+                }
+            }
         )
-        datePickerDialog.datePicker.minDate = System.currentTimeMillis()
-        datePickerDialog.setOnDismissListener { showVacationDatePicker = false }
-        datePickerDialog.show()
+        DatePickerDialog(
+            onDismissRequest = { showVacationDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            val selectedDate = java.time.Instant.ofEpochMilli(millis)
+                                .atZone(java.time.ZoneOffset.UTC)
+                                .toLocalDate()
+                                .toString()
+                            viewModel.setVacationUntil(selectedDate)
+                        }
+                        showVacationDatePicker = false
+                    },
+                    enabled = datePickerState.selectedDateMillis != null
+                ) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showVacationDatePicker = false }) {
+                    Text(stringResource(R.string.cancel_button))
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            else MaterialTheme.colorScheme.surface
-        )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            if (!vacationUntil.isNullOrBlank()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("🌴", style = MaterialTheme.typography.titleMedium)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            stringResource(R.string.vacation_mode_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+    FamWakeSectionCard(isDarkTheme = isDarkTheme) {
+        if (!vacationUntil.isNullOrBlank()) {
+            FamWakeSectionHeader(
+                title = stringResource(R.string.vacation_mode_title),
+                emoji = "🌴",
+                trailing = {
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.vacation_mode_active_badge),
@@ -560,130 +548,118 @@ fun SettingsVacationSection(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(10.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
-                Spacer(modifier = Modifier.height(10.dp))
+            )
+            FamWakeDivider()
 
-                val formattedVac = viewModel.formatVacationDate(vacationUntil)
-                Text(
-                    text = stringResource(R.string.vacation_mode_last_day_off, formattedVac),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                val firstAlarm = viewModel.getFirstAlarmDateAfterVacation(vacationUntil)
-                val firstAlarmText = if (firstAlarm != null) {
-                    stringResource(R.string.vacation_mode_first_alarm, firstAlarm)
-                } else {
-                    stringResource(R.string.vacation_mode_no_alarm_after)
-                }
-                Text(
-                    text = firstAlarmText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Button(
-                    onClick = { viewModel.clearVacation() },
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                ) {
-                    Text(
-                        stringResource(R.string.vacation_mode_end_button),
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
+            val formattedVac = viewModel.formatVacationDate(vacationUntil)
+            Text(
+                text = stringResource(R.string.vacation_mode_last_day_off, formattedVac),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            val firstAlarm = viewModel.getFirstAlarmDateAfterVacation(vacationUntil)
+            val firstAlarmText = if (firstAlarm != null) {
+                stringResource(R.string.vacation_mode_first_alarm, firstAlarm)
             } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("🌴", style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.width(8.dp))
+                stringResource(R.string.vacation_mode_no_alarm_after)
+            }
+            Text(
+                text = firstAlarmText,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Button(
+                onClick = { viewModel.clearVacation() },
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                )
+            ) {
+                Text(
+                    stringResource(R.string.vacation_mode_end_button),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        } else {
+            FamWakeSectionHeader(
+                title = stringResource(R.string.vacation_mode_title),
+                emoji = "🌴"
+            )
+            Text(
+                text = stringResource(R.string.vacation_mode_duration_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(FamWakeSpacing.sm)
+            ) {
+                OutlinedButton(
+                    onClick = { viewModel.setVacationPreset(7) },
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                ) {
                     Text(
-                        stringResource(R.string.vacation_mode_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        stringResource(R.string.vacation_mode_preset_1week),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = stringResource(R.string.vacation_mode_duration_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                OutlinedButton(
+                    onClick = { viewModel.setVacationPreset(14) },
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = { viewModel.setVacationPreset(7) },
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            stringResource(R.string.vacation_mode_preset_1week),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { viewModel.setVacationPreset(14) },
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            stringResource(R.string.vacation_mode_preset_2weeks),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
+                    Text(
+                        stringResource(R.string.vacation_mode_preset_2weeks),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(FamWakeSpacing.sm)
+            ) {
+                OutlinedButton(
+                    onClick = { viewModel.setVacationPresetEndOfMonth() },
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = { viewModel.setVacationPresetEndOfMonth() },
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            stringResource(R.string.vacation_mode_preset_month_end),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-                    Button(
-                        onClick = { showVacationDatePicker = true },
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            stringResource(R.string.vacation_mode_select_custom_date),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
+                    Text(
+                        stringResource(R.string.vacation_mode_preset_month_end),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Button(
+                    onClick = { showVacationDatePicker = true },
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.vacation_mode_select_custom_date),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
@@ -713,166 +689,138 @@ fun SettingsAccountSection(
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showDeleteWarningDialog by remember { mutableStateOf(false) }
+    var showLeaveDialog by remember { mutableStateOf(false) }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            else MaterialTheme.colorScheme.surface
+    FamWakeSectionCard(isDarkTheme = isDarkTheme) {
+        FamWakeSectionHeader(
+            title = stringResource(R.string.settings_account_title),
+            icon = Icons.Default.Groups
         )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Groups, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_account_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            }
-            Spacer(modifier = Modifier.height(16.dp))
 
-            if (isAnonymous) {
-                val loginInteractionSource = remember { MutableInteractionSource() }
-                Button(
-                    onClick = onNavigateToLogin,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp).height(56.dp).bounceClick(loginInteractionSource),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                    interactionSource = loginInteractionSource,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Icon(Icons.Default.PersonAdd, contentDescription = stringResource(R.string.cd_login_button))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_anonymous_login_button))
-                }
-            }
-
-            currentJoinCode?.let { code ->
-                Text(stringResource(R.string.settings_join_code, familyName ?: ""))
-                Text(
-                    text = if (isAnonymous) "******" else code,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 16.dp)
+        if (isAnonymous) {
+            val loginInteractionSource = remember { MutableInteractionSource() }
+            Button(
+                onClick = onNavigateToLogin,
+                modifier = Modifier.fillMaxWidth().height(52.dp).bounceClick(loginInteractionSource),
+                shape = RoundedCornerShape(12.dp),
+                interactionSource = loginInteractionSource,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 )
-
-                if (tooltipsEnabled && !tooltipInviteSeen) {
-                    TooltipBubble(
-                        visible = true,
-                        text = stringResource(R.string.tooltip_invite_code),
-                        onDismiss = { viewModel.markTooltipSeen(viewModel.tooltipKeyInvite) },
-                        isDark = isDarkTheme
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-
-                val shareInteractionSource = remember { MutableInteractionSource() }
-                val shareMessage = stringResource(R.string.settings_share_message, familyName ?: "", code)
-
-                Button(
-                    onClick = {
-                        if (isAnonymous) {
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar(context.getString(R.string.settings_share_code_locked))
-                            }
-                        } else {
-                            Aptabase.instance.trackEvent("family_invite_shared")
-                            val sendIntent = Intent().apply {
-                                action = Intent.ACTION_SEND
-                                putExtra(Intent.EXTRA_TEXT, shareMessage)
-                                type = "text/plain"
-                            }
-                            val shareIntent = Intent.createChooser(sendIntent, null)
-                            context.startActivity(shareIntent)
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 16.dp)
-                        .height(56.dp)
-                        .bounceClick(shareInteractionSource),
-                    interactionSource = shareInteractionSource,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Default.Groups, contentDescription = stringResource(R.string.cd_share_invite))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_share_code))
-                }
-            }
-
-            var showLeaveDialog by remember { mutableStateOf(false) }
-            val leaveInteractionSource = remember { MutableInteractionSource() }
-            OutlinedButton(
-                onClick = { showLeaveDialog = true },
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(leaveInteractionSource),
-                interactionSource = leaveInteractionSource
             ) {
-                Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = stringResource(R.string.cd_leave_family), modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_leave_family))
-            }
-            if (showLeaveDialog) {
-                AlertDialog(
-                    onDismissRequest = { showLeaveDialog = false },
-                    title = { Text(stringResource(R.string.settings_leave_family)) },
-                    text = { Text(stringResource(R.string.settings_leave_family_confirm)) },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                showLeaveDialog = false
-                                onLeaveFamily()
-                            },
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                        ) {
-                            Text(stringResource(R.string.settings_leave_family))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showLeaveDialog = false }) {
-                            Text(stringResource(R.string.cancel_button))
-                        }
-                    }
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-
-            val deleteFamilyInteractionSource = remember { MutableInteractionSource() }
-            val canDeleteFamily = isAdmin || members.none { it.id != myMemberId }
-            if (canDeleteFamily) {
-                OutlinedButton(
-                    onClick = { showDeleteDialog = true },
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(deleteFamilyInteractionSource),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    interactionSource = deleteFamilyInteractionSource
-                ) {
-                    Icon(Icons.Default.DeleteForever, contentDescription = stringResource(R.string.cd_delete_family), modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_delete_family))
-                }
-            } else {
-                val deleteNotAdminMsg = stringResource(R.string.error_delete_not_admin)
-                OutlinedButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            snackbarHostState.showSnackbar(deleteNotAdminMsg)
-                        }
-                    },
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(deleteFamilyInteractionSource),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.outline),
-                    interactionSource = deleteFamilyInteractionSource
-                ) {
-                    Icon(Icons.Default.DeleteForever, contentDescription = stringResource(R.string.cd_delete_family), modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.settings_delete_family))
-                }
+                Icon(Icons.Default.PersonAdd, contentDescription = stringResource(R.string.cd_login_button))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_anonymous_login_button))
             }
         }
+
+        currentJoinCode?.let { code ->
+            Text(
+                text = stringResource(R.string.settings_join_code, familyName ?: ""),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = if (isAnonymous) "******" else code,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(vertical = FamWakeSpacing.sm)
+            )
+
+            if (tooltipsEnabled && !tooltipInviteSeen) {
+                TooltipBubble(
+                    visible = true,
+                    text = stringResource(R.string.tooltip_invite_code),
+                    onDismiss = { viewModel.markTooltipSeen(viewModel.tooltipKeyInvite) },
+                    isDark = isDarkTheme
+                )
+            }
+
+            val shareInteractionSource = remember { MutableInteractionSource() }
+            val shareMessage = stringResource(R.string.settings_share_message, familyName ?: "", code)
+
+            Button(
+                onClick = {
+                    if (isAnonymous) {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(context.getString(R.string.settings_share_code_locked))
+                        }
+                    } else {
+                        Aptabase.instance.trackEvent("family_invite_shared")
+                        val sendIntent = Intent().apply {
+                            action = Intent.ACTION_SEND
+                            putExtra(Intent.EXTRA_TEXT, shareMessage)
+                            type = "text/plain"
+                        }
+                        val shareIntent = Intent.createChooser(sendIntent, null)
+                        context.startActivity(shareIntent)
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .bounceClick(shareInteractionSource),
+                interactionSource = shareInteractionSource,
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(Icons.Default.Groups, contentDescription = stringResource(R.string.cd_share_invite))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_share_code))
+            }
+        }
+
+        FamWakeDivider()
+
+        FamWakeNavRow(
+            title = stringResource(R.string.settings_leave_family),
+            leadingIcon = Icons.AutoMirrored.Filled.ExitToApp,
+            onClick = { showLeaveDialog = true }
+        )
+
+        val canDeleteFamily = isAdmin || members.none { it.id != myMemberId }
+        val deleteNotAdminMsg = stringResource(R.string.error_delete_not_admin)
+        FamWakeNavRow(
+            title = stringResource(R.string.settings_delete_family),
+            leadingIcon = Icons.Default.DeleteForever,
+            isDestructive = canDeleteFamily,
+            onClick = {
+                if (canDeleteFamily) {
+                    showDeleteDialog = true
+                } else {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(deleteNotAdminMsg)
+                    }
+                }
+            }
+        )
+    }
+
+    if (showLeaveDialog) {
+        AlertDialog(
+            onDismissRequest = { showLeaveDialog = false },
+            title = { Text(stringResource(R.string.settings_leave_family)) },
+            text = { Text(stringResource(R.string.settings_leave_family_confirm)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLeaveDialog = false
+                        onLeaveFamily()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text(stringResource(R.string.settings_leave_family))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLeaveDialog = false }) {
+                    Text(stringResource(R.string.cancel_button))
+                }
+            }
+        )
     }
 
     if (showDeleteDialog) {
@@ -947,317 +895,253 @@ fun SettingsPreferencesSection(
 ) {
     var showLanguagePicker by remember { mutableStateOf(false) }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            else MaterialTheme.colorScheme.surface
+    val systemLanguageLabel = stringResource(R.string.settings_language_system)
+    val languageLabel = when (currentLanguage) {
+        "system", "" -> systemLanguageLabel
+        "da"  -> "Dansk"
+        "de"  -> "Deutsch"
+        "en"  -> "English"
+        "es"  -> "Español"
+        "fr"  -> "Français"
+        "it"  -> "Italiano"
+        "ja"  -> "日本語"
+        "ko"  -> "한국어"
+        "nl"  -> "Nederlands"
+        "no"  -> "Norsk"
+        "pl"  -> "Polski"
+        "pt"  -> "Português"
+        "ru"  -> "Русский"
+        "sv"  -> "Svenska"
+        "tr"  -> "Türkçe"
+        "uk"  -> "Українська"
+        "zh"  -> "简体中文"
+        "id"  -> "Bahasa Indonesia"
+        "vi"  -> "Tiếng Việt"
+        "bn"  -> "বাংলা"
+        "mr"  -> "मराठी"
+        "hi"  -> "हिन्दी"
+        "gsw" -> "Schweizerdeutsch"
+        "swg" -> "Schwäbisch"
+        "ksh" -> "Ruhrpott"
+        else  -> "English"
+    }
+
+    FamWakeSectionCard(isDarkTheme = isDarkTheme) {
+        FamWakeSectionHeader(
+            title = stringResource(R.string.settings_display_title),
+            icon = Icons.Default.Tune
         )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Tune,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.settings_display_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
 
-            // Sprache
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Language,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.settings_language_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(modifier = Modifier.height(6.dp))
+        FamWakeSelectField(
+            label = stringResource(R.string.settings_language_title),
+            value = languageLabel,
+            leadingIcon = Icons.Default.Language,
+            onClick = { showLanguagePicker = true }
+        )
 
-            val systemLanguageLabel = stringResource(R.string.settings_language_system)
-            val languageLabel = when (currentLanguage) {
-                "system", "" -> systemLanguageLabel
-                "da"  -> "Dansk"
-                "de"  -> "Deutsch"
-                "en"  -> "English"
-                "es"  -> "Español"
-                "fr"  -> "Français"
-                "it"  -> "Italiano"
-                "ja"  -> "日本語"
-                "ko"  -> "한국어"
-                "nl"  -> "Nederlands"
-                "no"  -> "Norsk"
-                "pl"  -> "Polski"
-                "pt"  -> "Português"
-                "ru"  -> "Русский"
-                "sv"  -> "Svenska"
-                "tr"  -> "Türkçe"
-                "uk"  -> "Українська"
-                "zh"  -> "简体中文"
-                "id"  -> "Bahasa Indonesia"
-                "vi"  -> "Tiếng Việt"
-                "bn"  -> "বাংলা"
-                "mr"  -> "मराठी"
-                "hi"  -> "हिन्दी"
-                "gsw" -> "Schweizerdeutsch"
-                "swg" -> "Schwäbisch"
-                "ksh" -> "Ruhrpott"
-                else  -> "English"
-            }
+        FamWakeDivider()
 
-            OutlinedButton(
-                onClick = { showLanguagePicker = true },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(languageLabel, style = MaterialTheme.typography.bodyMedium)
-                    Icon(
-                        Icons.Default.Tune,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
+        Text(
+            text = stringResource(R.string.settings_appearance_title),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
-            if (showLanguagePicker) {
-                val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-                ModalBottomSheet(
-                    onDismissRequest = { showLanguagePicker = false },
-                    sheetState = sheetState
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_language_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp)
-                    )
-
-                    val mainLanguages = listOf(
-                        LangEntry("id", "Bahasa Indonesia"),
-                        LangEntry("da", "Dansk"),
-                        LangEntry("de", "Deutsch"),
-                        LangEntry("en", "English"),
-                        LangEntry("es", "Español"),
-                        LangEntry("fr", "Français"),
-                        LangEntry("it", "Italiano"),
-                        LangEntry("nl", "Nederlands"),
-                        LangEntry("no", "Norsk"),
-                        LangEntry("pl", "Polski"),
-                        LangEntry("pt", "Português"),
-                        LangEntry("sv", "Svenska"),
-                        LangEntry("vi", "Tiếng Việt"),
-                        LangEntry("tr", "Türkçe"),
-                        LangEntry("ru", "Русский"),
-                        LangEntry("uk", "Українська"),
-                        LangEntry("bn", "বাংলা"),
-                        LangEntry("mr", "मराठी"),
-                        LangEntry("hi", "हिन्दी"),
-                        LangEntry("ja", "日本語"),
-                        LangEntry("zh", "简体中文"),
-                        LangEntry("ko", "한국어")
-                    )
-                    val dialects = listOf(
-                        LangEntry("gsw", "Schweizerdeutsch"),
-                        LangEntry("ksh", "Ruhrpott"),
-                        LangEntry("swg", "Schwäbisch"),
-                    )
-                    val knownCodes = (mainLanguages.map { it.code } + dialects.map { it.code }).toSet()
-
-                    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-                        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .fillMaxHeight(0.85f)
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = PaddingValues(bottom = 24.dp)
-                    ) {
-                        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(2) }) {
-                            FilterChip(
-                                selected = currentLanguage == "system" || currentLanguage.isEmpty(),
-                                onClick = {
-                                    viewModel.setLanguage("system")
-                                    showLanguagePicker = false
-                                },
-                                label = { Text(systemLanguageLabel, style = MaterialTheme.typography.bodyMedium) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        items(mainLanguages.size) { i ->
-                            val entry = mainLanguages[i]
-                            val isSelected = currentLanguage == entry.code ||
-                                (entry.code == "en" && currentLanguage !in knownCodes && currentLanguage != "system" && currentLanguage.isNotEmpty())
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = {
-                                    viewModel.setLanguage(entry.code)
-                                    showLanguagePicker = false
-                                },
-                                label = { Text(entry.label, style = MaterialTheme.typography.bodyMedium) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(2) }) {
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                            Text(
-                                text = stringResource(R.string.settings_language_dialects),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(bottom = 4.dp)
-                            )
-                        }
-
-                        items(dialects.size) { i ->
-                            val entry = dialects[i]
-                            val isSelected = currentLanguage == entry.code
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = {
-                                    viewModel.setLanguage(entry.code)
-                                    showLanguagePicker = false
-                                },
-                                label = { Text(entry.label, style = MaterialTheme.typography.bodyMedium) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Erscheinungsbild
-            Text(
-                stringResource(R.string.settings_appearance_title),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-
-            val themeOptions = listOf(
-                ThemeOption("light",  Icons.Default.WbSunny,       stringResource(R.string.settings_theme_light)),
-                ThemeOption("system", Icons.Default.BrightnessAuto, stringResource(R.string.settings_theme_system)),
-                ThemeOption("dark",   Icons.Default.DarkMode,       stringResource(R.string.settings_theme_dark)),
-            )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                themeOptions.forEachIndexed { index, option ->
-                    SegmentedButton(
-                        selected = themePreference == option.code ||
-                            (option.code == "system" && themePreference != "light" && themePreference != "dark"),
-                        onClick = { viewModel.setThemePreference(option.code) },
-                        shape = SegmentedButtonDefaults.itemShape(index, themeOptions.size),
-                        icon = {},
-                        label = {
+        val themeOptions = listOf(
+            ThemeOption("light",  Icons.Default.WbSunny,        stringResource(R.string.settings_theme_light)),
+            ThemeOption("system", Icons.Default.BrightnessAuto, stringResource(R.string.settings_theme_system)),
+            ThemeOption("dark",   Icons.Default.DarkMode,       stringResource(R.string.settings_theme_dark)),
+        )
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            themeOptions.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = themePreference == option.code ||
+                        (option.code == "system" && themePreference != "light" && themePreference != "dark"),
+                    onClick = { viewModel.setThemePreference(option.code) },
+                    shape = SegmentedButtonDefaults.itemShape(index, themeOptions.size),
+                    icon = {},
+                    label = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
                             Icon(
                                 imageVector = option.icon,
                                 contentDescription = option.description,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(16.dp)
                             )
+                            Text(
+                                text = option.description,
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                )
+            }
+        }
+
+        FamWakeDivider()
+
+        FamWakeToggleRow(
+            title = stringResource(R.string.settings_tooltips_title),
+            subtitle = stringResource(R.string.settings_tooltips_label),
+            leadingIcon = Icons.Default.Lightbulb,
+            checked = tooltipsEnabled,
+            onCheckedChange = { viewModel.setTooltipsEnabled(it) }
+        )
+        if (tooltipsEnabled) {
+            TextButton(
+                onClick = { viewModel.resetAllTooltips() },
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(
+                    stringResource(R.string.settings_tooltips_reset),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        FamWakeDivider()
+
+        FamWakeToggleRow(
+            title = stringResource(R.string.settings_push_title),
+            subtitle = stringResource(R.string.settings_push_label),
+            leadingIcon = Icons.Default.NotificationsActive,
+            checked = pushNotificationsEnabled,
+            onCheckedChange = { viewModel.setPushNotificationsEnabled(it) }
+        )
+    }
+
+    if (showLanguagePicker) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showLanguagePicker = false },
+            sheetState = sheetState
+        ) {
+            Text(
+                text = stringResource(R.string.settings_language_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp)
+            )
+
+            val mainLanguages = listOf(
+                LangEntry("id", "Bahasa Indonesia"),
+                LangEntry("da", "Dansk"),
+                LangEntry("de", "Deutsch"),
+                LangEntry("en", "English"),
+                LangEntry("es", "Español"),
+                LangEntry("fr", "Français"),
+                LangEntry("it", "Italiano"),
+                LangEntry("nl", "Nederlands"),
+                LangEntry("no", "Norsk"),
+                LangEntry("pl", "Polski"),
+                LangEntry("pt", "Português"),
+                LangEntry("sv", "Svenska"),
+                LangEntry("vi", "Tiếng Việt"),
+                LangEntry("tr", "Türkçe"),
+                LangEntry("ru", "Русский"),
+                LangEntry("uk", "Українська"),
+                LangEntry("bn", "বাংলা"),
+                LangEntry("mr", "मराठी"),
+                LangEntry("hi", "हिन्दी"),
+                LangEntry("ja", "日本語"),
+                LangEntry("zh", "简体中文"),
+                LangEntry("ko", "한국어")
+            )
+            val dialects = listOf(
+                LangEntry("gsw", "Schweizerdeutsch"),
+                LangEntry("ksh", "Ruhrpott"),
+                LangEntry("swg", "Schwäbisch"),
+            )
+            val knownCodes = (mainLanguages.map { it.code } + dialects.map { it.code }).toSet()
+
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.8f),
+                contentPadding = PaddingValues(bottom = 24.dp)
+            ) {
+                item(key = "lang_system") {
+                    LanguageSheetRow(
+                        label = systemLanguageLabel,
+                        isSelected = currentLanguage == "system" || currentLanguage.isEmpty(),
+                        onClick = {
+                            viewModel.setLanguage("system")
+                            showLanguagePicker = false
+                        }
+                    )
+                    FamWakeDivider(modifier = Modifier.padding(horizontal = 20.dp))
+                }
+
+                items(mainLanguages, key = { it.code }) { entry ->
+                    val isSelected = currentLanguage == entry.code ||
+                        (entry.code == "en" && currentLanguage !in knownCodes && currentLanguage != "system" && currentLanguage.isNotEmpty())
+                    LanguageSheetRow(
+                        label = entry.label,
+                        isSelected = isSelected,
+                        onClick = {
+                            viewModel.setLanguage(entry.code)
+                            showLanguagePicker = false
+                        }
+                    )
+                }
+
+                item(key = "lang_dialects_header") {
+                    FamWakeDivider(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                    Text(
+                        text = stringResource(R.string.settings_language_dialects),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                    )
+                }
+
+                items(dialects, key = { it.code }) { entry ->
+                    LanguageSheetRow(
+                        label = entry.label,
+                        isSelected = currentLanguage == entry.code,
+                        onClick = {
+                            viewModel.setLanguage(entry.code)
+                            showLanguagePicker = false
                         }
                     )
                 }
             }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Tipps & Hinweise
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Lightbulb,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.settings_tooltips_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    stringResource(R.string.settings_tooltips_label),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Switch(
-                    checked = tooltipsEnabled,
-                    onCheckedChange = { viewModel.setTooltipsEnabled(it) }
-                )
-            }
-            if (tooltipsEnabled) {
-                TextButton(
-                    onClick = { viewModel.resetAllTooltips() },
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Text(
-                        stringResource(R.string.settings_tooltips_reset),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Push-Benachrichtigungen
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.NotificationsActive,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.settings_push_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    stringResource(R.string.settings_push_label),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Switch(
-                    checked = pushNotificationsEnabled,
-                    onCheckedChange = { viewModel.setPushNotificationsEnabled(it) }
-                )
-            }
+@Composable
+private fun LanguageSheetRow(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+        )
+        if (isSelected) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }
@@ -1273,211 +1157,160 @@ fun SettingsSupportSection(
     onNavigateToFeedback: () -> Unit,
     onOpenDonationDialog: () -> Unit
 ) {
-    // Support-Karte (Spende)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            else MaterialTheme.colorScheme.surface
-        )
+    FamWakeSectionCard(
+        isDarkTheme = isDarkTheme,
+        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.settings_support_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.settings_support_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+        FamWakeSectionHeader(
+            title = stringResource(R.string.settings_support_title),
+            icon = Icons.Default.Favorite
+        )
+        Text(
+            stringResource(R.string.settings_support_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
-            val donateInteractionSource = remember { MutableInteractionSource() }
-            Button(
-                onClick = onOpenDonationDialog,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .bounceClick(donateInteractionSource),
-                interactionSource = donateInteractionSource,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Default.Favorite, contentDescription = stringResource(R.string.cd_donate_button))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_support_donate))
-            }
+        val donateInteractionSource = remember { MutableInteractionSource() }
+        Button(
+            onClick = onOpenDonationDialog,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .bounceClick(donateInteractionSource),
+            interactionSource = donateInteractionSource,
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Icon(Icons.Default.Favorite, contentDescription = stringResource(R.string.cd_donate_button))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.settings_support_donate))
         }
     }
 
-    // Hilfe & Feedback-Karte
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            else MaterialTheme.colorScheme.surface
+    FamWakeSectionCard(isDarkTheme = isDarkTheme) {
+        FamWakeSectionHeader(
+            title = stringResource(R.string.settings_help_feedback_title),
+            icon = Icons.Default.Description
         )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Description, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.settings_help_feedback_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+
+        val tourTitle = stringResource(R.string.settings_start_onboarding)
+            .removePrefix("🎓")
+            .trim()
+        FamWakeNavRow(
+            title = tourTitle,
+            leadingIcon = Icons.Default.School,
+            onClick = onStartOnboarding
+        )
+
+        FamWakeNavRow(
+            title = stringResource(R.string.settings_feedback_button),
+            leadingIcon = Icons.Default.RateReview,
+            onClick = onNavigateToFeedback
+        )
+
+        FamWakeNavRow(
+            title = stringResource(R.string.settings_support_button),
+            leadingIcon = Icons.Default.Email,
+            isExternal = true,
+            onClick = {
+                val subject = Uri.encode("Feedback: FamWake App")
+                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                    data = "mailto:hey@goork.de?subject=$subject".toUri()
+                }
+                try {
+                    context.startActivity(intent)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    android.widget.Toast.makeText(context, context.getString(R.string.error_no_app_found), android.widget.Toast.LENGTH_SHORT).show()
+                }
             }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            val onboardingInteractionSource = remember { MutableInteractionSource() }
-            OutlinedButton(
-                onClick = onStartOnboarding,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(onboardingInteractionSource),
-                interactionSource = onboardingInteractionSource
-            ) {
-                Text(stringResource(R.string.settings_start_onboarding))
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            val feedbackInteractionSource = remember { MutableInteractionSource() }
-            OutlinedButton(
-                onClick = onNavigateToFeedback,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(feedbackInteractionSource),
-                interactionSource = feedbackInteractionSource
-            ) {
-                Icon(Icons.Default.RateReview, contentDescription = stringResource(R.string.cd_feedback_button), modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_feedback_button))
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            val supportInteractionSource = remember { MutableInteractionSource() }
-            OutlinedButton(
-                onClick = {
-                    val subject = Uri.encode("Feedback: FamWake App")
-                    val intent = Intent(Intent.ACTION_SENDTO).apply {
-                        data = "mailto:hey@goork.de?subject=$subject".toUri()
-                    }
-                    try {
-                        context.startActivity(intent)
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        android.widget.Toast.makeText(context, context.getString(R.string.error_no_app_found), android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                },
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(supportInteractionSource),
-                interactionSource = supportInteractionSource
-            ) {
-                Icon(Icons.Default.Email, contentDescription = stringResource(R.string.cd_email_developer), modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_support_button))
-            }
-        }
+        )
     }
 }
 
 /**
- * Abmelde- und Konto-Lösch-Bereich.
+ * Abmelde- und In-App Konto-Lösch-Bereich (1:1 Parität mit iOS).
  */
 @Composable
 fun SettingsLogoutSection(
     isDarkTheme: Boolean,
-    context: Context,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onDeleteAccount: () -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.3f)),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-            else MaterialTheme.colorScheme.surface
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            var showLogoutDialog by remember { mutableStateOf(false) }
-            val logoutInteractionSource = remember { MutableInteractionSource() }
-            OutlinedButton(
-                onClick = { showLogoutDialog = true },
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(56.dp).bounceClick(logoutInteractionSource),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                interactionSource = logoutInteractionSource
-            ) {
-                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = stringResource(R.string.cd_logout_button), modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_logout))
-            }
-            if (showLogoutDialog) {
-                AlertDialog(
-                    onDismissRequest = { showLogoutDialog = false },
-                    title = { Text(stringResource(R.string.settings_logout)) },
-                    text = { Text(stringResource(R.string.settings_logout_message)) },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                showLogoutDialog = false
-                                onLogout()
-                            },
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                        ) {
-                            Text(stringResource(R.string.settings_logout))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showLogoutDialog = false }) {
-                            Text(stringResource(R.string.cancel_button))
-                        }
-                    }
-                )
-            }
+    var showLogoutDialog by remember { mutableStateOf(false) }
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
+    var isDeletingAccount by remember { mutableStateOf(false) }
 
-            val deleteAccountUrl = stringResource(R.string.settings_delete_account_url)
-            TextButton(
-                onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, deleteAccountUrl.toUri())
-                    try {
-                        context.startActivity(intent)
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        android.widget.Toast.makeText(context, context.getString(R.string.error_no_app_found), android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                },
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.settings_delete_account),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    FamWakeSectionCard(
+        isDarkTheme = isDarkTheme,
+        borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
+    ) {
+        FamWakeNavRow(
+            title = stringResource(R.string.settings_logout),
+            leadingIcon = Icons.AutoMirrored.Filled.Logout,
+            isDestructive = true,
+            enabled = !isDeletingAccount,
+            onClick = { showLogoutDialog = true }
+        )
+
+        FamWakeNavRow(
+            title = stringResource(R.string.settings_delete_account),
+            leadingIcon = Icons.Default.PersonRemove,
+            isDestructive = true,
+            enabled = !isDeletingAccount,
+            onClick = { showDeleteAccountDialog = true }
+        )
+    }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text(stringResource(R.string.settings_logout)) },
+            text = { Text(stringResource(R.string.settings_logout_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        onLogout()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text(stringResource(R.string.settings_logout))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text(stringResource(R.string.cancel_button))
+                }
             }
-        }
+        )
+    }
+
+    if (showDeleteAccountDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!isDeletingAccount) showDeleteAccountDialog = false },
+            title = { Text(stringResource(R.string.settings_delete_account)) },
+            text = { Text(stringResource(R.string.settings_delete_account_message)) },
+            confirmButton = {
+                TextButton(
+                    enabled = !isDeletingAccount,
+                    onClick = {
+                        isDeletingAccount = true
+                        showDeleteAccountDialog = false
+                        onDeleteAccount()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text(stringResource(R.string.settings_delete_account))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isDeletingAccount,
+                    onClick = { showDeleteAccountDialog = false }
+                ) {
+                    Text(stringResource(R.string.cancel_button))
+                }
+            }
+        )
     }
 }

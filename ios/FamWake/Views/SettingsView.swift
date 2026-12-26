@@ -41,25 +41,19 @@ struct SettingsView: View {
                 VStack(spacing: 16) {
                     // Offline banner
                     if familyViewModel.isOffline {
-                        HStack(spacing: 8) {
-                            Image(systemName: "icloud.slash").foregroundStyle(theme.outline)
-                            Text(L.offlineWriteHint).font(.subheadline).foregroundStyle(theme.outline)
-                        }
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(theme.surfaceVariant.opacity(0.5))
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        FamWakeBanner(
+                            text: L.offlineWriteHint,
+                            severity: .warning
+                        )
                     }
 
                     // Error banner
                     if let err = familyViewModel.errorMessage {
-                        Text("⚠️ \(err)")
-                            .foregroundStyle(theme.error)
-                            .padding()
-                            .frame(maxWidth: .infinity)
-                            .background(theme.errorContainer.opacity(0.3))
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
-                            .onTapGesture { familyViewModel.clearError() }
+                        FamWakeBanner(
+                            text: err,
+                            severity: .error,
+                            onDismiss: { familyViewModel.clearError() }
+                        )
                     }
 
                     // Card 1: Profile & Alarm Sound

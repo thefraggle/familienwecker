@@ -574,6 +574,29 @@ fun FamilienweckerApp(familyViewModel: FamilyViewModel, authViewModel: AuthViewM
                         navController.navigate(Routes.LOGIN) {
                             launchSingleTop = true
                         }
+                    },
+                    onDeleteAccount = { onError ->
+                        authViewModel.deleteAccount(
+                            onStopSync = { familyViewModel.stopSyncJobs() },
+                            onSuccess = {
+                                familyViewModel.logout()
+                                navController.navigate(Routes.ONBOARDING_WELCOME) {
+                                    popUpTo(0) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            },
+                            onRequiresRecentLogin = {
+                                val url = baseContext.getString(R.string.settings_delete_account_url)
+                                try {
+                                    baseContext.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                                } catch (_: android.content.ActivityNotFoundException) {
+                                    onError(baseContext.getString(R.string.error_no_app_found))
+                                }
+                            },
+                            onError = { uiText ->
+                                onError(uiText.asString(baseContext))
+                            }
+                        )
                     }
                 )
             }

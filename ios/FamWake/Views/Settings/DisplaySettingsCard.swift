@@ -27,72 +27,83 @@ struct DisplaySettingsCard: View {
                 .accessibilityLabel(L.settingsAppearanceTitle)
             }
 
-            Divider().background(theme.outline.opacity(0.15))
+            FamWakeDivider()
 
             // Language Navigation Link
             NavigationLink(destination: LanguagePickerView()) {
-                HStack {
+                HStack(spacing: FamWakeSpacing.md) {
                     Image(systemName: "globe")
+                        .font(.body)
                         .foregroundStyle(theme.primary)
                     Text(L.settingsLanguageTitle)
-                        .font(.body)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(theme.onSurface)
                     Spacer()
                     Text(languageName(for: appState.language))
                         .font(.subheadline)
                         .foregroundStyle(theme.onSurfaceVariant)
                     Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(theme.outline)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(theme.onSurfaceVariant)
                 }
+                .padding(.horizontal, FamWakeSpacing.lg)
                 .frame(maxWidth: .infinity)
-                .frame(height: 48)
+                .frame(minHeight: 52)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(theme.surfaceVariant.opacity(colorScheme == .dark ? 0.45 : 0.4))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(theme.outline.opacity(0.18), lineWidth: 1)
+                )
             }
-            .foregroundStyle(theme.onSurface)
+            .buttonStyle(BounceButtonStyle())
             .accessibilityLabel(L.s("accessibility_language_picker"))
 
-            Divider().background(theme.outline.opacity(0.15))
+            FamWakeDivider()
 
-            // Tooltip Toggle
-            Toggle(isOn: Binding(
-                get: { familyViewModel.tooltipsEnabled },
-                set: { familyViewModel.setTooltipsEnabled($0) }
-            )) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L.settingsTooltipsTitle).font(.body)
-                    Text(L.settingsTooltipsLabel).font(.caption).foregroundStyle(theme.onSurfaceVariant.opacity(0.7))
-                }
-            }
-            .tint(theme.secondary)
+            FamWakeToggleRow(
+                title: L.settingsTooltipsTitle,
+                subtitle: L.settingsTooltipsLabel,
+                leadingIcon: "lightbulb.fill",
+                isOn: Binding(
+                    get: { familyViewModel.tooltipsEnabled },
+                    set: { familyViewModel.setTooltipsEnabled($0) }
+                )
+            )
             .accessibilityLabel(L.s("accessibility_tooltips_toggle"))
 
             // Reset Tooltips Button
             if familyViewModel.tooltipsEnabled {
-                Button(action: { showResetTipsAlert = true }) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "arrow.counterclockwise")
-                        Text(L.settingsTooltipsReset)
+                HStack {
+                    Spacer()
+                    Button(action: { showResetTipsAlert = true }) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.caption)
+                            Text(L.settingsTooltipsReset)
+                                .font(.subheadline.weight(.medium))
+                        }
+                        .foregroundStyle(theme.primary)
+                        .frame(minHeight: 36)
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                }
-                .foregroundStyle(theme.onSurface)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(theme.outline.opacity(0.4), lineWidth: 1))
-                .accessibilityLabel(L.s("accessibility_tooltips_reset"))
-            }
-
-            Divider().background(theme.outline.opacity(0.15))
-
-            // Push Notification Toggle
-            Toggle(isOn: Binding(
-                get: { appState.pushNotificationsEnabled },
-                set: { appState.setPushNotificationsEnabled($0) }
-            )) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L.settingsPushTitle).font(.body)
-                    Text(L.settingsPushLabel).font(.caption).foregroundStyle(theme.onSurfaceVariant.opacity(0.7))
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L.s("accessibility_tooltips_reset"))
                 }
             }
-            .tint(theme.secondary)
+
+            FamWakeDivider()
+
+            FamWakeToggleRow(
+                title: L.settingsPushTitle,
+                subtitle: L.settingsPushLabel,
+                leadingIcon: "bell.badge.fill",
+                isOn: Binding(
+                    get: { appState.pushNotificationsEnabled },
+                    set: { appState.setPushNotificationsEnabled($0) }
+                )
+            )
             .accessibilityLabel(L.s("accessibility_push_toggle"))
         }
     }

@@ -359,6 +359,34 @@ class AuthViewModel(
         _authState.value = AuthState.Idle
     }
 
+    fun deleteAccount(
+        onStopSync: () -> Unit,
+        onSuccess: () -> Unit,
+        onRequiresRecentLogin: () -> Unit,
+        onError: (UiText) -> Unit
+    ) {
+        viewModelScope.launch {
+            onStopSync()
+            de.familienwecker.famwake.FamWakeMessagingService.deleteTokenOnLogoutAsync()
+            val result = authRepository.deleteCurrentUser()
+            result.onSuccess {
+                appSettings.clearAll()
+                _authState.value = AuthState.Idle
+                onSuccess()
+            }.onFailure { error ->
+                val message = error.message.orEmpty()
+                val isRecentLoginRequired = error is com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException ||
+                    message.contains("RECENT_LOGIN", ignoreCase = true) ||
+                    message.contains("requires-recent-login", ignoreCase = true)
+                if (isRecentLoginRequired) {
+                    onRequiresRecentLogin()
+                } else {
+                    onError(appErrorFromException((error as? Exception) ?: Exception(error.message)).toUiText())
+                }
+            }
+        }
+    }
+
     fun clearError() {
         if (_authState.value is AuthState.Error) {
             _authState.value = AuthState.Idle
