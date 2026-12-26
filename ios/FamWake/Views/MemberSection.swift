@@ -78,33 +78,7 @@ struct MemberSection: View {
                     .padding(.bottom, 8)
             }
 
-            if familyViewModel.members.isEmpty {
-                VStack(spacing: 24) {
-                    LottieView(animation: .named("family"))
-                        .playing(loopMode: reduceMotion ? .playOnce : .loop)
-                        .animationSpeed(0.7)
-                        .frame(width: 240, height: 240)
-                    
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(L.emptyMembersTitle)
-                            .font(.title3).fontWeight(.bold)
-                            .foregroundStyle(Color(red: 28/255, green: 27/255, blue: 31/255))
-                        
-                        Text(L.emptyMembersDescription)
-                            .font(.subheadline)
-                            .foregroundStyle(Color(red: 50/255, green: 49/255, blue: 51/255))
-                            .lineSpacing(4)
-                    }
-                    .padding(24)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(red: 255/255, green: 249/255, blue: 196/255))
-                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                    .shadow(color: .black.opacity(0.15), radius: 6, x: 0, y: 3)
-                    .rotationEffect(.degrees(-1.5))
-                    .padding(.horizontal, 4)
-                }
-                .padding(.vertical, 20)
-            } else {
+            if !familyViewModel.members.isEmpty {
                 let isScheduleForToday = familyViewModel.schedule?.targetDate.map { Calendar.current.isDateInToday($0) } ?? true
                 ForEach(familyViewModel.members) { member in
                     MemberCardView(

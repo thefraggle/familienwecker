@@ -221,13 +221,13 @@ fun MainScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                     }
 
-                    // Haupt-FAB: Mitglied hinzufügen
-                    if (!memberLimitReached) {
+                    // Haupt-FAB: Mitglied hinzufügen (bei leerer Familie übernimmt FirstMemberEmptyCard den CTA)
+                    if (members.isNotEmpty() && !memberLimitReached) {
                         ExtendedFloatingActionButton(
                             onClick = onNavigateToAddMember,
                             icon = { Icon(Icons.Default.Add, contentDescription = null) },
                             text = { Text(stringResource(R.string.main_add_member_desc)) },
-                            expanded = members.isEmpty(),
+                            expanded = false,
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                             shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
@@ -382,109 +382,96 @@ fun MainScreen(
                     }
                 }
 
-                // 0b. Wecker Ein/Aus Schalter
-                item(key = "alarm_toggle_section") {
-                    AlarmToggleSection(
+                if (members.isEmpty()) {
+                    item(key = "first_member_empty_state") {
+                        FirstMemberEmptyCard(
+                            isDarkTheme = isDarkTheme,
+                            onAddMember = onNavigateToAddMember
+                        )
+                    }
+                } else {
+                    // 0b. Wecker Ein/Aus Schalter
+                    item(key = "alarm_toggle_section") {
+                        AlarmToggleSection(
+                            viewModel = viewModel,
+                            context = context,
+                            isDarkTheme = isDarkTheme,
+                            isAlarmEnabled = isAlarmEnabled,
+                            tooltipsEnabled = tooltipsEnabled,
+                            tooltipSwitchSeen = tooltipSwitchSeen,
+                            tooltipAwakeSeen = tooltipAwakeSeen,
+                            myMemberId = myMemberId,
+                            members = members,
+                            deviceSchedule = deviceSchedule,
+                            isAwakeTodayLocal = isAwakeTodayLocal
+                        )
+                    }
+
+                    if (snoozeUntil != null && myMemberId != null) {
+                        item(key = "snooze_banner") {
+                            SnoozeBanner(
+                                snoozeUntil = snoozeUntil,
+                                snoozeCount = snoozeCount,
+                                myMemberId = myMemberId,
+                                isDarkTheme = isDarkTheme,
+                                timeFormatter = timeFormatter,
+                                onCancelSnooze = { myMemberId?.let { viewModel.cancelSnooze(it) } }
+                            )
+                        }
+                    }
+
+                    if (myMemberId == null && !isAutoClaimInProgress) {
+                        item(key = "no_profile_warning") {
+                            de.familienwecker.famwake.ui.components.FamWakeBanner(
+                                title = stringResource(R.string.main_no_profile_warning),
+                                text = stringResource(R.string.main_no_profile_warning_desc),
+                                severity = de.familienwecker.famwake.ui.components.FamWakeBannerSeverity.Error,
+                                isDarkTheme = isDarkTheme,
+                                onClick = { onNavigateToSettings() }
+                            )
+                        }
+                    }
+
+                    // Errechneter Wecker-Plan
+                    scheduleSection(
+                        schedule = schedule,
                         viewModel = viewModel,
                         context = context,
                         isDarkTheme = isDarkTheme,
                         isAlarmEnabled = isAlarmEnabled,
-                        tooltipsEnabled = tooltipsEnabled,
-                        tooltipSwitchSeen = tooltipSwitchSeen,
-                        tooltipAwakeSeen = tooltipAwakeSeen,
                         myMemberId = myMemberId,
-                        members = members,
-                        deviceSchedule = deviceSchedule,
-                        isAwakeTodayLocal = isAwakeTodayLocal
+                        tooltipsEnabled = tooltipsEnabled,
+                        tooltipDragSeen = tooltipDragSeen,
+                        selectedDayOfWeek = selectedDayOfWeek,
+                        draggedItemId = draggedItemId,
+                        setDraggedItemId = { draggedItemId = it },
+                        draggingOffset = draggingOffset,
+                        setDraggingOffset = { draggingOffset = it },
+                        setPendingReorder = { pendingReorder = it },
+                        itemHeightPx = itemHeightPx,
+                        timeFormatter = timeFormatter
                     )
-                }
 
-                if (snoozeUntil != null && myMemberId != null) {
-                    item(key = "snooze_banner") {
-                        SnoozeBanner(
-                            snoozeUntil = snoozeUntil,
-                            snoozeCount = snoozeCount,
-                            myMemberId = myMemberId,
-                            isDarkTheme = isDarkTheme,
-                            timeFormatter = timeFormatter,
-                            onCancelSnooze = { myMemberId?.let { viewModel.cancelSnooze(it) } }
-                        )
-                    }
-                }
-
-                if (myMemberId == null && members.isNotEmpty() && !isAutoClaimInProgress) {
-                    item(key = "no_profile_warning") {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onNavigateToSettings() },
-                            shape = MaterialTheme.shapes.extraLarge,
-                            elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isDarkTheme) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
-                                                 else MaterialTheme.colorScheme.errorContainer
-                            )
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text(
-                                    text = "⚠️ " + stringResource(R.string.main_no_profile_warning),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = stringResource(R.string.main_no_profile_warning_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Errechneter Wecker-Plan
-                scheduleSection(
-                    schedule = schedule,
-                    viewModel = viewModel,
-                    context = context,
-                    isDarkTheme = isDarkTheme,
-                    isAlarmEnabled = isAlarmEnabled,
-                    myMemberId = myMemberId,
-                    tooltipsEnabled = tooltipsEnabled,
-                    tooltipDragSeen = tooltipDragSeen,
-                    selectedDayOfWeek = selectedDayOfWeek,
-                    draggedItemId = draggedItemId,
-                    setDraggedItemId = { draggedItemId = it },
-                    draggingOffset = draggingOffset,
-                    setDraggingOffset = { draggingOffset = it },
-                    setPendingReorder = { pendingReorder = it },
-                    itemHeightPx = itemHeightPx,
-                    timeFormatter = timeFormatter
-                )
-
-                if (members.isNotEmpty()) {
                     item(key = "section_divider") {
                         de.familienwecker.famwake.ui.components.FamWakeDivider()
                     }
-                }
 
-                // Liste der Familienmitglieder
-                val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-                val isScheduleForToday = schedule?.targetDate == null || schedule?.targetDate == today
-                memberSection(
-                    members = members,
-                    myMemberId = myMemberId,
-                    isDarkTheme = isDarkTheme,
-                    isAlarmEnabled = isAlarmEnabled,
-                    globalBufferMinutes = globalBufferMinutes,
-                    pendingPauseIds = pendingPauseIds,
-                    isScheduleForToday = isScheduleForToday,
-                    viewModel = viewModel,
-                    onNavigateToEditMember = onNavigateToEditMember,
-                    showDeleteMemberDialog = { showDeleteMemberDialog = it }
-                )
+                    // Liste der Familienmitglieder
+                    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+                    val isScheduleForToday = schedule?.targetDate == null || schedule?.targetDate == today
+                    memberSection(
+                        members = members,
+                        myMemberId = myMemberId,
+                        isDarkTheme = isDarkTheme,
+                        isAlarmEnabled = isAlarmEnabled,
+                        globalBufferMinutes = globalBufferMinutes,
+                        pendingPauseIds = pendingPauseIds,
+                        isScheduleForToday = isScheduleForToday,
+                        viewModel = viewModel,
+                        onNavigateToEditMember = onNavigateToEditMember,
+                        showDeleteMemberDialog = { showDeleteMemberDialog = it }
+                    )
+                }
             }
 
             } // end Box
@@ -826,6 +813,63 @@ private fun SnoozeBanner(
                         Text(stringResource(R.string.cancel_button), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FirstMemberEmptyCard(
+    isDarkTheme: Boolean,
+    onAddMember: () -> Unit
+) {
+    de.familienwecker.famwake.ui.components.FamWakeSectionCard(
+        isDarkTheme = isDarkTheme,
+        contentSpacing = de.familienwecker.famwake.ui.components.FamWakeSpacing.lg
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            val composition by rememberLottieComposition(
+                spec = LottieCompositionSpec.RawRes(R.raw.family)
+            )
+            LottieAnimation(
+                composition = composition,
+                iterations = if (de.familienwecker.famwake.ui.components.isReducedMotionEnabled()) 1 else LottieConstants.IterateForever,
+                modifier = Modifier.size(188.dp)
+            )
+            Text(
+                text = stringResource(R.string.empty_members_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = stringResource(R.string.empty_members_description),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            val addInteractionSource = remember { MutableInteractionSource() }
+            Button(
+                onClick = onAddMember,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .bounceClick(addInteractionSource),
+                interactionSource = addInteractionSource,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.main_add_member_desc),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }

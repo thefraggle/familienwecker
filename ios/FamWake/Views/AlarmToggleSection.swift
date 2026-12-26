@@ -106,7 +106,7 @@ struct AlarmToggleSection: View {
                         .foregroundStyle(theme.onPrimary)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(BounceButtonStyle())
                     .accessibilityLabel(L.awakeTodayDesc)
 
                     // Tooltip A
@@ -141,13 +141,13 @@ struct AlarmToggleSection: View {
                         .foregroundStyle(familyViewModel.bathroomFreeSent ? theme.onTertiaryContainer : theme.onSecondaryContainer)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(BounceButtonStyle())
                     .disabled(familyViewModel.bathroomFreeSending || familyViewModel.bathroomFreeSent)
                     .animation(.easeInOut(duration: 0.2), value: familyViewModel.bathroomFreeSent)
                 }
             }
             .padding()
-            .famWakeCard(cornerRadius: 32, isDark: colorScheme == .dark)
+            .famWakeCard(cornerRadius: 24, isDark: colorScheme == .dark)
             .padding(.bottom, 12)
         }
         .listRowBackground(Color.clear)

@@ -26,6 +26,7 @@ struct MainView: View {
     @State private var isJoiningFromDeepLink = false
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var theme: FamWakeTheme { FamWakeTheme.current(for: colorScheme) }
 
@@ -67,33 +68,40 @@ struct MainView: View {
                             .padding(.top, 16)
                     }
 
-                    // Alarm Toggle Card
-                    AlarmToggleSection()
+                    if familyViewModel.members.isEmpty {
+                        firstMemberEmptyCard
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 24, trailing: 16))
+                    } else {
+                        // Alarm Toggle Card
+                        AlarmToggleSection()
 
-                    // Snooze Banner
-                    if let snooze = familyViewModel.snoozeUntil, familyViewModel.myMemberId != nil {
-                        snoozeBanner(until: snooze)
+                        // Snooze Banner
+                        if let snooze = familyViewModel.snoozeUntil, familyViewModel.myMemberId != nil {
+                            snoozeBanner(until: snooze)
+                        }
+
+                        // No profile selected warning
+                        if familyViewModel.myMemberId == nil {
+                            noProfileWarning
+                        }
+
+                        // Schedule
+                        ScheduleSection(
+                            pendingReorderFrom: $pendingReorderFrom,
+                            pendingReorderTo: $pendingReorderTo,
+                            showReorderConfirmation: $showReorderConfirmation
+                        )
+
+                        // Member list
+                        MemberSection(
+                            memberToDelete: $memberToDelete,
+                            showDeleteMemberAlert: $showDeleteMemberAlert,
+                            onAddMember: { navPath.append(NavigationRoute.addMember) },
+                            onEditMember: { id in navPath.append(NavigationRoute.editMember(id)) }
+                        )
                     }
-
-                    // No profile selected warning
-                    if familyViewModel.myMemberId == nil && !familyViewModel.members.isEmpty {
-                        noProfileWarning
-                    }
-
-                    // Schedule
-                    ScheduleSection(
-                        pendingReorderFrom: $pendingReorderFrom,
-                        pendingReorderTo: $pendingReorderTo,
-                        showReorderConfirmation: $showReorderConfirmation
-                    )
-
-                    // Member list
-                    MemberSection(
-                        memberToDelete: $memberToDelete,
-                        showDeleteMemberAlert: $showDeleteMemberAlert,
-                        onAddMember: { navPath.append(NavigationRoute.addMember) },
-                        onEditMember: { id in navPath.append(NavigationRoute.editMember(id)) }
-                    )
                 }
                 .listStyle(.plain)
                 .listRowSpacing(0)
@@ -124,24 +132,17 @@ struct MainView: View {
                                 .accessibilityLabel(L.settingsShareCode)
                             }
                             
-                            if familyViewModel.members.count < 6 {
+                            if !familyViewModel.members.isEmpty && familyViewModel.members.count < 6 {
                                 Button(action: { navPath.append(NavigationRoute.addMember) }) {
-                                    HStack(spacing: 8) {
-                                        Image(systemName: "plus")
-                                            .font(.title2.weight(.semibold))
-                                        if familyViewModel.members.isEmpty {
-                                            Text(L.addMemberTitleAdd)
-                                                .font(.headline.weight(.semibold))
-                                        }
-                                    }
-                                    .foregroundColor(theme.onPrimary)
-                                    .padding(.horizontal, familyViewModel.members.isEmpty ? 24 : 0)
-                                    .frame(minWidth: 56, minHeight: 56)
-                                    .background(theme.primary)
-                                    .clipShape(Capsule())
-                                    .shadow(color: .black.opacity(0.2), radius: 6, x: 0, y: 3)
-                                    .animation(.easeOut(duration: 0.2), value: familyViewModel.members.isEmpty)
+                                    Image(systemName: "plus")
+                                        .font(.title2.weight(.semibold))
+                                        .foregroundColor(theme.onPrimary)
+                                        .frame(minWidth: 56, minHeight: 56)
+                                        .background(theme.primary)
+                                        .clipShape(Capsule())
+                                        .shadow(color: .black.opacity(0.2), radius: 6, x: 0, y: 3)
                                 }
+                                .buttonStyle(BounceButtonStyle())
                                 .accessibilityLabel(L.addMemberTitleAdd)
                                 .accessibilityHint(L.s("accessibility_add_member_hint"))
                             }
@@ -441,6 +442,47 @@ struct MainView: View {
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 0, trailing: 16))
+    }
+
+    private var firstMemberEmptyCard: some View {
+        VStack(spacing: FamWakeSpacing.md) {
+            LottieView(animation: .named("family"))
+                .playing(loopMode: reduceMotion ? .playOnce : .loop)
+                .animationSpeed(0.7)
+                .frame(width: 188, height: 188)
+
+            Text(L.emptyMembersTitle)
+                .font(.title3).fontWeight(.bold)
+                .foregroundStyle(theme.onSurface)
+                .multilineTextAlignment(.center)
+
+            Text(L.emptyMembersDescription)
+                .font(.subheadline)
+                .foregroundStyle(theme.onSurfaceVariant)
+                .multilineTextAlignment(.center)
+                .lineSpacing(4)
+
+            Button(action: { navPath.append(NavigationRoute.addMember) }) {
+                HStack(spacing: FamWakeSpacing.sm) {
+                    Image(systemName: "plus")
+                        .font(.headline.weight(.semibold))
+                    Text(L.addMemberTitleAdd)
+                        .font(.headline.weight(.semibold))
+                }
+                .foregroundStyle(theme.onPrimary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 56)
+                .background(theme.primary)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(BounceButtonStyle())
+            .accessibilityLabel(L.addMemberTitleAdd)
+            .accessibilityHint(L.s("accessibility_add_member_hint"))
+            .padding(.top, FamWakeSpacing.xs)
+        }
+        .padding(FamWakeSpacing.lg)
+        .frame(maxWidth: .infinity)
+        .famWakeCard(cornerRadius: 24, isDark: colorScheme == .dark)
     }
 
     private func timeString(_ date: Date) -> String {

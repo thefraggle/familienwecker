@@ -135,64 +135,6 @@ fun LazyListScope.memberSection(
             )
         }
     }
-
-    if (members.isEmpty()) {
-        item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                val composition by rememberLottieComposition(
-                    spec = LottieCompositionSpec.RawRes(R.raw.family)
-                )
-                LottieAnimation(
-                    composition = composition,
-                    iterations = if (de.familienwecker.famwake.ui.components.isReducedMotionEnabled()) 1 else LottieConstants.IterateForever,
-                    modifier = Modifier.size(240.dp)
-                )
-                
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer(rotationZ = -1.5f)
-                        .padding(horizontal = 4.dp),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = de.familienwecker.famwake.ui.theme.EmptyNoteContainer
-                    ),
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = 6.dp
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.empty_members_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = de.familienwecker.famwake.ui.theme.EmptyNoteTitle,
-                            textAlign = TextAlign.Start
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.empty_members_description),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = de.familienwecker.famwake.ui.theme.EmptyNoteBody,
-                            textAlign = TextAlign.Start,
-                            lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified
-                        )
-                    }
-                }
-            }
-        }
-    }
     
     items(
         items = members,
