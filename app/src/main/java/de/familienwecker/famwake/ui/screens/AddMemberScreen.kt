@@ -1,85 +1,115 @@
 package de.familienwecker.famwake.ui.screens
- 
-import androidx.activity.compose.BackHandler
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.AccessAlarm
-import androidx.compose.material.icons.filled.Bathtub
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.filled.FreeBreakfast
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.AccessAlarm
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Bathtub
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.FreeBreakfast
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Timer
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.familienwecker.famwake.R
-import de.familienwecker.famwake.ui.viewmodel.validateDayProfile
 import de.familienwecker.famwake.model.DayProfile
 import de.familienwecker.famwake.model.FamilyMember
+import de.familienwecker.famwake.model.defaultLegacyMemberDayProfiles
+import de.familienwecker.famwake.model.defaultNewMemberDayProfiles
+import de.familienwecker.famwake.model.selectActiveTooltipKey
+import de.familienwecker.famwake.model.toJavaLocalTime
+import de.familienwecker.famwake.model.toKmpLocalTime
+import de.familienwecker.famwake.model.togglePresetDays
+import de.familienwecker.famwake.ui.components.FamWakeBanner
+import de.familienwecker.famwake.ui.components.FamWakeBannerSeverity
+import de.familienwecker.famwake.ui.components.FamWakeDivider
+import de.familienwecker.famwake.ui.components.FamWakeSectionCard
+import de.familienwecker.famwake.ui.components.FamWakeSpacing
+import de.familienwecker.famwake.ui.components.FamWakeStepper
+import de.familienwecker.famwake.ui.components.FamWakeToggleRow
+import de.familienwecker.famwake.ui.components.TooltipBubble
 import de.familienwecker.famwake.ui.components.bounceClick
+import de.familienwecker.famwake.ui.components.isReducedMotionEnabled
 import de.familienwecker.famwake.ui.theme.LocalDarkTheme
-import de.familienwecker.famwake.ui.viewmodel.FamilyViewModel
 import de.familienwecker.famwake.ui.viewmodel.*
 import de.familienwecker.famwake.util.findActivity
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import de.familienwecker.famwake.model.toJavaLocalTime
-import de.familienwecker.famwake.model.toKmpLocalTime
-import de.familienwecker.famwake.ui.components.TooltipBubble
-import androidx.compose.runtime.derivedStateOf
 
-// Mo=1 … So=7 nach java.time.DayOfWeek
 private val WEEKDAY_KEYS = 1..7
-
-private fun defaultDayProfiles(
-    earliestWakeUp: LocalTime = LocalTime.of(6, 0),
-    latestWakeUp: LocalTime = LocalTime.of(7, 30),
-    bathroomDurationMinutes: Long = 20L,
-    wantsBreakfast: Boolean = true,
-    leaveHomeTime: LocalTime? = null,
-    breakfastDurationMinutes: Long? = null
-): Map<Int, DayProfile> = WEEKDAY_KEYS.associateWith { day ->
-    DayProfile(
-        isActive = false, // Standardmäßig inaktiv (Opt-In)
-        earliestWakeUp = earliestWakeUp.toKmpLocalTime(),
-        latestWakeUp = latestWakeUp.toKmpLocalTime(),
-        bathroomDurationMinutes = bathroomDurationMinutes,
-        wantsBreakfast = wantsBreakfast,
-        leaveHomeTime = leaveHomeTime?.toKmpLocalTime(),
-        breakfastDurationMinutes = breakfastDurationMinutes
-    )
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,26 +129,28 @@ fun AddMemberScreen(
     val tooltipBufferSeen by viewModel.tooltipBufferSeen.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
     val myMemberId by viewModel.myMemberId.collectAsStateWithLifecycle()
-    // O2: Offline-Status für Hinweis-Banner
     val isOffline by viewModel.isOffline.collectAsStateWithLifecycle()
     val offlineWriteHint by viewModel.offlineWriteHint.collectAsStateWithLifecycle()
     val globalBufferMinutes by viewModel.globalBufferMinutes.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
 
-    // Wir nutzen memberId als stabilen Key, damit Background-Syncs von 'members'
-    // nicht den Bearbeitungs-Zustand zurücksetzen (da remember(memberToEdit) bei jedem Firestore-Sync triggert).
     val initialName = remember(memberId) { memberToEdit?.name ?: "" }
     val initialDayProfiles = remember(memberId) {
-        memberToEdit?.dayProfiles ?: defaultDayProfiles(
-            earliestWakeUp = memberToEdit?.earliestWakeUp?.toJavaLocalTime() ?: LocalTime.of(6, 0),
-            latestWakeUp = memberToEdit?.latestWakeUp?.toJavaLocalTime() ?: LocalTime.of(7, 30),
-            bathroomDurationMinutes = memberToEdit?.bathroomDurationMinutes ?: 20L,
-            wantsBreakfast = memberToEdit?.wantsBreakfast ?: true,
-            leaveHomeTime = memberToEdit?.leaveHomeTime?.toJavaLocalTime(),
-            breakfastDurationMinutes = memberToEdit?.breakfastDurationMinutes
-        )
+        memberToEdit?.dayProfiles ?: if (memberToEdit != null) {
+            defaultLegacyMemberDayProfiles(
+                earliestWakeUp = memberToEdit.earliestWakeUp,
+                latestWakeUp = memberToEdit.latestWakeUp,
+                bathroomDurationMinutes = memberToEdit.bathroomDurationMinutes,
+                wantsBreakfast = memberToEdit.wantsBreakfast,
+                leaveHomeTime = memberToEdit.leaveHomeTime,
+                breakfastDurationMinutes = memberToEdit.breakfastDurationMinutes,
+                isSimpleMode = memberToEdit.isSimpleMode
+            )
+        } else {
+            defaultNewMemberDayProfiles()
+        }
     }
- 
+
     var name by remember(memberId) { mutableStateOf(initialName) }
     var dayProfiles by remember(memberId) { mutableStateOf(initialDayProfiles) }
     val initialSelectedDay = remember(memberId, initialDayProfiles, initialDay) {
@@ -143,9 +175,9 @@ fun AddMemberScreen(
     var showCopyDialog by remember { mutableStateOf(false) }
     var showDiscardConfirmDialog by remember { mutableStateOf(false) }
     var showNameError by remember { mutableStateOf(false) }
- 
+
     val hasChanges by remember { derivedStateOf { name != initialName || dayProfiles != initialDayProfiles } }
- 
+
     val handleBack = {
         if (hasChanges) {
             showDiscardConfirmDialog = true
@@ -153,7 +185,7 @@ fun AddMemberScreen(
             onNavigateBack()
         }
     }
- 
+
     BackHandler(enabled = true) {
         when {
             showCopyDialog -> showCopyDialog = false
@@ -177,13 +209,32 @@ fun AddMemberScreen(
     )
 
     val hasAtLeastOneActiveDay by remember { derivedStateOf { dayProfiles.values.any { it.isActive } } }
-    val hasAnyValidationError by remember { derivedStateOf {
-        dayProfiles.entries.any { (_, profile) ->
-            profile.isActive && validateDayProfile(profile).isNotEmpty()
+    val hasAnyValidationError by remember {
+        derivedStateOf {
+            dayProfiles.entries.any { (_, profile) ->
+                profile.isActive && validateDayProfile(profile).isNotEmpty()
+            }
         }
-    } }
+    }
 
-    // Copy-Dialog
+    val activeTooltipKey = remember(
+        tooltipsEnabled,
+        tooltipWeekdaysSeen,
+        tooltipWakeWindowSeen,
+        tooltipBathroomSeen,
+        tooltipBufferSeen
+    ) {
+        selectActiveTooltipKey(
+            tooltipsEnabled = tooltipsEnabled,
+            candidates = listOf(
+                viewModel.tooltipKeyWeekdays to tooltipWeekdaysSeen,
+                viewModel.tooltipKeyWakeWindow to tooltipWakeWindowSeen,
+                viewModel.tooltipKeyBathroom to tooltipBathroomSeen,
+                viewModel.tooltipKeyBuffer to tooltipBufferSeen
+            )
+        )
+    }
+
     if (showCopyDialog) {
         val currentProfile = dayProfiles[selectedDay]
         val otherDays = WEEKDAY_KEYS.filter { it != selectedDay }
@@ -264,7 +315,6 @@ fun AddMemberScreen(
         )
     }
 
-    // Bestätigungsdialog für ungespeicherte Änderungen
     if (showDiscardConfirmDialog) {
         AlertDialog(
             onDismissRequest = { showDiscardConfirmDialog = false },
@@ -288,12 +338,12 @@ fun AddMemberScreen(
             }
         )
     }
- 
-    Box(modifier = Modifier
-        .fillMaxSize()
-        .background(backgroundGradient)
-        // Tastatur schließen, wenn der User außerhalb des Namensfeldes tippt
-        .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(backgroundGradient)
+            .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
     ) {
         Scaffold(
             containerColor = Color.Transparent,
@@ -337,16 +387,16 @@ fun AddMemberScreen(
                         disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f),
                         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     ),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(12.dp),
                     interactionSource = saveInteractionSource,
                     onClick = {
                         if (name.isBlank()) {
                             showNameError = true
-                            // Haptisches Feedback (Optional, falls LocalHapticFeedback eingebaut ist)
                             return@Button
                         }
-                        // Legacyfelder aus dem Wochentag-Profil ableiten (Fallback: Mo-Profil oder Defaults)
-                        val refProfile = dayProfiles[1] ?: dayProfiles.values.firstOrNull()
+                        val refProfile = dayProfiles.values.firstOrNull { it.isActive }
+                            ?: dayProfiles[1]
+                            ?: dayProfiles.values.firstOrNull()
                         val memberToSave = FamilyMember(
                             id = memberId ?: java.util.UUID.randomUUID().toString(),
                             name = name.ifEmpty { unknownStr },
@@ -362,10 +412,6 @@ fun AddMemberScreen(
                             lastResetDate = memberToEdit?.lastResetDate ?: "",
                             snoozeUntil = memberToEdit?.snoozeUntil,
                             snoozeCount = memberToEdit?.snoozeCount ?: 0,
-                            // Sicherheitsnetz: Falls Room den Claim noch nicht hat (Stale-Cache),
-                            // aber memberId == myMemberId, nehmen wir die UID aus dem Auth-State.
-                            // Verhindert, dass beim Speichern claimedByUserId auf null überschrieben
-                            // wird und die Firestore Security Rule PERMISSION DENIED zurückgibt.
                             claimedByUserId = memberToEdit?.claimedByUserId
                                 ?: if (memberId != null && memberId == myMemberId) viewModel.currentUserId else null,
                             claimedByUserName = memberToEdit?.claimedByUserName
@@ -373,19 +419,12 @@ fun AddMemberScreen(
                             claimedByDeviceId = memberToEdit?.claimedByDeviceId
                                 ?: if (memberId != null && memberId == myMemberId) viewModel.appSettings.deviceId else null,
                             createdAt = memberToEdit?.createdAt ?: System.currentTimeMillis(),
-                            // Neuer Member → ans Ende stellen (members.size = nächster freier Index).
-                            // Bestehender Member → sequenceOrder beibehalten, kein Reset durch Update.
                             sequenceOrder = memberToEdit?.sequenceOrder ?: members.size,
                             dayProfiles = dayProfiles,
                             isSimpleMode = refProfile?.isSimpleMode ?: false
                         )
                         viewModel.addOrUpdateMember(memberToSave)
-                        
-                        // Intelligenten Review-Prompt prüfen
-                        context.findActivity()?.let {
-                            viewModel.checkAndShowReview(it)
-                        }
-                        
+                        context.findActivity()?.let { viewModel.checkAndShowReview(it) }
                         onNavigateBack()
                     },
                     enabled = !hasAnyValidationError
@@ -395,243 +434,228 @@ fun AddMemberScreen(
             }
         ) { padding ->
             val scrollState = rememberScrollState()
-
-            // Scroll-Indicator: sichtbar solange noch Inhalt unter dem sichtbaren Bereich liegt
-            val reducedMotion = de.familienwecker.famwake.ui.components.isReducedMotionEnabled()
+            val reducedMotion = isReducedMotionEnabled()
             val infiniteTransition = rememberInfiniteTransition(label = "scrollHint")
             val animatedBounce by infiniteTransition.animateFloat(
                 initialValue = 0f,
                 targetValue = 10f,
                 animationSpec = infiniteRepeatable(
                     animation = androidx.compose.animation.core.tween(600, easing = LinearEasing),
-                    repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+                    repeatMode = RepeatMode.Reverse
                 ),
                 label = "scrollHintBounce"
             )
             val scrollHintBounce = if (reducedMotion) 0f else animatedBounce
 
             Box(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .padding(padding)
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp)
-                    .verticalScroll(scrollState),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Column(
+                    modifier = Modifier
+                        .padding(padding)
+                        .fillMaxSize()
+                        .padding(horizontal = FamWakeSpacing.lg)
+                        .verticalScroll(scrollState),
+                    verticalArrangement = Arrangement.spacedBy(FamWakeSpacing.lg)
+                ) {
+                    Spacer(modifier = Modifier.height(FamWakeSpacing.xs))
 
-                // O2: Offline-Hinweis – Änderungen werden nach Reconnect synchronisiert
-                androidx.compose.animation.AnimatedVisibility(visible = isOffline || offlineWriteHint != null) {
-                    Card(
+                    if (isOffline || offlineWriteHint != null) {
+                        FamWakeBanner(
+                            text = offlineWriteHint?.asString() ?: stringResource(R.string.offline_write_hint),
+                            severity = FamWakeBannerSeverity.Warning,
+                            isDarkTheme = isDarkTheme,
+                            onDismiss = if (offlineWriteHint != null) { { viewModel.clearOfflineWriteHint() } } else null
+                        )
+                    }
+
+                    errorMessage?.let { error ->
+                        FamWakeBanner(
+                            text = error.asString(),
+                            severity = FamWakeBannerSeverity.Error,
+                            isDarkTheme = isDarkTheme,
+                            onDismiss = { viewModel.clearError() }
+                        )
+                    }
+
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = {
+                            name = it
+                            if (it.isNotBlank()) showNameError = false
+                        },
+                        label = { Text(stringResource(R.string.add_member_name_label)) },
+                        leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                        isError = showNameError,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                        ),
-                        shape = MaterialTheme.shapes.small
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() })
+                    )
+
+                    Text(
+                        text = stringResource(R.string.add_member_day_profiles_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("☁️", style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                text = offlineWriteHint?.asString()
-                                    ?: stringResource(R.string.offline_write_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (offlineWriteHint != null) {
-                                androidx.compose.material3.IconButton(
-                                    onClick = { viewModel.clearOfflineWriteHint() },
-                                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Close,
-                                        contentDescription = stringResource(R.string.close_desc),
-                                        tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                        modifier = Modifier.size(16.dp)
+                        WEEKDAY_KEYS.forEach { day ->
+                            val profile = dayProfiles[day]
+                            val isSelected = selectedDay == day
+                            val isActive = profile?.isActive == true
+                            val hasError = profile != null && profile.isActive && validateDayProfile(profile).isNotEmpty()
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { selectedDay = day },
+                                modifier = Modifier.weight(1f),
+                                label = {
+                                    Text(
+                                        text = dayLabelShort(day),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = when {
+                                            hasError -> MaterialTheme.colorScheme.error
+                                            isSelected && isActive -> MaterialTheme.colorScheme.onPrimary
+                                            isSelected && !isActive -> MaterialTheme.colorScheme.onSurfaceVariant
+                                            isActive -> MaterialTheme.colorScheme.onSurface
+                                            else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
+                                        },
+                                        maxLines = 1
                                     )
-                                }
-                            }
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = when {
+                                        hasError -> MaterialTheme.colorScheme.errorContainer
+                                        isActive -> MaterialTheme.colorScheme.primary
+                                        else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                                    },
+                                    selectedLabelColor = if (isActive && !hasError)
+                                        MaterialTheme.colorScheme.onPrimary
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    containerColor = if (isActive)
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    else
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = isSelected,
+                                    borderColor = when {
+                                        hasError -> MaterialTheme.colorScheme.error
+                                        isActive -> MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
+                                        else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+                                    },
+                                    selectedBorderColor = when {
+                                        hasError -> MaterialTheme.colorScheme.error
+                                        isActive -> MaterialTheme.colorScheme.primary
+                                        else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                    }
+                                )
+                            )
                         }
                     }
-                }
 
-                // Fehlermeldung (falls vorhanden)
-                errorMessage?.let { error ->
-                    Card(
+                    // 1-Tap-Schnellauswahl für Werktage / Wochenende / Alle Tage
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer
-                        )
+                        horizontalArrangement = Arrangement.spacedBy(FamWakeSpacing.sm)
                     ) {
-                        Text(
-                            text = "⚠️ ${error.asString()}",
-                            modifier = Modifier.padding(16.dp),
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.bodyMedium
+                        val presets = listOf(
+                            "${dayLabelShort(1)}–${dayLabelShort(5)}" to (1..5).toSet(),
+                            "${dayLabelShort(6)}–${dayLabelShort(7)}" to (6..7).toSet(),
+                            "${dayLabelShort(1)}–${dayLabelShort(7)}" to (1..7).toSet()
                         )
-                    }
-                }
-
-                // Name
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { 
-                        name = it
-                        if (it.isNotBlank()) showNameError = false 
-                    },
-                    label = { Text(stringResource(R.string.add_member_name_label)) },
-                    isError = showNameError,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(
-                        onDone = { focusManager.clearFocus() }
-                    )
-                )
-
-                // Wochentag-Chip-Leiste
-                Text(
-                    text = stringResource(R.string.add_member_day_profiles_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    WEEKDAY_KEYS.forEach { day ->
-                        val profile = dayProfiles[day]
-                        val isSelected = selectedDay == day
-                        val isActive = profile?.isActive == true
-                        val hasError = profile != null && profile.isActive && validateDayProfile(profile).isNotEmpty()
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { selectedDay = day },
-                            modifier = Modifier.weight(1f),
-                            label = {
-                                Text(
-                                    text = dayLabelShort(day),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = when {
-                                        hasError                -> MaterialTheme.colorScheme.error
-                                        isSelected && isActive  -> MaterialTheme.colorScheme.onPrimary
-                                        isSelected && !isActive -> MaterialTheme.colorScheme.onSurfaceVariant
-                                        isActive                -> MaterialTheme.colorScheme.onSurface
-                                        else                    -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
-                                    },
-                                    maxLines = 1,
-                                    modifier = Modifier.padding(horizontal = 0.dp)
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = when {
-                                    hasError -> MaterialTheme.colorScheme.errorContainer
-                                    isActive -> MaterialTheme.colorScheme.primary
-                                    else     -> MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                        presets.forEach { (presetLabel, days) ->
+                            val isPresetActive = days.all { dayProfiles[it]?.isActive == true }
+                            FilterChip(
+                                selected = isPresetActive,
+                                onClick = { dayProfiles = togglePresetDays(dayProfiles, days) },
+                                label = {
+                                    Text(
+                                        text = presetLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
                                 },
-                                selectedLabelColor = if (isActive && !hasError)
-                                    MaterialTheme.colorScheme.onPrimary
-                                else
-                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                containerColor = if (isActive)
-                                    MaterialTheme.colorScheme.surfaceVariant
-                                else
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
-                            ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = isSelected,
-                                borderColor = when {
-                                    hasError -> MaterialTheme.colorScheme.error
-                                    isActive -> MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
-                                    else     -> MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-                                },
-                                selectedBorderColor = when {
-                                    hasError -> MaterialTheme.colorScheme.error
-                                    isActive -> MaterialTheme.colorScheme.primary
-                                    else     -> MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                                }
+                                modifier = Modifier.weight(1f)
                             )
+                        }
+                    }
+
+                    if (activeTooltipKey == viewModel.tooltipKeyWeekdays) {
+                        TooltipBubble(
+                            visible = true,
+                            text = stringResource(R.string.tooltip_weekdays),
+                            onDismiss = { viewModel.markTooltipSeen(viewModel.tooltipKeyWeekdays) }
                         )
                     }
-                }
 
-                // Tooltip G – Wochentage
-                if (tooltipsEnabled && !tooltipWeekdaysSeen) {
-                    TooltipBubble(
-                        visible = true,
-                        text = stringResource(R.string.tooltip_weekdays),
-                        onDismiss = { viewModel.markTooltipSeen(viewModel.tooltipKeyWeekdays) }
+                    if (!hasAtLeastOneActiveDay) {
+                        FamWakeBanner(
+                            text = stringResource(R.string.main_no_active_schedule),
+                            severity = FamWakeBannerSeverity.Warning,
+                            isDarkTheme = isDarkTheme
+                        )
+                    }
+
+                    val selectedProfile = dayProfiles[selectedDay] ?: DayProfile()
+                    DayProfileCard(
+                        dayLabel = dayLabel(selectedDay),
+                        profile = selectedProfile,
+                        onProfileChange = { updated ->
+                            dayProfiles = dayProfiles.toMutableMap().apply { put(selectedDay, updated) }
+                        },
+                        globalBufferMinutes = globalBufferMinutes,
+                        showTooltipWakeWindow = activeTooltipKey == viewModel.tooltipKeyWakeWindow,
+                        onDismissTooltipWakeWindow = { viewModel.markTooltipSeen(viewModel.tooltipKeyWakeWindow) },
+                        showTooltipBathroom = activeTooltipKey == viewModel.tooltipKeyBathroom,
+                        onDismissTooltipBathroom = { viewModel.markTooltipSeen(viewModel.tooltipKeyBathroom) },
+                        showTooltipBuffer = activeTooltipKey == viewModel.tooltipKeyBuffer,
+                        onDismissTooltipBuffer = { viewModel.markTooltipSeen(viewModel.tooltipKeyBuffer) },
+                        onCopyToOtherDays = { showCopyDialog = true }
                     )
+
+                    Spacer(modifier = Modifier.height(FamWakeSpacing.sm))
                 }
 
-                // Tages-Card für selectedDay
-                val selectedProfile = dayProfiles[selectedDay] ?: DayProfile()
-                DayProfileCard(
-                    dayLabel = dayLabel(selectedDay),
-                    profile = selectedProfile,
-                    onProfileChange = { updated ->
-                        dayProfiles = dayProfiles.toMutableMap().apply { put(selectedDay, updated) }
-                    },
-                    globalBufferMinutes = globalBufferMinutes,
-                    showTooltipWakeWindow = tooltipsEnabled && !tooltipWakeWindowSeen,
-                    onDismissTooltipWakeWindow = { viewModel.markTooltipSeen(viewModel.tooltipKeyWakeWindow) },
-                    showTooltipBathroom = tooltipsEnabled && !tooltipBathroomSeen,
-                    onDismissTooltipBathroom = { viewModel.markTooltipSeen(viewModel.tooltipKeyBathroom) },
-                    showTooltipBuffer = tooltipsEnabled && !tooltipBufferSeen,
-                    onDismissTooltipBuffer = { viewModel.markTooltipSeen(viewModel.tooltipKeyBuffer) },
-                    onCopyToOtherDays = { showCopyDialog = true }
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-
-            // Scroll-Hint-Overlay
-            androidx.compose.animation.AnimatedVisibility(
-                visible = scrollState.canScrollForward,
-                enter = androidx.compose.animation.fadeIn(),
-                exit = androidx.compose.animation.fadeOut(),
-                modifier = Modifier.align(Alignment.BottomCenter)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 88.dp) // über dem Save-Button
-                        .graphicsLayer { translationY = scrollHintBounce },
-                    contentAlignment = Alignment.Center
+                AnimatedVisibility(
+                    visible = scrollState.canScrollForward,
+                    enter = androidx.compose.animation.fadeIn(),
+                    exit = androidx.compose.animation.fadeOut(),
+                    modifier = Modifier.align(Alignment.BottomCenter)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                                shape = androidx.compose.foundation.shape.CircleShape
-                            ),
+                            .fillMaxWidth()
+                            .padding(bottom = 88.dp)
+                            .graphicsLayer { translationY = scrollHintBounce },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
                     }
                 }
             }
-            } // Box
         }
     }
 }
-
 
 @Composable
 private fun DayProfileCard(
@@ -653,363 +677,300 @@ private fun DayProfileCard(
     val formatter = DateTimeFormatter.ofPattern(if (is24h) "HH:mm" else "h:mm a")
     val errors = if (profile.isActive) validateDayProfile(profile) else emptyList()
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        // Dark: tonal (kein Schatten), Light: 2dp Schatten für Tiefe
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDarkTheme) 0.dp else 2.dp),
-        border = if (errors.isNotEmpty())
-            androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error)
-        else null
+    FamWakeSectionCard(
+        isDarkTheme = isDarkTheme,
+        borderColor = if (errors.isNotEmpty()) MaterialTheme.colorScheme.error else null
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-
-            // Header: Tag + Toggle
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+        // Gruppe 1: Header & Modus
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = dayLabel,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = dayLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    text = stringResource(R.string.add_member_day_active),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.add_member_day_active),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Switch(
-                        checked = profile.isActive,
-                        onCheckedChange = { onProfileChange(profile.copy(isActive = it)) }
-                    )
-                }
+                Spacer(modifier = Modifier.width(FamWakeSpacing.sm))
+                Switch(
+                    checked = profile.isActive,
+                    onCheckedChange = { onProfileChange(profile.copy(isActive = it)) }
+                )
             }
+        }
 
-            AnimatedVisibility(visible = profile.isActive) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HorizontalDivider()
+        AnimatedVisibility(visible = profile.isActive) {
+            Column(verticalArrangement = Arrangement.spacedBy(FamWakeSpacing.md)) {
+                FamWakeDivider()
 
-                    // Einfacher Modus Toggle
+                FamWakeToggleRow(
+                    title = stringResource(R.string.simple_mode_title),
+                    subtitle = stringResource(R.string.simple_mode_desc),
+                    checked = profile.isSimpleMode,
+                    onCheckedChange = { isSimple ->
+                        onProfileChange(
+                            profile.copy(
+                                isSimpleMode = isSimple,
+                                bathroomDurationMinutes = if (isSimple) 0L else 20L,
+                                wantsBreakfast = if (isSimple) false else profile.wantsBreakfast,
+                                earliestWakeUp = if (isSimple) profile.latestWakeUp else profile.earliestWakeUp,
+                                bufferMinutes = if (isSimple) null else profile.bufferMinutes,
+                                leaveHomeTime = if (isSimple) null else profile.leaveHomeTime
+                            )
+                        )
+                    }
+                )
+
+                FamWakeDivider()
+
+                // Gruppe 2: Weckfenster & Abfahrt
+                if (profile.isSimpleMode) {
+                    TimePickerRowWithIcon(
+                        icon = Icons.Default.AccessAlarm,
+                        label = stringResource(R.string.add_member_latest_wake),
+                        time = profile.latestWakeUp.toJavaLocalTime(),
+                        context = context,
+                        formatter = formatter,
+                        onTimeSelected = {
+                            onProfileChange(
+                                profile.copy(
+                                    latestWakeUp = it.toKmpLocalTime(),
+                                    earliestWakeUp = it.toKmpLocalTime()
+                                )
+                            )
+                        }
+                    )
+                } else {
+                    val latestBeforeEarliestError = profile.latestWakeUp < profile.earliestWakeUp
+
+                    TimePickerRowWithIcon(
+                        icon = Icons.Default.AccessAlarm,
+                        label = stringResource(R.string.add_member_earliest_wake),
+                        time = profile.earliestWakeUp.toJavaLocalTime(),
+                        context = context,
+                        formatter = formatter,
+                        onTimeSelected = { onProfileChange(profile.copy(earliestWakeUp = it.toKmpLocalTime())) }
+                    )
+
+                    TimePickerRowWithIcon(
+                        icon = Icons.Default.AccessAlarm,
+                        label = stringResource(R.string.add_member_latest_wake),
+                        time = profile.latestWakeUp.toJavaLocalTime(),
+                        context = context,
+                        formatter = formatter,
+                        onTimeSelected = { onProfileChange(profile.copy(latestWakeUp = it.toKmpLocalTime())) },
+                        isError = latestBeforeEarliestError
+                    )
+                    if (latestBeforeEarliestError) {
+                        Text(
+                            text = stringResource(R.string.validation_latest_before_earliest),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    if (showTooltipWakeWindow) {
+                        TooltipBubble(
+                            visible = true,
+                            text = stringResource(R.string.tooltip_wake_window),
+                            onDismiss = onDismissTooltipWakeWindow
+                        )
+                    }
+
+                    val effectiveLeaveTime = profile.leaveHomeTime?.toJavaLocalTime() ?: LocalTime.of(8, 0)
+                    val leaveTooEarlyError = errors.contains(R.string.validation_leave_too_early)
+
+                    TimePickerRowWithIcon(
+                        icon = Icons.AutoMirrored.Filled.DirectionsRun,
+                        label = stringResource(R.string.add_member_leave_home),
+                        time = effectiveLeaveTime,
+                        context = context,
+                        formatter = formatter,
+                        onTimeSelected = { onProfileChange(profile.copy(leaveHomeTime = it.toKmpLocalTime())) },
+                        isError = leaveTooEarlyError
+                    )
+                    if (leaveTooEarlyError) {
+                        Text(
+                            text = stringResource(R.string.validation_leave_too_early),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    FamWakeDivider()
+
+                    // Gruppe 3: Bad, Puffer & Frühstück
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f).padding(end = FamWakeSpacing.sm)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Bathtub,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(FamWakeSpacing.sm))
                             Text(
-                                text = stringResource(R.string.simple_mode_title),
+                                stringResource(R.string.add_member_bathroom_duration),
                                 style = MaterialTheme.typography.bodyLarge
                             )
-                            Text(
-                                text = stringResource(R.string.simple_mode_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
-                        Switch(
-                            checked = profile.isSimpleMode,
-                            onCheckedChange = { isSimple ->
-                                onProfileChange(
-                                    profile.copy(
-                                        isSimpleMode = isSimple,
-                                        bathroomDurationMinutes = if (isSimple) 0L else 20L,
-                                        wantsBreakfast = if (isSimple) false else profile.wantsBreakfast,
-                                        earliestWakeUp = if (isSimple) profile.latestWakeUp else profile.earliestWakeUp,
-                                        bufferMinutes = if (isSimple) null else profile.bufferMinutes,
-                                        leaveHomeTime = if (isSimple) null else profile.leaveHomeTime
-                                    )
-                                )
+                        FamWakeStepper(
+                            valueText = stringResource(R.string.minutes_suffix, profile.bathroomDurationMinutes.toInt()),
+                            canDecrease = profile.bathroomDurationMinutes > 5,
+                            canIncrease = profile.bathroomDurationMinutes < 120,
+                            decreaseContentDescription = stringResource(R.string.cd_bathroom_decrease),
+                            increaseContentDescription = stringResource(R.string.cd_bathroom_increase),
+                            onDecrease = {
+                                if (profile.bathroomDurationMinutes > 5) {
+                                    onProfileChange(profile.copy(bathroomDurationMinutes = profile.bathroomDurationMinutes - 5))
+                                }
+                            },
+                            onIncrease = {
+                                if (profile.bathroomDurationMinutes < 120) {
+                                    onProfileChange(profile.copy(bathroomDurationMinutes = profile.bathroomDurationMinutes + 5))
+                                }
                             }
                         )
                     }
 
-                    HorizontalDivider()
-
-                    if (profile.isSimpleMode) {
-                        // Nur die Weckzeit (latestWakeUp) anzeigen
-                        TimePickerRowWithIcon(
-                            icon = Icons.Default.AccessAlarm,
-                            label = stringResource(R.string.add_member_latest_wake),
-                            time = profile.latestWakeUp.toJavaLocalTime(),
-                            context = context,
-                            formatter = formatter,
-                            onTimeSelected = {
-                                onProfileChange(
-                                    profile.copy(
-                                        latestWakeUp = it.toKmpLocalTime(),
-                                        earliestWakeUp = it.toKmpLocalTime()
-                                    )
-                                )
-                            }
-                        )
-                    } else {
-                        val latestBeforeEarliestError = profile.latestWakeUp < profile.earliestWakeUp
-
-                        // Früheste Weckzeit
-                        TimePickerRowWithIcon(
-                            icon = Icons.Default.AccessAlarm,
-                            label = stringResource(R.string.add_member_earliest_wake),
-                            time = profile.earliestWakeUp.toJavaLocalTime(),
-                            context = context,
-                            formatter = formatter,
-                            onTimeSelected = { onProfileChange(profile.copy(earliestWakeUp = it.toKmpLocalTime())) }
-                        )
-
-                        // Späteste Weckzeit
-                        TimePickerRowWithIcon(
-                            icon = Icons.Default.AccessAlarm,
-                            label = stringResource(R.string.add_member_latest_wake),
-                            time = profile.latestWakeUp.toJavaLocalTime(),
-                            context = context,
-                            formatter = formatter,
-                            onTimeSelected = { onProfileChange(profile.copy(latestWakeUp = it.toKmpLocalTime())) },
-                            isError = latestBeforeEarliestError
-                        )
-                        if (latestBeforeEarliestError) {
-                            Text(
-                                text = stringResource(R.string.validation_latest_before_earliest),
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(start = 4.dp)
-                            )
-                        }
-
-                        // Tooltip C – Weckzeitfenster
+                    if (showTooltipBathroom) {
                         TooltipBubble(
-                            visible = showTooltipWakeWindow,
-                            text = stringResource(R.string.tooltip_wake_window),
-                            onDismiss = onDismissTooltipWakeWindow
-                        )
-
-
-                        // Baddauer (+/-)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f).padding(end = 8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Bathtub,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    stringResource(R.string.add_member_bathroom_duration),
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                val bathDecreaseDesc = stringResource(R.string.cd_bathroom_decrease)
-                                val bathIncreaseDesc = stringResource(R.string.cd_bathroom_increase)
-                                IconButton(
-                                    onClick = { if (profile.bathroomDurationMinutes > 5) onProfileChange(profile.copy(bathroomDurationMinutes = profile.bathroomDurationMinutes - 5)) },
-                                    enabled = profile.bathroomDurationMinutes > 5,
-                                    modifier = Modifier.semantics { contentDescription = bathDecreaseDesc }
-                                ) { Text("−", style = MaterialTheme.typography.titleLarge, color = if (profile.bathroomDurationMinutes > 5) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
-                                Text(
-                                    stringResource(R.string.minutes_suffix, profile.bathroomDurationMinutes.toInt()),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.widthIn(min = 64.dp),
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                )
-                                IconButton(
-                                    onClick = { if (profile.bathroomDurationMinutes < 120) onProfileChange(profile.copy(bathroomDurationMinutes = profile.bathroomDurationMinutes + 5)) },
-                                    enabled = profile.bathroomDurationMinutes < 120,
-                                    modifier = Modifier.semantics { contentDescription = bathIncreaseDesc }
-                                ) { Text("+", style = MaterialTheme.typography.titleLarge, color = if (profile.bathroomDurationMinutes < 120) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
-                            }
-                        }
-
-                        // Tooltip D – Baddauer
-                        TooltipBubble(
-                            visible = showTooltipBathroom,
+                            visible = true,
                             text = stringResource(R.string.tooltip_bathroom),
                             onDismiss = onDismissTooltipBathroom
                         )
+                    }
 
-
-
-                        // Puffer nach Bad (individueller Override)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        val effectiveValue = profile.bufferMinutes ?: globalBufferMinutes
+                        val isOverride = profile.bufferMinutes != null && profile.bufferMinutes != globalBufferMinutes
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            modifier = Modifier.weight(1f).padding(end = FamWakeSpacing.sm)
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.Timer,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    stringResource(R.string.buffer_after_bath),
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                val effectiveValue = profile.bufferMinutes ?: globalBufferMinutes
-                                val bufDecreaseDesc = stringResource(R.string.cd_buffer_decrease)
-                                val bufIncreaseDesc = stringResource(R.string.cd_buffer_increase)
-                                IconButton(
-                                    onClick = {
-                                        val newVal = effectiveValue - 5
-                                        when {
-                                            newVal < 0 -> {} // Minimum erreicht
-                                            newVal == globalBufferMinutes -> onProfileChange(profile.copy(bufferMinutes = null))
-                                            else -> onProfileChange(profile.copy(bufferMinutes = newVal))
-                                        }
-                                    },
-                                    enabled = effectiveValue > 0,
-                                    modifier = Modifier.semantics { contentDescription = bufDecreaseDesc }
-                                ) { Text("−", style = MaterialTheme.typography.titleLarge, color = if (effectiveValue > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
-                                val isOverride = profile.bufferMinutes != null && profile.bufferMinutes != globalBufferMinutes
-                                Text(
-                                    stringResource(R.string.minutes_suffix, effectiveValue.toInt()),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = if (isOverride) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontStyle = if (isOverride) androidx.compose.ui.text.font.FontStyle.Normal else androidx.compose.ui.text.font.FontStyle.Italic,
-                                    maxLines = 1,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                )
-                                IconButton(
-                                    onClick = {
-                                        val newVal = effectiveValue + 5
-                                        when {
-                                            newVal > 15 -> {} // Maximum erreicht
-                                            newVal == globalBufferMinutes -> onProfileChange(profile.copy(bufferMinutes = null))
-                                            else -> onProfileChange(profile.copy(bufferMinutes = newVal))
-                                        }
-                                    },
-                                    enabled = effectiveValue < 15,
-                                    modifier = Modifier.semantics { contentDescription = bufIncreaseDesc }
-                                ) { Text("+", style = MaterialTheme.typography.titleLarge, color = if (effectiveValue < 15) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
-                            }
+                            Icon(
+                                imageVector = Icons.Default.Timer,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.width(FamWakeSpacing.sm))
+                            Text(
+                                stringResource(R.string.buffer_after_bath),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
                         }
+                        FamWakeStepper(
+                            valueText = stringResource(R.string.minutes_suffix, effectiveValue.toInt()),
+                            canDecrease = effectiveValue > 0,
+                            canIncrease = effectiveValue < 15,
+                            decreaseContentDescription = stringResource(R.string.cd_buffer_decrease),
+                            increaseContentDescription = stringResource(R.string.cd_buffer_increase),
+                            isEmphasized = isOverride,
+                            isItalic = !isOverride,
+                            onDecrease = {
+                                val newVal = effectiveValue - 5
+                                when {
+                                    newVal < 0 -> {}
+                                    newVal == globalBufferMinutes -> onProfileChange(profile.copy(bufferMinutes = null))
+                                    else -> onProfileChange(profile.copy(bufferMinutes = newVal))
+                                }
+                            },
+                            onIncrease = {
+                                val newVal = effectiveValue + 5
+                                when {
+                                    newVal > 15 -> {}
+                                    newVal == globalBufferMinutes -> onProfileChange(profile.copy(bufferMinutes = null))
+                                    else -> onProfileChange(profile.copy(bufferMinutes = newVal))
+                                }
+                            }
+                        )
+                    }
 
-                        // Tooltip Puffer
+                    if (showTooltipBuffer) {
                         TooltipBubble(
-                            visible = showTooltipBuffer,
+                            visible = true,
                             text = stringResource(R.string.tooltip_buffer),
                             onDismiss = onDismissTooltipBuffer
                         )
+                    }
 
-                        val effectiveLeaveTime = profile.leaveHomeTime?.toJavaLocalTime() ?: java.time.LocalTime.of(8, 0)
-                        val leaveTooEarlyError = errors.contains(R.string.validation_leave_too_early)
+                    FamWakeToggleRow(
+                        title = stringResource(R.string.add_member_wants_breakfast),
+                        leadingIcon = Icons.Default.FreeBreakfast,
+                        checked = profile.wantsBreakfast,
+                        onCheckedChange = { onProfileChange(profile.copy(wantsBreakfast = it)) }
+                    )
 
-                        TimePickerRowWithIcon(
-                            icon = Icons.AutoMirrored.Filled.DirectionsRun,
-                            label = stringResource(R.string.add_member_leave_home),
-                            time = effectiveLeaveTime,
-                            context = context,
-                            formatter = formatter,
-                            onTimeSelected = { onProfileChange(profile.copy(leaveHomeTime = it.toKmpLocalTime())) },
-                            isError = leaveTooEarlyError
-                        )
-                        if (leaveTooEarlyError) {
-                            Text(
-                                text = stringResource(R.string.validation_leave_too_early),
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(start = 4.dp)
-                            )
-                        }
-
-                        // Frühstück (zuletzt – optional, weniger kritisch)
+                    AnimatedVisibility(visible = profile.wantsBreakfast) {
+                        val currentBf = profile.breakfastDurationMinutes ?: 30L
+                        val bfLabel = stringResource(R.string.member_breakfast_duration)
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(start = 26.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.FreeBreakfast,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.add_member_wants_breakfast), style = MaterialTheme.typography.bodyLarge)
-                            }
-                            Switch(
-                                checked = profile.wantsBreakfast,
-                                onCheckedChange = { onProfileChange(profile.copy(wantsBreakfast = it)) }
+                            Text(
+                                bfLabel,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f).padding(end = FamWakeSpacing.sm)
+                            )
+                            FamWakeStepper(
+                                valueText = stringResource(R.string.minutes_suffix, currentBf.toInt()),
+                                canDecrease = currentBf > 10,
+                                canIncrease = currentBf < 60,
+                                decreaseContentDescription = "$bfLabel −",
+                                increaseContentDescription = "$bfLabel +",
+                                onDecrease = {
+                                    if (currentBf > 10) {
+                                        onProfileChange(profile.copy(breakfastDurationMinutes = currentBf - 5))
+                                    }
+                                },
+                                onIncrease = {
+                                    if (currentBf < 60) {
+                                        onProfileChange(profile.copy(breakfastDurationMinutes = currentBf + 5))
+                                    }
+                                }
                             )
                         }
-
-                        // Individuelle Frühstücksdauer wenn wantsBreakfast aktiv
-                        AnimatedVisibility(visible = profile.wantsBreakfast) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(start = 26.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    stringResource(R.string.member_breakfast_duration),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    val currentBf = profile.breakfastDurationMinutes ?: 30L
-                                    val bfLabel = stringResource(R.string.member_breakfast_duration)
-                                    IconButton(
-                                        onClick = {
-                                            if (currentBf > 10) {
-                                                onProfileChange(profile.copy(breakfastDurationMinutes = currentBf - 5))
-                                            }
-                                        },
-                                        enabled = currentBf > 10,
-                                        modifier = Modifier.semantics { contentDescription = "$bfLabel −" }
-                                    ) { Text("−", style = MaterialTheme.typography.titleLarge, color = if (currentBf > 10) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
-                                    Text(
-                                        stringResource(R.string.minutes_suffix, currentBf.toInt()),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.widthIn(min = 56.dp),
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                    )
-                                    IconButton(
-                                        onClick = {
-                                            if (currentBf < 60) {
-                                                onProfileChange(profile.copy(breakfastDurationMinutes = currentBf + 5))
-                                            }
-                                        },
-                                        enabled = currentBf < 60,
-                                        modifier = Modifier.semantics { contentDescription = "$bfLabel +" }
-                                    ) { Text("+", style = MaterialTheme.typography.titleLarge, color = if (currentBf < 60) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) }
-                                }
-                            }
-                        }
                     }
+                }
 
-                    HorizontalDivider(modifier = Modifier.padding(top = 4.dp))
-                    OutlinedButton(
-                        onClick = onCopyToOtherDays,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ContentCopy,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.add_member_copy_to_days, dayLabel))
-                    }
+                FamWakeDivider()
+
+                OutlinedButton(
+                    onClick = onCopyToOtherDays,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ContentCopy,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.add_member_copy_to_days, dayLabel))
                 }
             }
         }
@@ -1019,7 +980,7 @@ private fun DayProfileCard(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimePickerRowWithIcon(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     label: String,
     time: LocalTime,
     context: android.content.Context,
@@ -1028,6 +989,7 @@ private fun TimePickerRowWithIcon(
     isError: Boolean = false
 ) {
     var showPicker by remember { mutableStateOf(false) }
+    var useKeyboardInput by remember { mutableStateOf(false) }
 
     if (showPicker) {
         val pickerState = rememberTimePickerState(
@@ -1037,6 +999,26 @@ private fun TimePickerRowWithIcon(
         )
         AlertDialog(
             onDismissRequest = { showPicker = false },
+            title = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(onClick = { useKeyboardInput = !useKeyboardInput }) {
+                        Icon(
+                            imageVector = if (useKeyboardInput) Icons.Default.AccessTime else Icons.Default.Keyboard,
+                            contentDescription = stringResource(R.string.cd_time_picker),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     onTimeSelected(LocalTime.of(pickerState.hour, pickerState.minute))
@@ -1048,40 +1030,69 @@ private fun TimePickerRowWithIcon(
                     Text(stringResource(R.string.cancel_button))
                 }
             },
-            text = { TimeInput(state = pickerState) }
+            text = {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (useKeyboardInput) {
+                        TimeInput(state = pickerState)
+                    } else {
+                        TimePicker(state = pickerState)
+                    }
+                }
+            }
         )
     }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.Start,
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f).padding(end = 8.dp)
-        )
-        TextButton(
-            onClick = { showPicker = true },
-            modifier = Modifier.wrapContentWidth()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f).padding(end = FamWakeSpacing.sm)
         ) {
-            Text(
-                time.format(formatter),
-                style = MaterialTheme.typography.titleMedium,
-                color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                softWrap = false
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             )
+            Spacer(modifier = Modifier.width(FamWakeSpacing.sm))
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Surface(
+            onClick = { showPicker = true },
+            shape = RoundedCornerShape(10.dp),
+            color = if (isError) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
+            else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+            border = BorderStroke(
+                width = 1.dp,
+                color = if (isError) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+            ),
+            modifier = Modifier.heightIn(min = 42.dp)
+        ) {
+            Box(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = time.format(formatter),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.primary,
+                    softWrap = false
+                )
+            }
         }
     }
 }

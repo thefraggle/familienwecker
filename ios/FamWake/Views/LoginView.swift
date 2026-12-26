@@ -39,76 +39,40 @@ struct LoginView: View {
                         Spacer(minLength: 20)
 
                         // Login Card
-                        VStack(spacing: 16) {
-                            // E-Mail Field
-                            TextField(L.emailLabel, text: $email)
-                                .keyboardType(.emailAddress)
-                                .textContentType(.emailAddress)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .focused($focusedField, equals: .email)
-                                .submitLabel(.next)
-                                .onSubmit { focusedField = .password }
-                                .padding(14)
-                                .background(Color(.secondarySystemBackground))
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(theme.outline.opacity(0.2), lineWidth: 1)
-                                )
-                                .accessibilityLabel(L.s("accessibility_email_field"))
-
-                            // Password Field
-                            HStack {
-                                Group {
-                                    if passwordVisible {
-                                        TextField(L.passwordLabel, text: $password)
-                                            .textInputAutocapitalization(.never)
-                                            .autocorrectionDisabled()
-                                    } else {
-                                        SecureField(L.passwordLabel, text: $password)
-                                    }
-                                }
-                                .textContentType(isRegistering ? .newPassword : .password)
-                                .focused($focusedField, equals: .password)
-                                .submitLabel(.done)
-                                .onSubmit { handleMainAction() }
-
-                                Button(action: { passwordVisible.toggle() }) {
-                                    Image(systemName: passwordVisible ? "eye.slash.fill" : "eye.fill")
-                                        .foregroundStyle(.secondary)
-                                        .frame(minWidth: 44, minHeight: 44)
-                                        .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(L.s("accessibility_toggle_password"))
-                            }
-                            .padding(.leading, 14)
-                            .padding(.trailing, 4)
-                            .padding(.vertical, 4)
-                            .background(Color(.secondarySystemBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(theme.outline.opacity(0.2), lineWidth: 1)
+                        VStack(spacing: FamWakeSpacing.lg) {
+                            FamWakeTextField(
+                                label: L.emailLabel,
+                                text: $email,
+                                leadingIcon: "envelope",
+                                keyboardType: .emailAddress,
+                                textContentType: .emailAddress,
+                                autocapitalization: .never,
+                                autocorrectionDisabled: true,
+                                submitLabel: .next,
+                                onSubmit: { focusedField = .password }
                             )
+                            .focused($focusedField, equals: .email)
+                            .accessibilityLabel(L.s("accessibility_email_field"))
+
+                            FamWakeTextField(
+                                label: L.passwordLabel,
+                                text: $password,
+                                leadingIcon: "lock.fill",
+                                isSecure: true,
+                                textContentType: isRegistering ? .newPassword : .password,
+                                autocapitalization: .never,
+                                autocorrectionDisabled: true,
+                                submitLabel: .done,
+                                onSubmit: { handleMainAction() }
+                            )
+                            .focused($focusedField, equals: .password)
 
                             // Auth State Content
                             authStateContent
                         }
                         .padding(20)
                         .frame(maxWidth: 520)
-                        .background(
-                            RoundedRectangle(cornerRadius: 32)
-                                .fill(colorScheme == .dark
-                                    ? theme.primaryContainer
-                                    : theme.surface)
-                                .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.08), radius: 12, x: 0, y: 4)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 32)
-                                .stroke(theme.outline.opacity(0.15), lineWidth: 1)
-                        )
+                        .famWakeCard(cornerRadius: 24, isDark: colorScheme == .dark)
                         .padding(.horizontal, 24)
 
                         Spacer(minLength: 20)
@@ -149,10 +113,6 @@ struct LoginView: View {
     @ViewBuilder
     private var authStateContent: some View {
         switch authViewModel.authState {
-        case .loading:
-            ProgressView()
-                .padding()
-
         case .awaitingEmailVerification(let userEmail):
             emailVerificationView(email: userEmail)
 
@@ -163,19 +123,30 @@ struct LoginView: View {
 
     @ViewBuilder
     private var mainAuthButtons: some View {
+        let isAuthLoading: Bool = {
+            if case .loading = authViewModel.authState { return true }
+            return false
+        }()
+
         // Login / Register Button (matches Android M3 Button)
         Button(action: handleMainAction) {
-            Text(isRegistering ? L.registerButton : L.loginButton)
-                .font(.headline)
-                .foregroundStyle(theme.onPrimary)
-                .frame(maxWidth: .infinity)
-                .frame(height: 56)
-                .background(theme.primary)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+            Group {
+                if isAuthLoading {
+                    ProgressView().tint(theme.onPrimary)
+                } else {
+                    Text(isRegistering ? L.registerButton : L.loginButton)
+                        .font(.headline)
+                }
+            }
+            .foregroundStyle(theme.onPrimary)
+            .frame(maxWidth: .infinity)
+            .frame(height: 56)
+            .background(theme.primary)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(BounceButtonStyle())
-        .disabled(email.isEmpty || password.isEmpty)
-        .opacity((email.isEmpty || password.isEmpty) ? 0.5 : 1.0)
+        .disabled(email.isEmpty || password.isEmpty || isAuthLoading)
+        .opacity((email.isEmpty || password.isEmpty || isAuthLoading) ? 0.5 : 1.0)
         .accessibilityLabel(isRegistering ? L.s("accessibility_register_button") : L.s("accessibility_login_button"))
 
         // Registration disclaimer with legal links
@@ -252,11 +223,11 @@ struct LoginView: View {
 
         // Error display
         if case .error(let msg) = authViewModel.authState {
-            Text(msg)
-                .foregroundStyle(theme.error)
-                .font(.footnote)
-                .multilineTextAlignment(.center)
-                .padding(.top, 8)
+            FamWakeBanner(
+                text: msg,
+                severity: .error,
+                onDismiss: { authViewModel.clearError() }
+            )
         }
 
         // Password Reset Success

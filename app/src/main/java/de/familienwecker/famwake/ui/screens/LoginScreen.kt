@@ -222,9 +222,7 @@ fun LoginScreen(
 
                         Spacer(modifier = Modifier.height(24.dp))
 
-                        if (authState is AuthViewModel.AuthState.Loading) {
-                            CircularProgressIndicator()
-                        } else if (authState is AuthViewModel.AuthState.AwaitingEmailVerification) {
+                        if (authState is AuthViewModel.AuthState.AwaitingEmailVerification) {
                             val userEmail = remember { authViewModel.currentUserEmail ?: email }
 
                             Text(
@@ -260,6 +258,7 @@ fun LoginScreen(
                             }
                         } else {
                             val loginInteractionSource = remember { MutableInteractionSource() }
+                            val isAuthLoading = authState is AuthViewModel.AuthState.Loading
 
                             Button(
                                 onClick = {
@@ -281,12 +280,20 @@ fun LoginScreen(
                                     .height(56.dp)
                                     .bounceClick(loginInteractionSource),
                                 interactionSource = loginInteractionSource,
-                                enabled = email.isNotBlank() && password.isNotBlank()
+                                enabled = email.isNotBlank() && password.isNotBlank() && !isAuthLoading
                             ) {
-                                Text(
-                                    text = if (isRegistering) stringResource(R.string.register_button) else stringResource(R.string.login_button),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                                )
+                                if (isAuthLoading) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        strokeWidth = 2.dp,
+                                        color = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                } else {
+                                    Text(
+                                        text = if (isRegistering) stringResource(R.string.register_button) else stringResource(R.string.login_button),
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                }
                             }
 
                             if (isRegistering) {
@@ -427,10 +434,11 @@ fun LoginScreen(
                             val displayMsg = if (isEmailNotVerified) {
                                 stringResource(R.string.login_verify_email_not_verified)
                             } else errorUiText.asString()
-                            Text(
+                            de.familienwecker.famwake.ui.components.FamWakeBanner(
                                 text = displayMsg,
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyMedium
+                                severity = de.familienwecker.famwake.ui.components.FamWakeBannerSeverity.Error,
+                                isDarkTheme = isDarkTheme,
+                                onDismiss = { authViewModel.clearError() }
                             )
                             if (isEmailNotVerified) {
                                 Spacer(modifier = Modifier.height(8.dp))

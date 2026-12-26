@@ -13,6 +13,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.familienwecker.famwake.R
 import de.familienwecker.famwake.model.FamilyMember
+import de.familienwecker.famwake.model.formatActiveDaysSummary
+import de.familienwecker.famwake.model.resolveReferenceWakeProfile
 import de.familienwecker.famwake.model.toJavaLocalTime
 import de.familienwecker.famwake.ui.theme.LocalDarkTheme
 import androidx.compose.ui.platform.LocalContext
@@ -92,6 +94,41 @@ fun MemberCard(
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 1
                 )
+
+                val preferredDay = remember { java.time.LocalDate.now().dayOfWeek.value }
+                val daysSummary = formatActiveDaysSummary(member.dayProfiles) { day ->
+                    val shortRes = when (day) {
+                        1 -> R.string.weekday_short_1
+                        2 -> R.string.weekday_short_2
+                        3 -> R.string.weekday_short_3
+                        4 -> R.string.weekday_short_4
+                        5 -> R.string.weekday_short_5
+                        6 -> R.string.weekday_short_6
+                        7 -> R.string.weekday_short_7
+                        else -> R.string.weekday_short_1
+                    }
+                    context.getString(shortRes)
+                }
+                val refProfile = resolveReferenceWakeProfile(member, preferredDay)
+                val scheduleSubline = remember(daysSummary, refProfile, timeFormatter) {
+                    if (daysSummary == null || refProfile == null) null
+                    else {
+                        val wakeText = if (refProfile.isSimpleMode) {
+                            refProfile.latestWakeUp.toJavaLocalTime().format(timeFormatter)
+                        } else {
+                            "${refProfile.earliestWakeUp.toJavaLocalTime().format(timeFormatter)}–${refProfile.latestWakeUp.toJavaLocalTime().format(timeFormatter)}"
+                        }
+                        "$daysSummary · $wakeText"
+                    }
+                }
+                if (scheduleSubline != null) {
+                    Text(
+                        text = scheduleSubline,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = textColor.copy(alpha = 0.75f),
+                        maxLines = 1
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
 

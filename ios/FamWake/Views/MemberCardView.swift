@@ -51,6 +51,19 @@ struct MemberCardView: View {
         return nil
     }
 
+    private var scheduleSubline: String? {
+        let weekday = Calendar.current.component(.weekday, from: Date())
+        let preferredDay = (weekday + 5) % 7 + 1
+        guard let days = DayProfile.formatActiveDaysSummary(member.dayProfiles, shortDayLabel: { L.weekdayShort($0) }),
+              let profile = member.referenceWakeProfile(preferredDay: preferredDay) else {
+            return nil
+        }
+        let wakeText = profile.isSimpleMode
+            ? profile.latestWakeUp.formatted()
+            : "\(profile.earliestWakeUp.formatted())–\(profile.latestWakeUp.formatted())"
+        return "\(days) · \(wakeText)"
+    }
+
     private var cardAccessibilityLabel: String {
         var parts = [member.name]
         if let status = statusText, !status.isEmpty {
@@ -76,6 +89,13 @@ struct MemberCardView: View {
                             .font(.body).fontWeight(.bold)
                             .foregroundStyle(textColor)
                             .lineLimit(1)
+
+                        if let subline = scheduleSubline {
+                            Text(subline)
+                                .font(.caption)
+                                .foregroundStyle(textColor.opacity(0.75))
+                                .lineLimit(1)
+                        }
 
                         HStack(spacing: 6) {
                             if member.claimedByUserId != nil {
