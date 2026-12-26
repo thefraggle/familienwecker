@@ -12,11 +12,7 @@ struct LoginView: View {
 
     @State private var email = ""
     @State private var password = ""
-    @State private var passwordVisible = false
     @State private var isRegistering = false
-    @FocusState private var focusedField: Field?
-
-    enum Field { case email, password }
 
     private var theme: FamWakeTheme { FamWakeTheme.current(for: colorScheme) }
 
@@ -48,10 +44,8 @@ struct LoginView: View {
                                 textContentType: .emailAddress,
                                 autocapitalization: .never,
                                 autocorrectionDisabled: true,
-                                submitLabel: .next,
-                                onSubmit: { focusedField = .password }
+                                submitLabel: .next
                             )
-                            .focused($focusedField, equals: .email)
                             .accessibilityLabel(L.s("accessibility_email_field"))
 
                             FamWakeTextField(
@@ -65,7 +59,6 @@ struct LoginView: View {
                                 submitLabel: .done,
                                 onSubmit: { handleMainAction() }
                             )
-                            .focused($focusedField, equals: .password)
 
                             // Auth State Content
                             authStateContent
@@ -106,7 +99,9 @@ struct LoginView: View {
                 }
             }
         }
-        .onTapGesture { focusedField = nil }
+        .onTapGesture {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
     }
 
     // MARK: - Auth State Content

@@ -173,7 +173,7 @@ struct AppRouter: View {
         case .unauthenticated:
             // Nach Logout → zurück zum Onboarding-Welcome (wie Android)
             appState.route = .onboardingWelcome
-        case .loading, .awaitingEmailVerification, .error, .passwordResetSuccess:
+        case .idle, .loading, .awaitingEmailVerification, .error, .passwordResetSuccess:
             break
         }
     }

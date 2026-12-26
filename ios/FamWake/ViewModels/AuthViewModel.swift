@@ -11,6 +11,7 @@ import Security
 
 // MARK: - Auth State
 enum AuthState: Equatable {
+    case idle
     case loading
     case authenticated
     case unauthenticated
@@ -20,7 +21,7 @@ enum AuthState: Equatable {
 
     static func == (lhs: AuthState, rhs: AuthState) -> Bool {
         switch (lhs, rhs) {
-        case (.loading, .loading), (.authenticated, .authenticated),
+        case (.idle, .idle), (.loading, .loading), (.authenticated, .authenticated),
              (.unauthenticated, .unauthenticated), (.passwordResetSuccess, .passwordResetSuccess):
             return true
         case (.awaitingEmailVerification(let a), .awaitingEmailVerification(let b)):
@@ -95,6 +96,12 @@ class AuthViewModel: ObservableObject {
     }
 
     // MARK: - Anonymous Login (Lazy Registration)
+    func clearError() {
+        if case .error = authState {
+            authState = .idle
+        }
+    }
+
     func signInAnonymously() {
         authState = .loading
         Task {
