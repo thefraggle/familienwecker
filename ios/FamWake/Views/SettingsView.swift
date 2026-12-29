@@ -291,12 +291,11 @@ private struct SettingsAccountAlertsModifier: ViewModifier {
             .alert(L.settingsDeleteAccount, isPresented: $showDeleteAccountAlert) {
                 Button(L.settingsDeleteAccount, role: .destructive) {
                     Task {
-                        familyViewModel.stopSyncJobs()
-                        await MessagingService.shared.deleteTokenOnLogoutAsync()
                         if let user = Auth.auth().currentUser {
                             do {
                                 try await user.delete()
                                 familyViewModel.logout()
+                                await MessagingService.shared.deleteTokenOnLogoutAsync()
                                 dismiss()
                             } catch {
                                 let nsError = error as NSError
@@ -310,6 +309,7 @@ private struct SettingsAccountAlertsModifier: ViewModifier {
                             }
                         } else {
                             familyViewModel.logout()
+                            await MessagingService.shared.deleteTokenOnLogoutAsync()
                             dismiss()
                         }
                     }

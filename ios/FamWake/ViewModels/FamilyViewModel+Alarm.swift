@@ -110,50 +110,17 @@ extension FamilyViewModel {
                 .flatMap { date(from: $0.wakeUpTime, on: today) }
         }
 
-        let alarmTargetDate: Date
-        var nextAlarmDate: Date? = nil
-
-        for offset in 0..<7 {
-            guard let candidate = cal.date(byAdding: .day, value: offset, to: searchStartDate) else { continue }
-            let candidateWeekday = cal.component(.weekday, from: candidate)
-            let checkIsoDow = candidateWeekday == 1 ? 7 : candidateWeekday - 1
-
-            let dayHasActiveAlarms = rawMembers.contains { m in
-                let isDayActive = m.dayProfiles?[checkIsoDow]?.isActive ?? true
-                if let myId = currentMyMemberId, m.id == myId {
-                    return !m.isPaused && isDayActive
-                }
-                return currentMyMemberId == nil && !m.isPaused && isDayActive
-            }
-
-            guard dayHasActiveAlarms else { continue }
-
-            if cal.isDate(candidate, inSameDayAs: today) {
-                if let myId = currentMyMemberId,
-                   let mySched = todayScheduleForGrace.memberSchedules.first(where: { $0.member.id == myId }),
-                   let myAlarmTime = date(from: mySched.wakeUpTime, on: candidate) {
-                    if now < myAlarmTime {
-                        nextAlarmDate = candidate
-                        break
-                    }
-                } else if currentMyMemberId == nil {
-                    let latestAlarm = todayScheduleForGrace.memberSchedules.compactMap { date(from: $0.wakeUpTime, on: candidate) }.max()
-                    if let latest = latestAlarm, now < latest {
-                        nextAlarmDate = candidate
-                        break
-                    }
-                }
-            } else {
-                nextAlarmDate = candidate
-                break
-            }
-        }
-
-        if let validNext = nextAlarmDate {
-            alarmTargetDate = validNext
-        } else {
-            alarmTargetDate = tomorrow
-        }
+        let alarmTargetDate = Scheduler.resolveAlarmTargetDate(
+            rawMembers: rawMembers,
+            myMemberId: currentMyMemberId,
+            todayScheduleForGrace: todayScheduleForGrace,
+            searchStartDate: searchStartDate,
+            today: today,
+            tomorrow: tomorrow,
+            now: now,
+            calendar: cal,
+            resolveAlarmDate: { self.date(from: $0, on: $1) }
+        )
 
         let effectiveAlarmMembers = sortedForDate(
             rawMembers.map { resolveEffectiveMember($0, forDate: alarmTargetDate) },
@@ -276,9 +243,7 @@ extension FamilyViewModel {
 
         let dayOfWeek = cal.component(.weekday, from: targetDate)
         let isoDow = dayOfWeek == 1 ? 7 : dayOfWeek - 1
-        let dayProfile = memberSchedule.member.dayProfiles?[isoDow]
-
-        if dayProfile?.isActive == false {
+        if !memberSchedule.member.isDayProfileActive(isoDow: isoDow) {
             AlarmService.shared.cancelWakeUp(memberId: currentMyMemberId)
             self.schedule = FamilySchedule(memberSchedules: [], breakfastTime: nil, isValid: true, scheduleMessage: .noActiveSchedule)
             return

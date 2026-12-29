@@ -352,5 +352,58 @@ final class SchedulerTests: XCTestCase {
             }
         }
     }
+
+    func testResolveAlarmTargetDate_missingWeekdayInDayProfiles_skipsToNextActiveDay() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let saturday = cal.date(from: DateComponents(year: 2026, month: 9, day: 12, hour: 0, minute: 0))!
+        let sunday = cal.date(byAdding: .day, value: 1, to: saturday)!
+        let monday = cal.date(byAdding: .day, value: 2, to: saturday)!
+        let nowOnSaturday = cal.date(byAdding: .hour, value: 6, to: saturday)!
+
+        var member = makeMember(id: "m1", earliest: (6, 30), latest: (7, 30), duration: 20, breakfast: false, leave: (8, 0))
+        member.dayProfiles = [1: DayProfile(isActive: true)]
+
+        let resolved = Scheduler.resolveAlarmTargetDate(
+            rawMembers: [member],
+            myMemberId: "m1",
+            todayScheduleForGrace: FamilySchedule(memberSchedules: [], breakfastTime: nil, isValid: true, scheduleMessage: .noActiveSchedule),
+            searchStartDate: saturday,
+            today: saturday,
+            tomorrow: sunday,
+            now: nowOnSaturday,
+            calendar: cal,
+            resolveAlarmDate: { dc, date in
+                cal.date(bySettingHour: dc.hour ?? 0, minute: dc.minute ?? 0, second: 0, of: date)
+            }
+        )
+        XCTAssertEqual(resolved, monday)
+    }
+
+    func testResolveAlarmTargetDate_nilDayProfiles_treatsDayAsActive() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        let saturday = cal.date(from: DateComponents(year: 2026, month: 9, day: 12, hour: 0, minute: 0))!
+        let sunday = cal.date(byAdding: .day, value: 1, to: saturday)!
+        let nowOnSaturday = cal.date(byAdding: .hour, value: 6, to: saturday)!
+
+        let member = makeMember(id: "m1", earliest: (6, 30), latest: (7, 30), duration: 20, breakfast: false, leave: (8, 0))
+        let todaySched = scheduler.calculateIdealSchedule(members: [member])
+
+        let resolved = Scheduler.resolveAlarmTargetDate(
+            rawMembers: [member],
+            myMemberId: "m1",
+            todayScheduleForGrace: todaySched,
+            searchStartDate: saturday,
+            today: saturday,
+            tomorrow: sunday,
+            now: nowOnSaturday,
+            calendar: cal,
+            resolveAlarmDate: { dc, date in
+                cal.date(bySettingHour: dc.hour ?? 0, minute: dc.minute ?? 0, second: 0, of: date)
+            }
+        )
+        XCTAssertEqual(resolved, saturday)
+    }
 }
 

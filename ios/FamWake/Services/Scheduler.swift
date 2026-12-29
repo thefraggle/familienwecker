@@ -339,6 +339,55 @@ struct Scheduler {
             scheduleMessage: isValid ? .optimal : .noValidScheduleFound
         )
     }
+
+    /// Bestimmt das nächste aktive Ziel-Datum für das Geräte-Alarm-Scheduling (7-Tage-Lookahead).
+    static func resolveAlarmTargetDate(
+        rawMembers: [FamilyMember],
+        myMemberId: String?,
+        todayScheduleForGrace: FamilySchedule,
+        searchStartDate: Date,
+        today: Date,
+        tomorrow: Date,
+        now: Date,
+        calendar: Calendar = .current,
+        resolveAlarmDate: (DateComponents, Date) -> Date?
+    ) -> Date {
+        for offset in 0..<7 {
+            guard let candidate = calendar.date(byAdding: .day, value: offset, to: searchStartDate) else { continue }
+            let candidateWeekday = calendar.component(.weekday, from: candidate)
+            let checkIsoDow = candidateWeekday == 1 ? 7 : candidateWeekday - 1
+
+            let dayHasActiveAlarms = rawMembers.contains { m in
+                let isDayActive = m.isDayProfileActive(isoDow: checkIsoDow)
+                if let myId = myMemberId, m.id == myId {
+                    return !m.isPaused && isDayActive
+                }
+                return myMemberId == nil && !m.isPaused && isDayActive
+            }
+
+            guard dayHasActiveAlarms else { continue }
+
+            if calendar.isDate(candidate, inSameDayAs: today) {
+                if let myId = myMemberId,
+                   let mySched = todayScheduleForGrace.memberSchedules.first(where: { $0.member.id == myId }),
+                   let myAlarmTime = resolveAlarmDate(mySched.wakeUpTime, candidate) {
+                    if now < myAlarmTime {
+                        return candidate
+                    }
+                } else if myMemberId == nil {
+                    let latestAlarm = todayScheduleForGrace.memberSchedules
+                        .compactMap { resolveAlarmDate($0.wakeUpTime, candidate) }
+                        .max()
+                    if let latest = latestAlarm, now < latest {
+                        return candidate
+                    }
+                }
+            } else {
+                return candidate
+            }
+        }
+        return tomorrow
+    }
 }
 
 // MARK: - DateComponents Arithmetic Helpers (Scheduler)

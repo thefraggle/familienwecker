@@ -394,20 +394,21 @@ final class AlarmService: ObservableObject {
             let isoDow = ((cal.component(.weekday, from: date) + 5) % 7) + 1
             return cachedMembers.map { m -> FamilyMember in
                 var resolved = m
-                if let profile = m.dayProfiles?[isoDow] {
-                    resolved.earliestWakeUp = profile.earliestWakeUp
-                    resolved.latestWakeUp = profile.latestWakeUp
-                    resolved.bathroomDurationMinutes = profile.bathroomDurationMinutes
-                    resolved.wantsBreakfast = profile.wantsBreakfast
-                    resolved.leaveHomeTime = profile.leaveHomeTime
-                    resolved.isSimpleMode = profile.isSimpleMode
-                    if let bDur = profile.breakfastDurationMinutes {
-                        resolved.breakfastDurationMinutes = bDur
-                    }
-                    if !profile.isActive {
+                if let dayProfiles = m.dayProfiles {
+                    if let profile = dayProfiles[isoDow], profile.isActive {
+                        resolved.earliestWakeUp = profile.earliestWakeUp
+                        resolved.latestWakeUp = profile.latestWakeUp
+                        resolved.bathroomDurationMinutes = profile.bathroomDurationMinutes
+                        resolved.wantsBreakfast = profile.wantsBreakfast
+                        resolved.leaveHomeTime = profile.leaveHomeTime
+                        resolved.isSimpleMode = profile.isSimpleMode
+                        if let bDur = profile.breakfastDurationMinutes {
+                            resolved.breakfastDurationMinutes = bDur
+                        }
+                        resolved.dayProfiles = [isoDow: profile]
+                    } else {
                         resolved.isPaused = true
                     }
-                    resolved.dayProfiles = [isoDow: profile]
                 }
                 if m.deviceAlarmEnabled == false {
                     resolved.isPaused = true

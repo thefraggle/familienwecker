@@ -199,8 +199,8 @@ object AlarmPlanner {
 
         val wakeUpTime = myMemberSchedule.wakeUpTime
 
-        val dayProfile = myMemberSchedule.member.dayProfiles?.get(targetDate.dayOfWeek.value)
-        if (dayProfile != null && !dayProfile.isActive) {
+        val dayProfiles = myMemberSchedule.member.dayProfiles
+        if (dayProfiles != null && dayProfiles[targetDate.dayOfWeek.value]?.isActive != true) {
             return AlarmDecision.CancelAll(AlarmCancelReason.DAY_INACTIVE)
         }
 

@@ -198,6 +198,12 @@ struct DayProfile: Codable, Equatable {
 }
 
 extension FamilyMember {
+    /// Analog zu NextAlarmCalculator.kt:47-55:
+    /// dayProfiles == nil -> aktiv (true); vorhandenes Dictionary ohne Key für isoDow -> pausiert (false).
+    func isDayProfileActive(isoDow: Int) -> Bool {
+        dayProfiles.map { $0[isoDow]?.isActive ?? false } ?? true
+    }
+
     func referenceWakeProfile(preferredDay: Int) -> DayProfile? {
         guard let profiles = dayProfiles else {
             return DayProfile(

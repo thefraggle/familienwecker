@@ -78,12 +78,11 @@ class MessagingService {
         }
     }
 
-    /// Asynchrones Löschen des FCM-Tokens VOR dem Auth-SignOut,
-    /// um permission-denied Fehler in Firestore Rules zu vermeiden.
+    /// Asynchrones Löschen des FCM-Tokens VOR dem Auth-SignOut (um permission-denied zu vermeiden)
+    /// bzw. lokale Token-Invalidierung auch nach bereits erfolgter Account-Löschung (uid == nil).
     func deleteTokenOnLogoutAsync() async {
-        guard let uid = Auth.auth().currentUser?.uid else { return }
-
-        if let token = try? await Messaging.messaging().token() {
+        if let uid = Auth.auth().currentUser?.uid,
+           let token = try? await Messaging.messaging().token() {
             let docId = sha256(token)
             do {
                 try await Firestore.firestore().collection("users").document(uid).collection("fcmTokens").document(docId).delete()

@@ -366,24 +366,18 @@ class AuthViewModel(
         onError: (UiText) -> Unit
     ) {
         viewModelScope.launch {
-            onStopSync()
-            de.familienwecker.famwake.FamWakeMessagingService.deleteTokenOnLogoutAsync()
-            val result = authRepository.deleteCurrentUser()
-            result.onSuccess {
-                appSettings.clearAll()
-                _authState.value = AuthState.Idle
-                onSuccess()
-            }.onFailure { error ->
-                val message = error.message.orEmpty()
-                val isRecentLoginRequired = error is com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException ||
-                    message.contains("RECENT_LOGIN", ignoreCase = true) ||
-                    message.contains("requires-recent-login", ignoreCase = true)
-                if (isRecentLoginRequired) {
-                    onRequiresRecentLogin()
-                } else {
-                    onError(appErrorFromException((error as? Exception) ?: Exception(error.message)).toUiText())
-                }
-            }
+            executeDeleteAccount(
+                deleteCurrentUser = { authRepository.deleteCurrentUser() },
+                onStopSync = onStopSync,
+                deletePushToken = { de.familienwecker.famwake.FamWakeMessagingService.deleteTokenOnLogoutAsync() },
+                clearLocalSession = {
+                    appSettings.clearAll()
+                    _authState.value = AuthState.Idle
+                },
+                onSuccess = onSuccess,
+                onRequiresRecentLogin = onRequiresRecentLogin,
+                onError = onError
+            )
         }
     }
 
@@ -470,5 +464,33 @@ class AuthViewModel(
 
     private fun isValidEmail(email: String): Boolean {
         return android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
+    }
+}
+
+internal suspend fun executeDeleteAccount(
+    deleteCurrentUser: suspend () -> Result<Unit>,
+    onStopSync: () -> Unit,
+    deletePushToken: suspend () -> Unit,
+    clearLocalSession: () -> Unit,
+    onSuccess: () -> Unit,
+    onRequiresRecentLogin: () -> Unit,
+    onError: (UiText) -> Unit
+) {
+    val result = deleteCurrentUser()
+    result.onSuccess {
+        onStopSync()
+        deletePushToken()
+        clearLocalSession()
+        onSuccess()
+    }.onFailure { error ->
+        val message = error.message.orEmpty()
+        val isRecentLoginRequired = error is com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException ||
+            message.contains("RECENT_LOGIN", ignoreCase = true) ||
+            message.contains("requires-recent-login", ignoreCase = true)
+        if (isRecentLoginRequired) {
+            onRequiresRecentLogin()
+        } else {
+            onError(appErrorFromException((error as? Exception) ?: Exception(error.message)).toUiText())
+        }
     }
 }

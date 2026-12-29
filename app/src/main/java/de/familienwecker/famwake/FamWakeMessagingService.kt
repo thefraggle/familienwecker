@@ -85,25 +85,33 @@ class FamWakeMessagingService : FirebaseMessagingService() {
         }
 
         /**
-         * Suspending-Variante: Wartet bis max. 3s auf die Firestore-Token-Löschung,
-         * damit auth.signOut() nicht vorher die Berechtigung entzieht.
+         * Suspending-Variante: Wartet bis max. 3s auf die Firestore-Token-Löschung
+         * (sofern noch eine Session aktiv ist) und invalidiert anschließend immer den lokalen Token.
          */
         suspend fun deleteTokenOnLogoutAsync() {
-            val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+            val uid = FirebaseAuth.getInstance().currentUser?.uid
             kotlinx.coroutines.withTimeoutOrNull(3000L) {
+                if (uid != null) {
+                    try {
+                        val token = FirebaseMessaging.getInstance().token.await()
+                        val docId = sha256(token)
+                        FirebaseFirestore.getInstance()
+                            .collection("users").document(uid)
+                            .collection("fcmTokens").document(docId)
+                            .delete()
+                            .await()
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        if (BuildConfig.DEBUG) Log.w(TAG, "deleteTokenOnLogoutAsync Firestore delete failed: ${e.message}")
+                    }
+                }
                 try {
-                    val token = FirebaseMessaging.getInstance().token.await()
-                    val docId = sha256(token)
-                    FirebaseFirestore.getInstance()
-                        .collection("users").document(uid)
-                        .collection("fcmTokens").document(docId)
-                        .delete()
-                        .await()
                     FirebaseMessaging.getInstance().deleteToken().await()
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    if (BuildConfig.DEBUG) Log.w(TAG, "deleteTokenOnLogoutAsync fehlgeschlagen: ${e.message}")
+                    if (BuildConfig.DEBUG) Log.w(TAG, "deleteTokenOnLogoutAsync local deleteToken failed: ${e.message}")
                 }
             }
         }

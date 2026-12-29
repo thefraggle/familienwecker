@@ -132,4 +132,16 @@ final class FamilyModelsTests: XCTestCase {
         XCTAssertEqual(key, "wake_window")
         XCTAssertNil(TooltipGate.activeKey(tooltipsEnabled: false, candidates: [("wake_window", false)]))
     }
+
+    func testIsDayProfileActive_distinguishesNilFromMissingKey() {
+        let nilProfilesMember = FamilyMember(id: "m1", name: "Legacy", dayProfiles: nil)
+        XCTAssertTrue(nilProfilesMember.isDayProfileActive(isoDow: 6))
+
+        let sparseMember = FamilyMember(id: "m2", name: "Sparse", dayProfiles: [1: DayProfile(isActive: true)])
+        XCTAssertTrue(sparseMember.isDayProfileActive(isoDow: 1))
+        XCTAssertFalse(sparseMember.isDayProfileActive(isoDow: 6))
+
+        let emptyMember = FamilyMember(id: "m3", name: "Empty", dayProfiles: [:])
+        XCTAssertFalse(emptyMember.isDayProfileActive(isoDow: 1))
+    }
 }

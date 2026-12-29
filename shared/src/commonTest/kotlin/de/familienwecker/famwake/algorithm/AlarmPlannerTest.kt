@@ -390,4 +390,86 @@ class AlarmPlannerTest {
         assertTrue(!decision.isSnooze)
         assertTrue(decision.isImmediateMissed)
     }
+
+    @Test
+    fun planSchedules_sparseDayProfilesMissingWeekendKeys_skipsToMonday() {
+        // 2026-09-12 = Samstag (6). dayProfiles enthält nur Montag (1) -> Sa & So fehlen und gelten als pausiert.
+        val sparseMember = FamilyMember(
+            id = "m1",
+            name = "Mama",
+            earliestWakeUp = LocalTime(6, 30),
+            latestWakeUp = LocalTime(7, 30),
+            bathroomDurationMinutes = 20,
+            wantsBreakfast = false,
+            leaveHomeTime = LocalTime(8, 0),
+            dayProfiles = mapOf(
+                1 to DayProfile(
+                    isActive = true,
+                    earliestWakeUp = LocalTime(6, 30),
+                    latestWakeUp = LocalTime(7, 30),
+                    bathroomDurationMinutes = 20,
+                    wantsBreakfast = false,
+                    leaveHomeTime = LocalTime(8, 0)
+                )
+            )
+        )
+        val now = LocalDateTime(2026, 9, 12, 6, 0)
+
+        val result = AlarmPlanner.planSchedules(
+            members = listOf(sparseMember),
+            myMemberId = "m1",
+            selectedDate = null,
+            globalBufferMinutes = 0,
+            vacationUntil = null,
+            isAwakeToday = false,
+            now = now,
+            timeZone = tz
+        )
+
+        assertEquals(LocalDate(2026, 9, 14), result.deviceSchedule.targetDate)
+        assertTrue(result.deviceSchedule.memberSchedules.any { it.member.id == "m1" })
+    }
+
+    @Test
+    fun decideAlarmAction_sparseDayProfilesMissingTargetDay_cancelsDayInactive() {
+        // Ziel-Datum ist Samstag (6), fehlt im gesetzten dayProfiles-Dictionary -> DAY_INACTIVE
+        val sparseMember = FamilyMember(
+            id = "m1",
+            name = "Mama",
+            earliestWakeUp = LocalTime(6, 30),
+            latestWakeUp = LocalTime(7, 30),
+            bathroomDurationMinutes = 20,
+            wantsBreakfast = false,
+            leaveHomeTime = LocalTime(8, 0),
+            dayProfiles = mapOf(1 to DayProfile(isActive = true))
+        )
+        val targetDate = LocalDate(2026, 9, 12)
+        val schedule = de.familienwecker.famwake.model.FamilySchedule(
+            memberSchedules = listOf(
+                de.familienwecker.famwake.model.ScheduleResult(
+                    member = sparseMember,
+                    wakeUpTime = LocalTime(7, 0),
+                    bathroomStartTime = LocalTime(7, 0),
+                    bathroomEndTime = LocalTime(7, 20)
+                )
+            ),
+            breakfastTime = null,
+            isValid = true,
+            scheduleMessage = de.familienwecker.famwake.model.ScheduleMessage.OptimalPlan,
+            targetDate = targetDate
+        )
+
+        val decision = AlarmPlanner.decideAlarmAction(
+            schedule = schedule,
+            myMemberId = "m1",
+            isAwakeToday = false,
+            vacationUntil = null,
+            snoozeUntil = null,
+            now = LocalDateTime(2026, 9, 12, 6, 0),
+            timeZone = tz
+        )
+
+        val cancel = assertIs<AlarmDecision.CancelAll>(decision)
+        assertEquals(AlarmCancelReason.DAY_INACTIVE, cancel.reason)
+    }
 }

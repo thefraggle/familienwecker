@@ -107,6 +107,22 @@ class NextAlarmCalculatorTest {
     }
 
     @Test
+    fun calculateNextWakeUpForDate_missingKeyInDayProfiles_returnsNull() {
+        // Mittwoch (3) fehlt im gesetzten dayProfiles-Dictionary (nur Montag = 1 vorhanden) -> pausiert
+        val targetDate = LocalDate(2026, 11, 4)
+        val monProfile = DayProfile(isActive = true)
+        val member = testMember(dayProfiles = mapOf(1 to monProfile))
+
+        val wakeUp = NextAlarmCalculator.calculateNextWakeUpForDate(
+            members = listOf(member),
+            targetMemberId = "m1",
+            targetDate = targetDate
+        )
+
+        assertNull(wakeUp)
+    }
+
+    @Test
     fun resolveEffectiveMember_withoutDayProfiles_appliesSnoozeForTodayAndClearsForTomorrow() {
         val now = kotlinx.datetime.Clock.System.now()
             .let { kotlinx.datetime.Instant.fromEpochMilliseconds(it.toEpochMilliseconds()) }
