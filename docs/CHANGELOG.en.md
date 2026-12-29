@@ -2,6 +2,10 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.12 – 2026-12-29
+• More Reliable Weekday Scheduling: Off-days without a dedicated weekday entry are now treated consistently as paused across iOS and Android so your next active wake-up day is always scheduled ahead.
+• Safer Account Deletion Flow: Live family sync and push notifications stay active without interruption if an account deletion attempt fails or requires a recent sign-in.
+
 ## 2.3.11 – 2026-12-26
 • Cleaner Design & Settings: Unified spacing, clearer profile, language, and vacation pickers, plus direct in-app account deletion.
 • Faster Setup: New profiles start with active weekdays (Mon–Fri), member cards show active days & wake times, and time selection includes a clock dial.

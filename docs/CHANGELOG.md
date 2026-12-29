@@ -2,6 +2,10 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.12 – 2026-12-29
+• Zuverlässigere Wochentags-Planung: Freie Zwischentage ohne eigenes Tagesprofil werden auf iOS und Android einheitlich als pausiert erkannt, sodass der nächste aktive Wecktag zuverlässig im Voraus geplant wird.
+• Sicherere Kontoverwaltung: Schlägt eine Kontolöschung fehl oder erfordert eine erneute Anmeldung, bleiben Familiensynchronisation und Push-Benachrichtigungen unterbrechungsfrei aktiv.
+
 ## 2.3.11 – 2026-12-26
 • Aufgeräumtes Design & Einstellungen: Einheitliche Abstände, klarere Profil-, Sprach- und Urlaubsauswahl sowie direkte Kontolöschung in der App.
 • Schnellerer Einstieg: Neue Mitglieder starten mit aktiven Werktagen (Mo–Fr), Karten zeigen aktive Tage & Weckzeiten und die Zeitwahl bietet ein Uhrenrad.
