@@ -79,7 +79,7 @@ screenshots.html
 **/fastlane/Fastfile.private
 **/fastlane/Deliverfile
 **/fastlane/Matchfile
-fastlane/README.md
+**/fastlane/README.md
 android/fastlane/metadata/android/*/images/
 
 # Firebase Functions & Configs

@@ -20,14 +20,14 @@ body:
     id: app_version
     attributes:
       label: App Version
-      placeholder: e.g. 2.1.9
+      placeholder: e.g. 2.3.12
     validations:
       required: true
   - type: input
     id: device
     attributes:
       label: Device & OS Version
-      placeholder: e.g. Pixel 8 (Android 15) / iPhone 15 (iOS 18)
+      placeholder: e.g. Pixel 9 (Android 16) / iPhone 16 (iOS 26)
     validations:
       required: true
   - type: textarea

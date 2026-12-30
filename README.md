@@ -14,7 +14,7 @@ Stop the morning chaos! **FamWake** is the smart family alarm & bathroom schedul
 
 * **Smart Morning Schedule:** Intelligent scheduling coordinates bathroom slots, breakfast, and wake-up times for the whole family.
 * **In Sync & Real-Time:** Live status updates for everyone – no more bathroom queues and zero morning stress.
-* **No Account Required:** Start immediately without registration or use one-tap clipboard join, with instant weekday defaults (Mon–Fri) and one-tap schedule presets. Optional account (Google / Email) syncs seamlessly across multiple devices and includes direct in-app account deletion that preserves live sync and push delivery on re-authentication fallbacks.
+* **No Account Required:** Start immediately without registration or use one-tap clipboard join, with instant weekday defaults (Mon–Fri) and one-tap schedule presets. Optional account (Google, Apple, or Email) syncs seamlessly across multiple devices and includes direct in-app account deletion.
 * **Maximum Flexibility:** Weekday routines with 7-day lookahead, vacation/holiday mode, "Already awake" feature, 30s crescendo gentle alarm, evening routine check (20:30), Direct Boot / Lock Screen resilience, and 26 supported languages (including regional dialects).
 * **Accessible Native Design System:** Unified spacing, typography, and modal patterns across Android (Material 3) and iOS (SwiftUI) with WCAG AA contrast and full Reduced Motion support.
 * **Privacy-First & Ad-Free:** All core features are free without ads or subscriptions, strictly privacy-focused, with optional anonymous analytics (self-hosted Aptabase, no third-party or cross-app tracking).
@@ -77,7 +77,11 @@ For local builds, template files are provided and must be populated:
 #### iOS
 Open `ios/FamWake.xcodeproj` in Xcode or build via terminal:
 ```bash
-xcodebuild -project ios/FamWake.xcodeproj -scheme FamWake -destination "generic/platform=iOS Simulator" build
+# Build for iOS Simulator
+xcodebuild -project ios/FamWake.xcodeproj -scheme FamWake -destination "generic/platform=iOS Simulator" build CODE_SIGNING_ALLOWED=NO
+
+# Run iOS unit tests
+xcodebuild -project ios/FamWake.xcodeproj -scheme FamWake -destination "platform=iOS Simulator,name=iPhone 16" test CODE_SIGNING_ALLOWED=NO
 ```
 
 #### Firebase Backend
