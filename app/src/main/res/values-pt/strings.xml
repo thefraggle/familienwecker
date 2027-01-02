@@ -467,4 +467,13 @@
     <string name="error_no_app_found">Nenhum aplicativo adequado encontrado para abrir este link.</string>
     <string name="a11y_schedule_position">%1$s, posição %2$d de %3$d</string>
     <string name="minutes_suffix">%1$d min</string>
+
+    <string name="setup_import_title">Plano da calculadora web</string>
+    <string name="setup_import_desc">%1$d pessoas · %2$d min de margem</string>
+    <string name="setup_import_pick_profile">Qual perfil é o teu?</string>
+    <string name="setup_import_pick_none">Nenhum (escolher depois)</string>
+    <string name="setup_import_confirm_button">Importar plano</string>
+    <string name="setup_import_dismiss_button">Descartar</string>
+    <string name="setup_import_paste_hint">Colar plano da calculadora web</string>
+    <string name="setup_default_family_name">Família</string>
 </resources>

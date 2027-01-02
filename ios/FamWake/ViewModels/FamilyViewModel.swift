@@ -36,6 +36,7 @@ class FamilyViewModel: ObservableObject {
     @Published var isJoiningFamily: Bool = false
     @Published var errorMessage: String? = nil
     @Published var pendingJoinCode: String? = nil
+    @Published var pendingPlanImport: ImportedPlan? = nil
     @Published var snoozeUntil: Date? = nil
     @Published var snoozeCount: Int = SnoozeController.shared.snoozeCount
     @Published var alarmSoundUri: String? = UserDefaults.standard.string(forKey: "alarm_sound_uri")
@@ -1150,6 +1151,93 @@ class FamilyViewModel: ObservableObject {
     }
 
     func clearPendingJoinCode() { pendingJoinCode = nil }
+
+    func clearPendingPlanImport() { pendingPlanImport = nil }
+
+    func importWebPlan(familyName: String, plan: ImportedPlan, claimIndex: Int?, completion: @escaping (Bool) -> Void) {
+        let cleanName = familyName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else {
+            errorMessage = L.errorGeneric
+            completion(false)
+            return
+        }
+        errorMessage = nil
+        isSyncing = true
+
+        Task {
+            let offlineNow = await MainActor.run { self.isOffline }
+            var targetFamilyId = UUID().uuidString
+            var targetJoinCode = ""
+
+            if !offlineNow {
+                do {
+                    let result = try await FamilyFirestoreService.shared.createFamily(name: cleanName)
+                    targetFamilyId = result.familyId
+                    targetJoinCode = result.joinCode
+                } catch {
+                    await MainActor.run {
+                        self.errorMessage = FirebaseErrorMapper.mapOrNil(error)
+                        self.isSyncing = false
+                        completion(false)
+                    }
+                    return
+                }
+            }
+
+            let uid = Auth.auth().currentUser?.uid
+            let userName = Auth.auth().currentUser?.displayName ?? L.settingsFallbackUsername
+            let deviceId = UserDefaults.standard.string(forKey: "device_id") ?? UUID().uuidString
+            if UserDefaults.standard.string(forKey: "device_id") == nil {
+                UserDefaults.standard.set(deviceId, forKey: "device_id")
+            }
+
+            let baseMembers = plan.toFamilyMembers()
+            let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+            var finalMembers: [FamilyMember] = []
+            for (idx, var member) in baseMembers.enumerated() {
+                member.createdAt = nowMs + Int64(idx)
+                member.lastUpdatedAt = nowMs + Int64(idx)
+                if claimIndex == idx, let uid = uid {
+                    member.claimedByUserId = uid
+                    member.claimedByUserName = userName
+                    member.claimedByDeviceId = deviceId
+                    member.deviceAlarmEnabled = true
+                }
+                finalMembers.append(member)
+            }
+
+            if !offlineNow {
+                if plan.globalBufferMinutes > 0 {
+                    try? await FamilyFirestoreService.shared.setGlobalBufferMinutes(familyId: targetFamilyId, minutes: plan.globalBufferMinutes)
+                }
+                for member in finalMembers {
+                    try? await FamilyFirestoreService.shared.addOrUpdateMember(familyId: targetFamilyId, member: member, isNewMember: true)
+                }
+            }
+
+            await MainActor.run {
+                saveFamilyLocally(id: targetFamilyId, name: cleanName, code: targetJoinCode)
+                isLocalOnlyFamily = offlineNow
+                globalBufferMinutes = plan.globalBufferMinutes
+                UserDefaults.standard.set(plan.globalBufferMinutes, forKey: "global_buffer_minutes")
+                members = finalMembers
+                LocalMemberStore.shared.save(members: finalMembers, familyId: targetFamilyId)
+                if let claimIdx = claimIndex, claimIdx >= 0, claimIdx < finalMembers.count {
+                    let claimed = finalMembers[claimIdx]
+                    myMemberId = claimed.id
+                    UserDefaults.standard.set(claimed.id, forKey: "my_member_id")
+                }
+                pendingPlanImport = nil
+                recalculateSchedule()
+                if !offlineNow {
+                    listenToFamily(id: targetFamilyId)
+                }
+                Aptabase.shared.trackEvent("web_plan_imported", with: ["members": finalMembers.count, "offline": offlineNow])
+                isSyncing = false
+                completion(true)
+            }
+        }
+    }
 
     // MARK: - Firestore Listener
     func stopSyncJobs() {

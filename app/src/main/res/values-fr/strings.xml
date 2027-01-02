@@ -468,4 +468,13 @@
     <string name="error_no_app_found">Aucune application compatible trouvée pour ouvrir ce lien.</string>
     <string name="a11y_schedule_position">%1$s, position %2$d sur %3$d</string>
     <string name="minutes_suffix">%1$d min</string>
+
+    <string name="setup_import_title">Planning du calculateur web</string>
+    <string name="setup_import_desc">%1$d personnes · %2$d min de battement</string>
+    <string name="setup_import_pick_profile">Quel profil est le vôtre ?</string>
+    <string name="setup_import_pick_none">Aucun (choisir plus tard)</string>
+    <string name="setup_import_confirm_button">Importer le planning</string>
+    <string name="setup_import_dismiss_button">Ignorer</string>
+    <string name="setup_import_paste_hint">Coller le planning du web</string>
+    <string name="setup_default_family_name">Famille</string>
 </resources>

@@ -473,4 +473,13 @@
     <string name="error_no_app_found">Не знайдено відповідного додатка для відкриття цього посилання.</string>
     <string name="a11y_schedule_position">%1$s, позиція %2$d з %3$d</string>
     <string name="minutes_suffix">%1$d хв</string>
+
+    <string name="setup_import_title">План із вебкалькулятора</string>
+    <string name="setup_import_desc">%1$d осіб · буфер %2$d хв</string>
+    <string name="setup_import_pick_profile">Який профіль ваш?</string>
+    <string name="setup_import_pick_none">Жоден (обрати пізніше)</string>
+    <string name="setup_import_confirm_button">Імпортувати план</string>
+    <string name="setup_import_dismiss_button">Відхилити</string>
+    <string name="setup_import_paste_hint">Вставити план із вебкалькулятора</string>
+    <string name="setup_default_family_name">Сімʼя</string>
 </resources>

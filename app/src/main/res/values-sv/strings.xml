@@ -468,4 +468,13 @@
     <string name="error_no_app_found">Ingen lämplig app hittades för att öppna denna länk.</string>
     <string name="a11y_schedule_position">%1$s, plats %2$d av %3$d</string>
     <string name="minutes_suffix">%1$d min</string>
+
+    <string name="setup_import_title">Plan från webbkalkylatorn</string>
+    <string name="setup_import_desc">%1$d personer · %2$d min. buffert</string>
+    <string name="setup_import_pick_profile">Vilken profil är din?</string>
+    <string name="setup_import_pick_none">Ingen (välj senare)</string>
+    <string name="setup_import_confirm_button">Importera plan</string>
+    <string name="setup_import_dismiss_button">Avfärda</string>
+    <string name="setup_import_paste_hint">Klistra in plan från webbkalkylatorn</string>
+    <string name="setup_default_family_name">Familj</string>
 </resources>

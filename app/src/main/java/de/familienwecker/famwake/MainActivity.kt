@@ -134,6 +134,12 @@ class MainActivity : AppCompatActivity() {
                     val sanitized = code.filter { it.isLetterOrDigit() }.uppercase().take(6)
                     familyViewModel.setPendingJoinCode(sanitized)
                 }
+            } else if (data.path?.startsWith("/import") == true) {
+                val payload = data.getQueryParameter("p")
+                val imported = de.familienwecker.famwake.model.PlanImportCodec.parse(payload)
+                if (imported != null) {
+                    familyViewModel.setPendingPlanImport(imported)
+                }
             } else if (data.path?.contains("/verify-email") == true) {
                 val oobCode = data.getQueryParameter("oobCode")
                 if (!oobCode.isNullOrBlank()) {

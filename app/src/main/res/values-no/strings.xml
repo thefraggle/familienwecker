@@ -469,4 +469,13 @@
     <string name="error_no_app_found">Ingen passende app funnet for å åpne denne lenken.</string>
     <string name="a11y_schedule_position">%1$s, plass %2$d av %3$d</string>
     <string name="minutes_suffix">%1$d min</string>
+
+    <string name="setup_import_title">Plan fra nettkalkulator</string>
+    <string name="setup_import_desc">%1$d personer · %2$d min. buffer</string>
+    <string name="setup_import_pick_profile">Hvilken profil er din?</string>
+    <string name="setup_import_pick_none">Ingen (velg senere)</string>
+    <string name="setup_import_confirm_button">Importer plan</string>
+    <string name="setup_import_dismiss_button">Forkast</string>
+    <string name="setup_import_paste_hint">Lim inn plan fra nettkalkulator</string>
+    <string name="setup_default_family_name">Familie</string>
 </resources>

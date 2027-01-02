@@ -480,5 +480,14 @@
     <string name="error_no_app_found">Keine passende App zum Öffnen dieses Links gefunden.</string>
     <string name="a11y_schedule_position">%1$s, Position %2$d von %3$d</string>
     <string name="minutes_suffix">%1$d Min.</string>
+
+    <string name="setup_import_title">Morgenplan aus Web-Rechner</string>
+    <string name="setup_import_desc">%1$d Personen · %2$d Min. Übergabe-Puffer</string>
+    <string name="setup_import_pick_profile">Welches Profil bist du?</string>
+    <string name="setup_import_pick_none">Keines (später wählen)</string>
+    <string name="setup_import_confirm_button">Plan übernehmen</string>
+    <string name="setup_import_dismiss_button">Verwerfen</string>
+    <string name="setup_import_paste_hint">Plan aus Web-Rechner einfügen</string>
+    <string name="setup_default_family_name">Familie</string>
 </resources>
 

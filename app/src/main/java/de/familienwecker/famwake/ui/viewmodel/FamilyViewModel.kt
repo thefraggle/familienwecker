@@ -316,6 +316,9 @@ class FamilyViewModel(
     internal val _pendingJoinCode = MutableStateFlow<String?>(null)
     val pendingJoinCode: StateFlow<String?> = _pendingJoinCode.asStateFlow()
 
+    internal val _pendingPlanImport = MutableStateFlow<de.familienwecker.famwake.model.ImportedPlan?>(null)
+    val pendingPlanImport: StateFlow<de.familienwecker.famwake.model.ImportedPlan?> = _pendingPlanImport.asStateFlow()
+
     internal val _isJoiningFamily = MutableStateFlow(false)
     val isJoiningFamily: StateFlow<Boolean> = _isJoiningFamily.asStateFlow()
 

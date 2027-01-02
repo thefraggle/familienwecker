@@ -131,6 +131,121 @@ fun FamilyViewModel.clearPendingJoinCode() {
     _errorMessage.value = null
 }
 
+fun FamilyViewModel.setPendingPlanImport(plan: de.familienwecker.famwake.model.ImportedPlan?) {
+    _pendingPlanImport.value = plan
+}
+
+fun FamilyViewModel.clearPendingPlanImport() {
+    _pendingPlanImport.value = null
+}
+
+fun FamilyViewModel.importWebPlan(
+    familyName: String,
+    plan: de.familienwecker.famwake.model.ImportedPlan,
+    claimIndex: Int?,
+    onComplete: (Boolean) -> Unit
+) {
+    _errorMessage.value = null
+    val uid = auth.currentUser?.uid
+    if (uid == null) {
+        _errorMessage.value = UiText.StringResource(R.string.error_not_logged_in)
+        onComplete(false)
+        return
+    }
+    val cleanName = familyName.trim()
+    if (cleanName.isEmpty()) {
+        _errorMessage.value = UiText.StringResource(R.string.error_create_family, "")
+        onComplete(false)
+        return
+    }
+
+    scope.launch {
+        try {
+            val isOfflineNow = isOffline.value
+            val targetFamilyId: String
+            if (isOfflineNow) {
+                targetFamilyId = java.util.UUID.randomUUID().toString()
+                appSettings.setFamilyId(targetFamilyId)
+                appSettings.setFamilyName(cleanName)
+                appSettings.setJoinCode(null)
+                appSettings.setLocalOnlyFamily(true)
+            } else {
+                if (isSyncBlocked.value) {
+                    _errorMessage.value = UiText.StringResource(R.string.error_sync_blocked_device)
+                    onComplete(false)
+                    return@launch
+                }
+                val createRes = repository.createFamily(cleanName, uid)
+                val pair = createRes.getOrElse { error ->
+                    when (appErrorFromException(error)) {
+                        is AppError.CodeGenerationFailed -> _errorMessage.value = AppError.CodeGenerationFailed.toUiText()
+                        is AppError.TooManyRequests -> _errorMessage.value = UiText.StringResource(R.string.error_create_family_rate_limit)
+                        else -> _errorMessage.value = UiText.StringResource(R.string.error_create_family, error.localizedMessage ?: "")
+                    }
+                    onComplete(false)
+                    return@launch
+                }
+                targetFamilyId = pair.first
+                appSettings.setFamilyId(targetFamilyId)
+                appSettings.setJoinCode(pair.second)
+                appSettings.setFamilyName(cleanName)
+                appSettings.setLocalOnlyFamily(false)
+            }
+
+            val buf = plan.globalBufferMinutes.toLong()
+            _globalBufferMinutes.value = buf
+            appSettings.setGlobalBufferMinutes(buf)
+            de.familienwecker.famwake.alarm.AlarmBackupPrefs.saveGlobalBufferMinutes(getApplication(), buf)
+            if (!isOfflineNow) {
+                runCatching { repository.updateGlobalBufferMinutes(targetFamilyId, buf) }
+            }
+
+            val claimUserName = auth.currentUser?.displayName
+                ?: getApplication<android.app.Application>().getString(R.string.settings_fallback_username)
+            val baseMembers = plan.toFamilyMembers { java.util.UUID.randomUUID().toString() }
+            val nowMs = System.currentTimeMillis()
+            val finalMembers = baseMembers.mapIndexed { idx, member ->
+                if (claimIndex == idx) {
+                    member.copy(
+                        claimedByUserId = uid,
+                        claimedByUserName = claimUserName,
+                        claimedByDeviceId = appSettings.deviceId,
+                        deviceAlarmEnabled = true,
+                        createdAt = nowMs + idx,
+                        lastUpdatedAt = nowMs + idx
+                    )
+                } else {
+                    member.copy(createdAt = nowMs + idx, lastUpdatedAt = nowMs + idx)
+                }
+            }
+
+            memberRepository.cacheMembers(finalMembers)
+            if (!isOfflineNow) {
+                for (member in finalMembers) {
+                    repository.addOrUpdateMember(targetFamilyId, member)
+                }
+            }
+
+            if (claimIndex != null && claimIndex in finalMembers.indices) {
+                val claimed = finalMembers[claimIndex]
+                appSettings.setMyMemberId(claimed.id)
+                appSettings.setMyMemberName(claimed.name)
+            }
+            appSettings.setOnboardingCompleted(true)
+            _pendingPlanImport.value = null
+            _errorMessage.value = null
+            recalculateSchedule()
+            Aptabase.instance.trackEvent("web_plan_imported", mapOf("members" to finalMembers.size, "offline" to isOfflineNow))
+            onComplete(true)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _errorMessage.value = UiText.StringResource(R.string.error_create_family, e.localizedMessage ?: "")
+            onComplete(false)
+        }
+    }
+}
+
 fun FamilyViewModel.handlePendingJoin(onComplete: (Boolean) -> Unit) {
     val code = _pendingJoinCode.value ?: return
     if (code.equals(joinCode.value, ignoreCase = true)) {

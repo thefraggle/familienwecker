@@ -63,6 +63,42 @@ final class FamilyModelsTests: XCTestCase {
         XCTAssertTrue(changed)
     }
 
+    func testPlanImportVectors() throws {
+        let testFile = URL(fileURLWithPath: #filePath)
+        let repoRoot = testFile.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let vectorsURL = repoRoot.appendingPathComponent("test-vectors/plan_import_cases.json")
+        let data = try Data(contentsOf: vectorsURL)
+        let cases = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [[String: Any]])
+
+        for c in cases {
+            let name = try XCTUnwrap(c["name"] as? String)
+            let input = try XCTUnwrap(c["input"] as? String)
+            let clipboardOnly = try XCTUnwrap(c["clipboardOnly"] as? Bool)
+            let valid = try XCTUnwrap(c["valid"] as? Bool)
+
+            let parsed = clipboardOnly
+                ? PlanImportCodec.parseClipboardText(input)
+                : PlanImportCodec.parse(input)
+
+            if !valid {
+                XCTAssertNil(parsed, "Expected nil for invalid case \(name)")
+            } else {
+                let plan = try XCTUnwrap(parsed, "Expected plan for valid case \(name)")
+                let expected = try XCTUnwrap(c["expected"] as? [String: Any])
+                XCTAssertEqual(plan.globalBufferMinutes, expected["globalBufferMinutes"] as? Int, name)
+                XCTAssertEqual(plan.breakfastDurationMinutes, expected["breakfastDurationMinutes"] as? Int, name)
+                let expMembers = try XCTUnwrap(expected["members"] as? [[String: Any]])
+                XCTAssertEqual(plan.members.count, expMembers.count, name)
+                for (idx, em) in expMembers.enumerated() {
+                    let actual = plan.members[idx]
+                    XCTAssertEqual(actual.name, em["name"] as? String, "\(name)[\(idx)]")
+                    XCTAssertEqual(actual.bathroomDurationMinutes, em["bathroomDurationMinutes"] as? Int, "\(name)[\(idx)]")
+                    XCTAssertEqual(actual.wantsBreakfast, em["wantsBreakfast"] as? Bool, "\(name)[\(idx)]")
+                }
+            }
+        }
+    }
+
     private func shortDay(_ day: Int) -> String {
         switch day {
         case 1: return "Mo"

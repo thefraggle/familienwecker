@@ -468,4 +468,13 @@
     <string name="error_no_app_found">Tidak ada aplikasi yang cocok untuk membuka tautan ini.</string>
     <string name="a11y_schedule_position">%1$s, posisi %2$d dari %3$d</string>
     <string name="minutes_suffix">%1$d mnt</string>
+
+    <string name="setup_import_title">Rencana dari kalkulator web</string>
+    <string name="setup_import_desc">%1$d orang · jeda %2$d mnt</string>
+    <string name="setup_import_pick_profile">Profil mana milikmu?</string>
+    <string name="setup_import_pick_none">Tidak ada (pilih nanti)</string>
+    <string name="setup_import_confirm_button">Impor rencana</string>
+    <string name="setup_import_dismiss_button">Abaikan</string>
+    <string name="setup_import_paste_hint">Tempel rencana dari kalkulator web</string>
+    <string name="setup_default_family_name">Keluarga</string>
 </resources>

@@ -472,4 +472,13 @@
     <string name="error_no_app_found">このリンクを開くためのアプリが見つかりません。</string>
     <string name="a11y_schedule_position">%1$s、%3$d人中%2$d番目</string>
     <string name="minutes_suffix">%1$d分</string>
+
+    <string name="setup_import_title">Web計算機からのプラン</string>
+    <string name="setup_import_desc">%1$d人・余裕時間%2$d分</string>
+    <string name="setup_import_pick_profile">あなたのプロフィールは？</string>
+    <string name="setup_import_pick_none">なし（後で選択）</string>
+    <string name="setup_import_confirm_button">プランを取り込む</string>
+    <string name="setup_import_dismiss_button">破棄</string>
+    <string name="setup_import_paste_hint">Web計算機のプランを貼り付け</string>
+    <string name="setup_default_family_name">ファミリー</string>
 </resources>

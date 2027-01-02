@@ -468,4 +468,13 @@
     <string name="error_no_app_found">Не найдено приложение для открытия этой ссылки.</string>
     <string name="a11y_schedule_position">%1$s, позиция %2$d из %3$d</string>
     <string name="minutes_suffix">%1$d мин</string>
+
+    <string name="setup_import_title">План из веб-калькулятора</string>
+    <string name="setup_import_desc">%1$d чел. · буфер %2$d мин.</string>
+    <string name="setup_import_pick_profile">Какой профиль ваш?</string>
+    <string name="setup_import_pick_none">Никакой (выбрать позже)</string>
+    <string name="setup_import_confirm_button">Импортировать план</string>
+    <string name="setup_import_dismiss_button">Отклонить</string>
+    <string name="setup_import_paste_hint">Вставить план из веб-калькулятора</string>
+    <string name="setup_default_family_name">Семья</string>
 </resources>

@@ -168,7 +168,12 @@ struct AppRouter: View {
                     appState.route = .loading
                     await familyViewModel.restoreUserContextIfNeeded()
                 }
-                appState.route = familyViewModel.hasFamilyId ? .main : .familySetup
+                if !familyViewModel.hasFamilyId && familyViewModel.pendingPlanImport != nil {
+                    appState.markOnboardingDone()
+                    appState.route = .familySetup
+                } else {
+                    appState.route = familyViewModel.hasFamilyId ? .main : .familySetup
+                }
             }
         case .unauthenticated:
             // Nach Logout → zurück zum Onboarding-Welcome (wie Android)

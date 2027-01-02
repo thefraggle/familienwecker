@@ -12,6 +12,7 @@ struct FamilySetupView: View {
     @State private var joinCode = ""
     @State private var isLoading = false
     @State private var detectedClipboardCode: String? = nil
+    @State private var selectedClaimIndex: Int? = 0
 
     private var theme: FamWakeTheme { FamWakeTheme.current(for: colorScheme) }
 
@@ -47,6 +48,78 @@ struct FamilySetupView: View {
 
                             if isCreateMode {
                                 VStack(spacing: FamWakeSpacing.lg) {
+                                    if let activePlan = familyViewModel.pendingPlanImport {
+                                        VStack(alignment: .leading, spacing: 8) {
+                                            Text(L.setupImportTitle)
+                                                .font(.subheadline.bold())
+                                                .foregroundColor(theme.primary)
+                                            Text(L.setupImportDesc(activePlan.members.count, activePlan.globalBufferMinutes))
+                                                .font(.caption)
+                                                .foregroundColor(.secondary)
+
+                                            ForEach(Array(activePlan.members.enumerated()), id: \.offset) { _, m in
+                                                let h = m.leaveHomeTime.hour ?? 7
+                                                let min = m.leaveHomeTime.minute ?? 30
+                                                let timeStr = String(format: "%02d:%02d", h, min)
+                                                Text("• \(m.name) · \(timeStr) · \(m.bathroomDurationMinutes) min")
+                                                    .font(.caption)
+                                                    .foregroundColor(theme.onSurface)
+                                            }
+
+                                            Text(L.setupImportPickProfile)
+                                                .font(.caption.weight(.semibold))
+                                                .padding(.top, 4)
+
+                                            ScrollView(.horizontal, showsIndicators: false) {
+                                                HStack(spacing: 8) {
+                                                    ForEach(Array(activePlan.members.enumerated()), id: \.offset) { idx, m in
+                                                        Button(action: { selectedClaimIndex = idx }) {
+                                                            Text(m.name)
+                                                                .font(.caption.weight(.semibold))
+                                                                .padding(.horizontal, 12)
+                                                                .padding(.vertical, 6)
+                                                                .background(selectedClaimIndex == idx ? theme.primary : theme.surface)
+                                                                .foregroundColor(selectedClaimIndex == idx ? theme.onPrimary : theme.onSurface)
+                                                                .clipShape(Capsule())
+                                                        }
+                                                    }
+                                                    Button(action: { selectedClaimIndex = nil }) {
+                                                        Text(L.setupImportPickNone)
+                                                            .font(.caption.weight(.semibold))
+                                                            .padding(.horizontal, 12)
+                                                            .padding(.vertical, 6)
+                                                            .background(selectedClaimIndex == nil ? theme.primary : theme.surface)
+                                                            .foregroundColor(selectedClaimIndex == nil ? theme.onPrimary : theme.onSurface)
+                                                            .clipShape(Capsule())
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        .padding(14)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .background(theme.primaryContainer.opacity(0.45))
+                                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    } else if #available(iOS 16.0, *), UIPasteboard.general.hasStrings {
+                                        HStack {
+                                            Text(L.setupImportPasteHint)
+                                                .font(.caption)
+                                                .foregroundColor(.secondary)
+                                            Spacer()
+                                            PasteButton(payloadType: String.self) { strings in
+                                                guard let first = strings.first,
+                                                      let imported = PlanImportCodec.parseClipboardText(first) else { return }
+                                                familyViewModel.pendingPlanImport = imported
+                                                selectedClaimIndex = 0
+                                                if familyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                                    familyName = L.setupDefaultFamilyName
+                                                }
+                                            }
+                                            .buttonBorderShape(.roundedRectangle(radius: 10))
+                                            .labelStyle(.iconOnly)
+                                            .tint(theme.primary)
+                                        }
+                                    }
+
                                     FamWakeTextField(
                                         label: L.setupFamilyName,
                                         text: $familyName,
@@ -57,9 +130,16 @@ struct FamilySetupView: View {
 
                                     Button(action: {
                                         isLoading = true
-                                        familyViewModel.createFamily(familyName) { success in
-                                            isLoading = false
-                                            if success { appState.route = .main }
+                                        if let activePlan = familyViewModel.pendingPlanImport {
+                                            familyViewModel.importWebPlan(familyName: familyName, plan: activePlan, claimIndex: selectedClaimIndex) { success in
+                                                isLoading = false
+                                                if success { appState.route = .main }
+                                            }
+                                        } else {
+                                            familyViewModel.createFamily(familyName) { success in
+                                                isLoading = false
+                                                if success { appState.route = .main }
+                                            }
                                         }
                                     }) {
                                         Group {
@@ -67,7 +147,7 @@ struct FamilySetupView: View {
                                                 ProgressView()
                                                     .tint(theme.onPrimary)
                                             } else {
-                                                Text(L.setupCreateButton)
+                                                Text(familyViewModel.pendingPlanImport != nil ? L.setupImportConfirmButton : L.setupCreateButton)
                                                     .font(.headline)
                                             }
                                         }
@@ -81,6 +161,15 @@ struct FamilySetupView: View {
                                     .disabled(familyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isLoading)
                                     .opacity((familyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isLoading) ? 0.5 : 1.0)
                                     .accessibilityLabel(L.s("accessibility_create_family"))
+
+                                    if familyViewModel.pendingPlanImport != nil {
+                                        Button(L.setupImportDismissButton) {
+                                            familyViewModel.clearPendingPlanImport()
+                                        }
+                                        .font(.subheadline)
+                                        .foregroundColor(theme.primary)
+                                        .disabled(isLoading)
+                                    }
 
                                     if familyViewModel.isOffline {
                                         Text(L.offlineFamilyCreated)
@@ -226,8 +315,23 @@ struct FamilySetupView: View {
                 if success { appState.route = .main }
             }
         }
+        .onChange(of: familyViewModel.pendingPlanImport) { _, newPlan in
+            if newPlan != nil {
+                isCreateMode = true
+                selectedClaimIndex = 0
+                if familyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    familyName = L.setupDefaultFamilyName
+                }
+            }
+        }
         .onAppear {
-            if let pending = familyViewModel.pendingJoinCode, !pending.isEmpty, joinCode.isEmpty {
+            if familyViewModel.pendingPlanImport != nil {
+                isCreateMode = true
+                selectedClaimIndex = 0
+                if familyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    familyName = L.setupDefaultFamilyName
+                }
+            } else if let pending = familyViewModel.pendingJoinCode, !pending.isEmpty, joinCode.isEmpty {
                 joinCode = pending
                 isCreateMode = false
             }

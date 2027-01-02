@@ -1,0 +1,148 @@
+[
+  {
+    "name": "valid_family_4_raw_b64",
+    "input": "eyJ2IjoxLCJidWYiOjUsImJmIjoyNSwibSI6W1siTWFtYSIsIjA3OjUwIiwxNSwxXSxbIlBhcGEiLCIwODowMCIsMjAsMV0sWyJMZW8iLCIwNzo0NSIsMTAsMF0sWyJNaWEiLCIwODoxNSIsMTUsMV1dfQ",
+    "clipboardOnly": false,
+    "valid": true,
+    "expected": {
+      "globalBufferMinutes": 5,
+      "breakfastDurationMinutes": 25,
+      "members": [
+        {
+          "name": "Mama",
+          "leaveHomeTime": "07:50",
+          "bathroomDurationMinutes": 15,
+          "wantsBreakfast": true,
+          "latestWakeUp": "07:10",
+          "earliestWakeUp": "05:40"
+        },
+        {
+          "name": "Papa",
+          "leaveHomeTime": "08:00",
+          "bathroomDurationMinutes": 20,
+          "wantsBreakfast": true,
+          "latestWakeUp": "07:15",
+          "earliestWakeUp": "05:45"
+        },
+        {
+          "name": "Leo",
+          "leaveHomeTime": "07:45",
+          "bathroomDurationMinutes": 10,
+          "wantsBreakfast": false,
+          "latestWakeUp": "07:35",
+          "earliestWakeUp": "06:05"
+        },
+        {
+          "name": "Mia",
+          "leaveHomeTime": "08:15",
+          "bathroomDurationMinutes": 15,
+          "wantsBreakfast": true,
+          "latestWakeUp": "07:35",
+          "earliestWakeUp": "06:05"
+        }
+      ]
+    }
+  },
+  {
+    "name": "valid_clipboard_prefix_utf8_emoji_cjk",
+    "input": "  FWPLAN1:eyJ2IjoxLCJidWYiOjEwLCJiZiI6MzAsIm0iOltbIiAg55Sw5LitIPCfjJ4gICIsIjA3OjMwIiwxNSwxXSxbIkx1a2FzIiwiMDg6MDAiLDAsMF1dfQ\n",
+    "clipboardOnly": true,
+    "valid": true,
+    "expected": {
+      "globalBufferMinutes": 10,
+      "breakfastDurationMinutes": 30,
+      "members": [
+        {
+          "name": "田中 🌞",
+          "leaveHomeTime": "07:30",
+          "bathroomDurationMinutes": 15,
+          "wantsBreakfast": true,
+          "latestWakeUp": "06:45",
+          "earliestWakeUp": "05:15"
+        },
+        {
+          "name": "Lukas",
+          "leaveHomeTime": "08:00",
+          "bathroomDurationMinutes": 0,
+          "wantsBreakfast": false,
+          "latestWakeUp": "08:00",
+          "earliestWakeUp": "06:30"
+        }
+      ]
+    }
+  },
+  {
+    "name": "valid_universal_link_midnight_wrap",
+    "input": "https://familienwecker.de/import?p=eyJ2IjoxLCJidWYiOjAsImJmIjoxNSwibSI6W1siTmFjaHQiLCIwMDozMCIsMjAsMV1dfQ&lang=de",
+    "clipboardOnly": true,
+    "valid": true,
+    "expected": {
+      "globalBufferMinutes": 0,
+      "breakfastDurationMinutes": 15,
+      "members": [
+        {
+          "name": "Nacht",
+          "leaveHomeTime": "00:30",
+          "bathroomDurationMinutes": 20,
+          "wantsBreakfast": true,
+          "latestWakeUp": "23:55",
+          "earliestWakeUp": "22:25"
+        }
+      ]
+    }
+  },
+  {
+    "name": "invalid_plain_text_for_clipboard",
+    "input": "eyJ2IjoxLCJidWYiOjUsImJmIjoyNSwibSI6W1siTWFtYSIsIjA3OjUwIiwxNSwxXV19",
+    "clipboardOnly": true,
+    "valid": false
+  },
+  {
+    "name": "invalid_version_2",
+    "input": "FWPLAN1:eyJ2IjoyLCJidWYiOjUsImJmIjoyNSwibSI6W1siTWFtYSIsIjA3OjUwIiwxNSwxXV19",
+    "clipboardOnly": false,
+    "valid": false
+  },
+  {
+    "name": "invalid_too_many_members",
+    "input": "FWPLAN1:eyJ2IjoxLCJidWYiOjUsImJmIjoyNSwibSI6W1siUDAiLCIwNzozMCIsMTAsMF0sWyJQMSIsIjA3OjMwIiwxMCwwXSxbIlAyIiwiMDc6MzAiLDEwLDBdLFsiUDMiLCIwNzozMCIsMTAsMF0sWyJQNCIsIjA3OjMwIiwxMCwwXSxbIlA1IiwiMDc6MzAiLDEwLDBdLFsiUDYiLCIwNzozMCIsMTAsMF1dfQ",
+    "clipboardOnly": false,
+    "valid": false
+  },
+  {
+    "name": "invalid_empty_members",
+    "input": "FWPLAN1:eyJ2IjoxLCJidWYiOjUsImJmIjoyNSwibSI6W119",
+    "clipboardOnly": false,
+    "valid": false
+  },
+  {
+    "name": "invalid_buffer_value",
+    "input": "FWPLAN1:eyJ2IjoxLCJidWYiOjcsImJmIjoyNSwibSI6W1siTWFtYSIsIjA3OjUwIiwxNSwxXV19",
+    "clipboardOnly": false,
+    "valid": false
+  },
+  {
+    "name": "invalid_breakfast_out_of_range",
+    "input": "FWPLAN1:eyJ2IjoxLCJidWYiOjUsImJmIjo1MCwibSI6W1siTWFtYSIsIjA3OjUwIiwxNSwxXV19",
+    "clipboardOnly": false,
+    "valid": false
+  },
+  {
+    "name": "invalid_time_25_00",
+    "input": "FWPLAN1:eyJ2IjoxLCJidWYiOjUsImJmIjoyNSwibSI6W1siTWFtYSIsIjI1OjAwIiwxNSwxXV19",
+    "clipboardOnly": false,
+    "valid": false
+  },
+  {
+    "name": "invalid_name_too_long",
+    "input": "FWPLAN1:eyJ2IjoxLCJidWYiOjUsImJmIjoyNSwibSI6W1siQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIiwiMDc6NTAiLDE1LDFdXX0",
+    "clipboardOnly": false,
+    "valid": false
+  },
+  {
+    "name": "invalid_corrupt_base64",
+    "input": "FWPLAN1:!!!not-base64!!!",
+    "clipboardOnly": false,
+    "valid": false
+  }
+]

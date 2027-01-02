@@ -473,4 +473,13 @@
     <string name="error_no_app_found">Không tìm thấy ứng dụng phù hợp để mở liên kết này.</string>
     <string name="a11y_schedule_position">%1$s, vị trí %2$d trên %3$d</string>
     <string name="minutes_suffix">%1$d phút</string>
+
+    <string name="setup_import_title">Kế hoạch từ máy tính web</string>
+    <string name="setup_import_desc">%1$d người · đệm %2$d phút</string>
+    <string name="setup_import_pick_profile">Hồ sơ nào là của bạn?</string>
+    <string name="setup_import_pick_none">Chưa chọn (chọn sau)</string>
+    <string name="setup_import_confirm_button">Nhập kế hoạch</string>
+    <string name="setup_import_dismiss_button">Bỏ qua</string>
+    <string name="setup_import_paste_hint">Dán kế hoạch từ máy tính web</string>
+    <string name="setup_default_family_name">Gia đình</string>
 </resources>

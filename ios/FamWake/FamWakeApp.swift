@@ -337,7 +337,7 @@ struct FamWakeApp: App {
         UserDefaults.standard.set(true, forKey: "onboarding_completed")
         UserDefaults.standard.set(true, forKey: "is_local_only_family")
         UserDefaults.standard.set("MOCK_FAMILY_ID", forKey: "family_id")
-        UserDefaults.standard.set("FW-982-XYZ", forKey: "family_join_code")
+        UserDefaults.standard.set("K7M4P9", forKey: "family_join_code")
         UserDefaults.standard.set(false, forKey: "tooltips_enabled")
         
         // 2. Systemsprache aus Locale.preferredLanguages oder CLI-Args (-AppleLanguages) ermitteln
@@ -601,6 +601,12 @@ struct FamWakeApp: App {
             if !code.isEmpty && code != "join" {
                 let sanitized = String(code.filter { $0.isLetter || $0.isNumber }.uppercased().prefix(6))
                 familyViewModel.pendingJoinCode = sanitized
+            }
+        } else if path.hasPrefix("/import") {
+            if let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+               let p = components.queryItems?.first(where: { $0.name == "p" })?.value,
+               let imported = PlanImportCodec.parse(p) {
+                familyViewModel.pendingPlanImport = imported
             }
         } else if path.contains("/verify-email") {
             if let components = URLComponents(url: url, resolvingAgainstBaseURL: false),

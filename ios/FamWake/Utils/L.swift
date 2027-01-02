@@ -29,6 +29,16 @@ enum L {
     static var shiftNormal: String { s("shift_normal") }
     static var shiftOff: String { s("shift_off") }
 
+    // MARK: - Web Plan Import (#97)
+    static var setupImportTitle: String { s("setup_import_title") }
+    static func setupImportDesc(_ count: Int, _ buffer: Int) -> String { s("setup_import_desc", count, buffer) }
+    static var setupImportPickProfile: String { s("setup_import_pick_profile") }
+    static var setupImportPickNone: String { s("setup_import_pick_none") }
+    static var setupImportConfirmButton: String { s("setup_import_confirm_button") }
+    static var setupImportDismissButton: String { s("setup_import_dismiss_button") }
+    static var setupImportPasteHint: String { s("setup_import_paste_hint") }
+    static var setupDefaultFamilyName: String { s("setup_default_family_name") }
+
     // MARK: - Auth
     static var loginButton: String { s("login_button") }
     static var registerButton: String { s("register_button") }

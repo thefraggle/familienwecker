@@ -470,4 +470,13 @@
     <string name="error_no_app_found">इस लिंक को खोलने के लिए कोई उपयुक्त ऐप नहीं मिला।</string>
     <string name="a11y_schedule_position">%1$s, %3$d में से स्थान %2$d</string>
     <string name="minutes_suffix">%1$d मिनट</string>
+
+    <string name="setup_import_title">वेब कैलकुलेटर से प्लान</string>
+    <string name="setup_import_desc">%1$d लोग · %2$d मि. बफर</string>
+    <string name="setup_import_pick_profile">आपका प्रोफ़ाइल कौन-सा है?</string>
+    <string name="setup_import_pick_none">कोई नहीं (बाद में चुनें)</string>
+    <string name="setup_import_confirm_button">प्लान इम्पोर्ट करें</string>
+    <string name="setup_import_dismiss_button">खारिज करें</string>
+    <string name="setup_import_paste_hint">वेब कैलकुलेटर से प्लान पेस्ट करें</string>
+    <string name="setup_default_family_name">परिवार</string>
 </resources>

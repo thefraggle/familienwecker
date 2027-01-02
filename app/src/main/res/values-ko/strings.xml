@@ -468,4 +468,13 @@
     <string name="error_no_app_found">이 링크를 열 수 있는 앱이 없습니다.</string>
     <string name="a11y_schedule_position">%1$s, %3$d명 중 %2$d번째</string>
     <string name="minutes_suffix">%1$d분</string>
+
+    <string name="setup_import_title">웹 계산기에서 가져온 일정</string>
+    <string name="setup_import_desc">%1$d명 · 여유 %2$d분</string>
+    <string name="setup_import_pick_profile">내 프로필을 선택하세요</string>
+    <string name="setup_import_pick_none">없음 (나중에 선택)</string>
+    <string name="setup_import_confirm_button">일정 가져오기</string>
+    <string name="setup_import_dismiss_button">취소</string>
+    <string name="setup_import_paste_hint">웹 계산기 일정 붙여넣기</string>
+    <string name="setup_default_family_name">가족</string>
 </resources>

@@ -43,11 +43,12 @@ fun LoadingScreen(
     val isRestoring by authViewModel.isRestoringFamily.collectAsStateWithLifecycle()
     val familyId by familyViewModel.familyId.collectAsStateWithLifecycle()
     val pendingJoinCode by familyViewModel.pendingJoinCode.collectAsStateWithLifecycle()
+    val pendingPlanImport by familyViewModel.pendingPlanImport.collectAsStateWithLifecycle()
     val onboardingCompleted by familyViewModel.onboardingCompleted.collectAsStateWithLifecycle()
     // F6: Init-Fehler im LoadingScreen anzeigen statt still zu ignorieren
     val errorMessage by familyViewModel.errorMessage.collectAsStateWithLifecycle()
 
-    LaunchedEffect(authState, isRestoring, familyId, pendingJoinCode, onboardingCompleted) {
+    LaunchedEffect(authState, isRestoring, familyId, pendingJoinCode, pendingPlanImport, onboardingCompleted) {
         if (de.familienwecker.famwake.FamWakeApplication.isScreenshotMode) {
             onNavigateToMain()
             return@LaunchedEffect
@@ -84,6 +85,12 @@ fun LoadingScreen(
                     }
                     navigationTriggered = true
                     onNavigateToMain()
+                } else if (pendingPlanImport != null) {
+                    if (!onboardingCompleted) {
+                        familyViewModel.setOnboardingCompleted(true)
+                    }
+                    navigationTriggered = true
+                    onNavigateToSetup()
                 } else if (!onboardingCompleted) {
                     navigationTriggered = true
                     onNavigateToOnboarding()

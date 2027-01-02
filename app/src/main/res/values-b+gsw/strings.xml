@@ -468,4 +468,13 @@
     <string name="error_no_app_found">Kei passendi App zum Öffne vo däm Link gfunde.</string>
     <string name="a11y_schedule_position">%1$s, Position %2$d vo %3$d</string>
     <string name="minutes_suffix">%1$d Min.</string>
+
+    <string name="setup_import_title">Morgeplan us em Web-Rächner</string>
+    <string name="setup_import_desc">%1$d Persone · %2$d Min. Puffer</string>
+    <string name="setup_import_pick_profile">Welles Profil bisch du?</string>
+    <string name="setup_import_pick_none">Keis (spöter wähle)</string>
+    <string name="setup_import_confirm_button">Plan übernäh</string>
+    <string name="setup_import_dismiss_button">Verwärfe</string>
+    <string name="setup_import_paste_hint">Plan us em Web-Rächner iifüege</string>
+    <string name="setup_default_family_name">Familie</string>
 </resources>

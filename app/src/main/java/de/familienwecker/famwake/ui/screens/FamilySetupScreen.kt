@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -114,12 +116,45 @@ fun FamilySetupScreen(
         }
     }
 
+    val pendingJoinCode by viewModel.pendingJoinCode.collectAsStateWithLifecycle()
+    val pendingPlanImport by viewModel.pendingPlanImport.collectAsStateWithLifecycle()
+    val familyId by viewModel.familyId.collectAsStateWithLifecycle()
+    var selectedClaimIndex by remember(pendingPlanImport) { mutableStateOf<Int?>(if (pendingPlanImport != null) 0 else null) }
+    val defaultImportFamilyName = stringResource(R.string.setup_default_family_name)
+
+    fun readPlanFromClipboard(): de.familienwecker.famwake.model.ImportedPlan? {
+        return try {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            val clip = clipboard?.primaryClip
+            if (clip != null && clip.itemCount > 0) {
+                val item = clip.getItemAt(0)?.text?.toString()
+                de.familienwecker.famwake.model.PlanImportCodec.parseClipboardText(item)
+            } else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     LaunchedEffect(Unit) {
+        val detectedPlan = if (pendingPlanImport == null) readPlanFromClipboard() else null
+        if (detectedPlan != null) {
+            viewModel.setPendingPlanImport(detectedPlan)
+            isCreateMode = true
+            if (familyName.isBlank()) familyName = defaultImportFamilyName
+            return@LaunchedEffect
+        }
         val detected = readCodeFromClipboard()
         if (detected != null && joinCode.isEmpty()) {
             joinCode = detected
             isCreateMode = false
             isClipboardCodeDetected = true
+        }
+    }
+
+    LaunchedEffect(pendingPlanImport) {
+        if (pendingPlanImport != null) {
+            isCreateMode = true
+            if (familyName.isBlank()) familyName = defaultImportFamilyName
         }
     }
 
@@ -138,9 +173,6 @@ fun FamilySetupScreen(
             listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f), MaterialTheme.colorScheme.background)
         }
     )
-
-    val pendingJoinCode by viewModel.pendingJoinCode.collectAsStateWithLifecycle()
-    val familyId by viewModel.familyId.collectAsStateWithLifecycle()
 
     LaunchedEffect(pendingJoinCode, familyId) {
         val code = pendingJoinCode ?: return@LaunchedEffect
@@ -217,6 +249,67 @@ fun FamilySetupScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(FamWakeSpacing.lg)
                             ) {
+                                val activePlan = pendingPlanImport
+                                if (activePlan != null) {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.setup_import_title),
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.setup_import_desc,
+                                                    activePlan.members.size,
+                                                    activePlan.globalBufferMinutes
+                                                ),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            activePlan.members.forEach { m ->
+                                                val leaveStr = "${m.leaveHomeTime.hour.toString().padStart(2, '0')}:${m.leaveHomeTime.minute.toString().padStart(2, '0')}"
+                                                Text(
+                                                    text = "• ${m.name} · $leaveStr · ${m.bathroomDurationMinutes} min",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
+                                            Text(
+                                                text = stringResource(R.string.setup_import_pick_profile),
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                modifier = Modifier.padding(top = 4.dp)
+                                            )
+                                            Row(
+                                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                activePlan.members.forEachIndexed { idx, m ->
+                                                    FilterChip(
+                                                        selected = selectedClaimIndex == idx,
+                                                        onClick = { selectedClaimIndex = idx },
+                                                        label = { Text(m.name, maxLines = 1) }
+                                                    )
+                                                }
+                                                FilterChip(
+                                                    selected = selectedClaimIndex == null,
+                                                    onClick = { selectedClaimIndex = null },
+                                                    label = { Text(stringResource(R.string.setup_import_pick_none), maxLines = 1) }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
                                 OutlinedTextField(
                                     value = familyName,
                                     onValueChange = { familyName = it },
@@ -233,9 +326,16 @@ fun FamilySetupScreen(
                                 Button(
                                     onClick = {
                                         isLoading = true
-                                        viewModel.createFamily(familyName) { success ->
-                                            isLoading = false
-                                            if (success) onSetupComplete()
+                                        if (activePlan != null) {
+                                            viewModel.importWebPlan(familyName, activePlan, selectedClaimIndex) { success ->
+                                                isLoading = false
+                                                if (success) onSetupComplete()
+                                            }
+                                        } else {
+                                            viewModel.createFamily(familyName) { success ->
+                                                isLoading = false
+                                                if (success) onSetupComplete()
+                                            }
                                         }
                                     },
                                     colors = ButtonDefaults.buttonColors(
@@ -259,7 +359,22 @@ fun FamilySetupScreen(
                                             color = MaterialTheme.colorScheme.onPrimary
                                         )
                                     } else {
-                                        Text(stringResource(R.string.setup_create_button), style = MaterialTheme.typography.titleMedium)
+                                        Text(
+                                            stringResource(
+                                                if (activePlan != null) R.string.setup_import_confirm_button
+                                                else R.string.setup_create_button
+                                            ),
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                    }
+                                }
+                                if (activePlan != null) {
+                                    TextButton(
+                                        onClick = { viewModel.clearPendingPlanImport() },
+                                        enabled = !isLoading,
+                                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                                    ) {
+                                        Text(stringResource(R.string.setup_import_dismiss_button))
                                     }
                                 }
                             }

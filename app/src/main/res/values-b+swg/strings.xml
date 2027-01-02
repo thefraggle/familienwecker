@@ -467,4 +467,13 @@
     <string name="error_no_app_found">Koi bassende App zom Öffna vo dem Link gfonda.</string>
     <string name="a11y_schedule_position">%1$s, Platz %2$d vo %3$d</string>
     <string name="minutes_suffix">%1$d Min.</string>
+
+    <string name="setup_import_title">Morgaplä aus em Web-Rechner</string>
+    <string name="setup_import_desc">%1$d Persona · %2$d Min. Puffer</string>
+    <string name="setup_import_pick_profile">Welles Profil bisch du?</string>
+    <string name="setup_import_pick_none">Koins (später wähla)</string>
+    <string name="setup_import_confirm_button">Plä übernehma</string>
+    <string name="setup_import_dismiss_button">Verwerfa</string>
+    <string name="setup_import_paste_hint">Plä aus em Web-Rechner eifüga</string>
+    <string name="setup_default_family_name">Familie</string>
 </resources>

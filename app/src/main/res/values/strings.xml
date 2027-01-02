@@ -485,5 +485,14 @@
     <string name="settings_delete_account_message">Do you really want to permanently delete your account? All data will be removed.</string>
     <string name="a11y_schedule_position">%1$s, position %2$d of %3$d</string>
     <string name="minutes_suffix">%1$d min</string>
+
+    <string name="setup_import_title">Plan from web calculator</string>
+    <string name="setup_import_desc">%1$d people · %2$d min handoff buffer</string>
+    <string name="setup_import_pick_profile">Which profile is yours?</string>
+    <string name="setup_import_pick_none">None (choose later)</string>
+    <string name="setup_import_confirm_button">Import plan</string>
+    <string name="setup_import_dismiss_button">Dismiss</string>
+    <string name="setup_import_paste_hint">Paste plan from web calculator</string>
+    <string name="setup_default_family_name">Family</string>
 </resources>
 

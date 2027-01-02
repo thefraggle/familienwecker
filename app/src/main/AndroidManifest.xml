@@ -55,6 +55,8 @@
                 
                 <data android:scheme="https" android:host="familienwecker.de" android:pathPrefix="/join/" />
                 <data android:scheme="https" android:host="www.familienwecker.de" android:pathPrefix="/join/" />
+                <data android:scheme="https" android:host="familienwecker.de" android:pathPrefix="/import" />
+                <data android:scheme="https" android:host="www.familienwecker.de" android:pathPrefix="/import" />
                 <data android:scheme="https" android:host="familienwecker.de" android:pathPrefix="/auth/verify-email" />
                 <data android:scheme="https" android:host="www.familienwecker.de" android:pathPrefix="/auth/verify-email" />
                 <data android:scheme="https" android:host="familienwecker.de" android:pathPrefix="/verify-email" />

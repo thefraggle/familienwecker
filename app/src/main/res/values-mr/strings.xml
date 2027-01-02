@@ -468,4 +468,13 @@
     <string name="error_no_app_found">हा दुवा उघडण्यासाठी कोणतेही योग्य अ‍ॅप सापडले नाही.</string>
     <string name="a11y_schedule_position">%1$s, %3$d पैकी स्थान %2$d</string>
     <string name="minutes_suffix">%1$d मिनिटे</string>
+
+    <string name="setup_import_title">वेब कॅल्क्युलेटरमधील योजना</string>
+    <string name="setup_import_desc">%1$d जण · %2$d मि. बफर</string>
+    <string name="setup_import_pick_profile">तुमचे प्रोफाइल कोणते?</string>
+    <string name="setup_import_pick_none">कोणतेही नाही (नंतर निवडा)</string>
+    <string name="setup_import_confirm_button">योजना आयात करा</string>
+    <string name="setup_import_dismiss_button">रद्द करा</string>
+    <string name="setup_import_paste_hint">वेब कॅल्क्युलेटरमधून पेस्ट करा</string>
+    <string name="setup_default_family_name">कुटुंब</string>
 </resources>

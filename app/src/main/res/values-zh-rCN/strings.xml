@@ -468,4 +468,13 @@
     <string name="error_no_app_found">未找到可打开此链接的应用。</string>
     <string name="a11y_schedule_position">%1$s，第 %2$d 位（共 %3$d 位）</string>
     <string name="minutes_suffix">%1$d 分钟</string>
+
+    <string name="setup_import_title">来自网页计算器的计划</string>
+    <string name="setup_import_desc">%1$d人 · 缓冲%2$d分钟</string>
+    <string name="setup_import_pick_profile">哪个是你的资料？</string>
+    <string name="setup_import_pick_none">暂不选择</string>
+    <string name="setup_import_confirm_button">导入计划</string>
+    <string name="setup_import_dismiss_button">放弃</string>
+    <string name="setup_import_paste_hint">粘贴网页计算器计划</string>
+    <string name="setup_default_family_name">家庭</string>
 </resources>
