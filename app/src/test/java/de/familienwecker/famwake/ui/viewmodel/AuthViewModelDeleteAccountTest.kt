@@ -92,4 +92,11 @@ class AuthViewModelDeleteAccountTest {
             events
         )
     }
+
+    @Test
+    fun authViewModel_exposesPublicSingleArgApplicationConstructor() {
+        val ctor = AuthViewModel::class.java.getConstructor(android.app.Application::class.java)
+        assertTrue(java.lang.reflect.Modifier.isPublic(ctor.modifiers))
+        org.junit.Assert.assertNotNull(AuthViewModel.factory(android.app.Application()))
+    }
 }

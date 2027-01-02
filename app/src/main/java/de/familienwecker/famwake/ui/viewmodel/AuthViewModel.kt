@@ -35,7 +35,7 @@ import java.util.UUID
 
 import de.familienwecker.famwake.data.IFirebaseRepository
 
-class AuthViewModel(
+class AuthViewModel @JvmOverloads constructor(
     application: Application,
     private val authRepository: AuthRepository = AuthRepository(),
     private val dbRepository: IFirebaseRepository = (application as FamWakeApplication).firebaseRepository
@@ -463,6 +463,19 @@ class AuthViewModel(
 
     private fun isValidEmail(email: String): Boolean {
         return android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
+    }
+
+    companion object {
+        fun factory(application: Application): androidx.lifecycle.ViewModelProvider.Factory =
+            object : androidx.lifecycle.ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                    if (modelClass.isAssignableFrom(AuthViewModel::class.java)) {
+                        return AuthViewModel(application) as T
+                    }
+                    throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+                }
+            }
     }
 }
 

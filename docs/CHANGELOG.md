@@ -2,6 +2,11 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.14 – 2027-01-02
+• Start-Fix (Android): Behebt einen sofortigen Absturz beim App-Start in v2.3.13.
+• 1-Klick-Plan-Import aus dem Web-Rechner: Morgenpläne von familienwecker.de lassen sich per Link oder Zwischenablage direkt übernehmen.
+• Stiller Hintergrund-Wecker-Sync: Änderungen an Zeiten, Puffer oder Urlaub aktualisieren Zweitgeräte automatisch im Hintergrund.
+
 ## 2.3.13 – 2027-01-02
 • 1-Klick-Plan-Import aus dem Web-Rechner: Auf familienwecker.de berechnete Morgenpläne lassen sich jetzt per Link oder Zwischenablage direkt in die App übernehmen – inkl. Profilauswahl für bis zu 6 Personen.
 • Stiller Hintergrund-Wecker-Sync: Änderungen an Zeiten, Puffer oder Urlaub auf einem Gerät aktualisieren die Systemwecker auf Zweitgeräten automatisch im Hintergrund – auch wenn Benachrichtigungsbanner stummgeschaltet sind.

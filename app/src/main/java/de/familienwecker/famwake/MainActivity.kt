@@ -60,7 +60,9 @@ class MainActivity : AppCompatActivity() {
         de.familienwecker.famwake.ui.viewmodel.FamilyViewModelFactory(application)
     }
 
-    private val authViewModel: AuthViewModel by viewModels()
+    private val authViewModel: AuthViewModel by viewModels {
+        AuthViewModel.factory(application)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
