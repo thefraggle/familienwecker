@@ -47,31 +47,31 @@ Alle müssen gleichzeitig raus und jemand kommt zu spät. Als Vater habe ich die
 
 Der Planer berechnet für jedes Familienmitglied den <b>perfekten Weckzeitpunkt</b> — abgestimmt auf Bad, Frühstück und Abfahrtszeit. So schläft jeder so lange wie möglich und alle sind pünktlich.
 
-<b> Kein Bad-Chaos – Dein smarter Badplaner</b>
+<b>Kein Bad-Chaos – Dein smarter Badplaner</b>
 Wer wann ins Bad darf, plant dein intelligenter Badplaner automatisch ohne Überschneidungen. Du stehst erst auf, wenn du wirklich dran bist.
 
-<b> Gemeinsam frühstücken</b>
+<b>Gemeinsam frühstücken</b>
 Aktiviere die Frühstückszeit: Badplaner und Frühstück werden gemeinsam abgestimmt — für einen ruhigen Start in den Tag.
 
-<b> Die ganze Familie im Blick</b>
+<b>Die ganze Familie im Blick</b>
 Auf dem Dashboard siehst du den Zeitplan in Echtzeit: Wer steht wann auf, wer ist im Bad und wann müssen alle los. Per Drag & Drop passt du die Reihenfolge blitzschnell an. Dein visueller Zeitplan, ADHS Planer kostenlos und alltagstaugliche ADHS App für Familie und ADHS Kids: Ein integrierter visueller Timer für Kinder und strukturierter Tagesplan minimieren Ablenkungen am Morgen.
 
-<b> Flexible Wochentage & Urlaubsmodus</b>
+<b>Flexible Wochentage & Urlaubsmodus</b>
 • <b>Wochentags-Profile:</b> Für jeden Wochentag individuelle Aufstehzeiten und Schultage hinterlegen.
 • <b>Ferienmodus:</b> Alarme und Erinnerungen mit einem Klick bis zum Ferienende pausieren — am ersten Schultag startet alles automatisch neu.
 
-<b> Sanftes Wecken, Snooze & lauter Alarm</b>
+<b>Sanftes Wecken, Snooze & lauter Alarm</b>
 Der Wecker klingelt zuverlässig auch bei stummem Gerät — wie ein intelligenter Aufgaben-Planer, der das Aufstehen spielerisch strukturiert. 30 Sekunden Crescendo-Lautstärke und smarte Schlummerfunktion (Snooze) holen deinen Nachwuchs sanft aus dem Schlaf. Als visueller Timer und sanfter wie lauter Wecker sorgt die App für einen leichten Start. Für Tiefschläfer gibt es durchsetzungsstarke Töne — ideal für Morgenmuffel.
 
-<b> Vorabend-Check & „Schon wach?“</b>
+<b>Vorabend-Check & „Schon wach?“</b>
 • <b>Check-in um 20:30 Uhr:</b> Kurzer Abend-Hinweis, ob der Ablauf für morgen noch passt.
 • <b>Schon früher wach?</b> Ein Tipp auf „Schon wach“ und dein Alarm bleibt für heute stumm.
 • <b>1-Klick Auto-Fix:</b> Erkennt Zeitengpässe sofort und löst Konflikte im Zeitplan automatisch.
 
-<b> Blitzschneller Beitritt ohne Registrierung</b>
-Kein eigenes Konto für den Nachwuchs nötig: Code teilen, App öffnen — der Code wird automatisch aus der Zwischenablage erkannt und alle sind sofort startklar.
+<b>Blitzschneller Beitritt ohne Registrierung</b>
+Kein eigenes Konto für den Nachwuchs nötig: Code teilen, App öffnen — der Code wird automatisch erkannt. Oder berechne euren Morgenplan vorab auf familienwecker.de und übernimm ihn mit einem Klick.
 
-<b> Deine Daten sind sicher</b>
+<b>Deine Daten sind sicher</b>
 • Völlig anonym nutzbar (nur der Ersteller meldet sich an).
 • Keine Werbung — niemals. Kein Datenverkauf.
 • Verfügbar in 25 Sprachen (inkl. Dialekten).
@@ -178,31 +178,31 @@ Everyone needs to leave at the same time and someone always ends up late. That's
 
 The app calculates the <b>perfect wake-up time</b> for each person — coordinated with bathroom turns, breakfast, and departure time. Everyone sleeps as long as possible, and nobody is late.
 
-<b> No More Bathroom Queues</b>
+<b>No More Bathroom Queues</b>
 Say goodbye to hallway traffic. This synchronized group alarm manages your bathroom schedule and queue automatically with zero overlaps and custom buffer times. You only wake up when it's actually your turn.
 
-<b> Family Breakfast Together</b>
+<b>Family Breakfast Together</b>
 Turn on the breakfast option to coordinate bathroom turns and shared table time before school or work starts.
 
-<b> Everyone at a Glance</b>
+<b>Everyone at a Glance</b>
 The dashboard shows your household timeline in real-time: who wakes up when, who is in the bathroom, and departure times. Rearrange the order with simple drag & drop — your first-then visual schedule, habit tracker, and visual timer for autism, ideal as an ADHD schedule app for calm starts.
 
-<b> Flexible Weekdays & Vacation Mode</b>
+<b>Flexible Weekdays & Vacation Mode</b>
 • <b>Day Profiles:</b> Set custom wake-up times and school schedules for every single day of the week.
 • <b>Vacation Mode:</b> Pause all timers and reminders until school starts again. Resumes automatically on the first school day!
 
-<b> Gentle Wake-Up & Loud Ringtone</b>
+<b>Gentle Wake-Up & Loud Ringtone</b>
 Reliable wake-up calls even in silent mode. A 30-second gentle volume crescendo wakes children calmly without shocking them awake. As a gentle kids alarm and visual timer, the app helps build positive daily habits. Loud tones are available for heavy sleepers.
 
-<b> Evening Check-In & Already Awake</b>
+<b>Evening Check-In & Already Awake</b>
 • <b>8:30 PM Check-In:</b> A gentle evening reminder ensures tomorrow's plan is ready with no surprises.
 • <b>Already Awake?</b> Press "Already Awake" and your ringtone is skipped for today.
 • <b>1-Click Auto-Fix:</b> Instantly detects schedule bottlenecks and resolves conflicts automatically.
 
-<b> Instant Join – No Account Needed</b>
-Zero setup hassle: Share your invite code. The app automatically detects the code from the clipboard so everyone is connected without needing an account.
+<b>Instant Join – No Account Needed</b>
+Zero setup hassle: Share your invite code or import your schedule from familienwecker.de in one tap; overnight plan and vacation updates sync silently in the background.
 
-<b> Your Privacy First</b>
+<b>Your Privacy First</b>
 • Use anonymously (only the creator signs in).
 • No ads — ever. No data selling — guaranteed.
 • Available worldwide in 25 languages.
@@ -309,31 +309,31 @@ Everyone needs to leave at the same time and someone always ends up late. That's
 
 The app calculates the <b>perfect wake-up time</b> for each person — coordinated with bathroom turns, breakfast, and departure time. Everyone sleeps as long as possible, and nobody is late.
 
-<b> No More Bathroom Queues</b>
+<b>No More Bathroom Queues</b>
 Say goodbye to hallway traffic. This synchronized group alarm manages your bathroom schedule and queue automatically with zero overlaps and custom buffer times. You only wake up when it's actually your turn.
 
-<b> Family Breakfast Together</b>
+<b>Family Breakfast Together</b>
 Turn on the breakfast option to coordinate bathroom turns and shared table time before school or work starts.
 
-<b> Everyone at a Glance</b>
+<b>Everyone at a Glance</b>
 The dashboard shows your household timeline in real-time: who wakes up when, who is in the bathroom, and departure times. Rearrange the order with simple drag & drop — your first-then visual schedule, habit tracker, and visual timer for autism, ideal as an ADHD schedule app for calm starts.
 
-<b> Flexible Weekdays & Vacation Mode</b>
+<b>Flexible Weekdays & Vacation Mode</b>
 • <b>Day Profiles:</b> Set custom wake-up times and school schedules for every single day of the week.
 • <b>Vacation Mode:</b> Pause all timers and reminders until school starts again. Resumes automatically on the first school day!
 
-<b> Gentle Wake-Up & Loud Ringtone</b>
+<b>Gentle Wake-Up & Loud Ringtone</b>
 Reliable wake-up calls even in silent mode. A 30-second gentle volume crescendo wakes children calmly without shocking them awake. As a gentle kids alarm and visual timer, the app helps build positive daily habits. Loud tones are available for heavy sleepers.
 
-<b> Evening Check-In & Already Awake</b>
+<b>Evening Check-In & Already Awake</b>
 • <b>8:30 PM Check-In:</b> A gentle evening reminder ensures tomorrow's plan is ready with no surprises.
 • <b>Already Awake?</b> Press "Already Awake" and your ringtone is skipped for today.
 • <b>1-Click Auto-Fix:</b> Instantly detects schedule bottlenecks and resolves conflicts automatically.
 
-<b> Instant Join – No Account Needed</b>
-Zero setup hassle: Share your invite code. The app automatically detects the code from the clipboard so everyone is connected without needing an account.
+<b>Instant Join – No Account Needed</b>
+Zero setup hassle: Share your invite code or import your schedule from familienwecker.de in one tap; overnight plan and vacation updates sync silently in the background.
 
-<b> Your Privacy First</b>
+<b>Your Privacy First</b>
 • Use anonymously (only the creator signs in).
 • No ads — ever. No data selling — guaranteed.
 • Available worldwide in 25 languages.
@@ -440,31 +440,31 @@ Everyone needs to leave at the same time and someone always ends up late. That's
 
 The app calculates the <b>perfect wake-up time</b> for each person — coordinated with bathroom turns, breakfast, and departure time. Everyone sleeps as long as possible, and nobody is late.
 
-<b> No More Bathroom Queues</b>
+<b>No More Bathroom Queues</b>
 Say goodbye to hallway traffic. This synchronized group alarm manages your bathroom schedule and queue automatically with zero overlaps and custom buffer times. You only wake up when it's actually your turn.
 
-<b> Family Breakfast Together</b>
+<b>Family Breakfast Together</b>
 Turn on the breakfast option to coordinate bathroom turns and shared table time before school or work starts.
 
-<b> Everyone at a Glance</b>
+<b>Everyone at a Glance</b>
 The dashboard shows your household timeline in real-time: who wakes up when, who is in the bathroom, and departure times. Rearrange the order with simple drag & drop — your first-then visual schedule, habit tracker, and visual timer for autism, ideal as an ADHD schedule app for calm starts.
 
-<b> Flexible Weekdays & Vacation Mode</b>
+<b>Flexible Weekdays & Vacation Mode</b>
 • <b>Day Profiles:</b> Set custom wake-up times and school schedules for every single day of the week.
 • <b>Vacation Mode:</b> Pause all timers and reminders until school starts again. Resumes automatically on the first school day!
 
-<b> Gentle Wake-Up & Loud Ringtone</b>
+<b>Gentle Wake-Up & Loud Ringtone</b>
 Reliable wake-up calls even in silent mode. A 30-second gentle volume crescendo wakes children calmly without shocking them awake. As a gentle kids alarm and visual timer, the app helps build positive daily habits. Loud tones are available for heavy sleepers.
 
-<b> Evening Check-In & Already Awake</b>
+<b>Evening Check-In & Already Awake</b>
 • <b>8:30 PM Check-In:</b> A gentle evening reminder ensures tomorrow's plan is ready with no surprises.
 • <b>Already Awake?</b> Press "Already Awake" and your ringtone is skipped for today.
 • <b>1-Click Auto-Fix:</b> Instantly detects schedule bottlenecks and resolves conflicts automatically.
 
-<b> Instant Join – No Account Needed</b>
-Zero setup hassle: Share your invite code. The app automatically detects the code from the clipboard so everyone is connected without needing an account.
+<b>Instant Join – No Account Needed</b>
+Zero setup hassle: Share your invite code or import your schedule from familienwecker.de in one tap; overnight plan and vacation updates sync silently in the background.
 
-<b> Your Privacy First</b>
+<b>Your Privacy First</b>
 • Use anonymously (only the creator signs in).
 • No ads — ever. No data selling — guaranteed.
 • Available worldwide in 25 languages.
@@ -571,31 +571,31 @@ Tout le monde doit partir en même temps, la salle de bain est occupée et quelq
 
 FamWake calcule le <b>moment de lever idéal</b> pour chaque membre de la famille — synchronisé avec le passage à la salle de bain, le petit-déjeuner et l'heure de départ.
 
-<b> Fini les embouteillages dans la salle de bain</b>
+<b>Fini les embouteillages dans la salle de bain</b>
 FamWake planifie automatiquement l'accès à la salle de bain sans chevauchement et avec des temps tampons personnalisés. Tu ne te lèves que lorsque c'est vraiment ton tour.
 
-<b> Petit-déjeuner en famille</b>
+<b>Petit-déjeuner en famille</b>
 Active l'option petit-déjeuner pour partager un moment convivial tous ensemble avant de partir à l'école ou au travail.
 
-<b> Toute la famille en un coup d'œil</b>
+<b>Toute la famille en un coup d'œil</b>
 Le tableau de bord affiche le planning salle de bain et la routine du matin en temps réel : qui se lève quand, qui est dans la salle de bain et à quelle heure partir. Modifie l'ordre facilement par glisser-déposer — minuteur visuel pour enfants, routine visuelle et suivi des habitudes adapté aux besoins TDAH et autisme.
 
-<b> Profils par jour de la semaine & Mode Vacances</b>
+<b>Profils par jour de la semaine & Mode Vacances</b>
 • <b>Profils quotidiens :</b> Définis des horaires et durées de salle de bain spécifiques pour chaque jour (cours décalés, télétravail).
 • <b>Mode Vacances :</b> Mets en pause alarmes et rappels d'un simple clic jusqu'à la rentrée. Reprise 100% automatique le premier jour d'école !
 
-<b> Éveil en douceur & Alarme puissante</b>
+<b>Éveil en douceur & Alarme puissante</b>
 Fonctionne de manière fiable même en mode silencieux. Le volume progressif augmente doucement sur 30 secondes pour éveiller les enfants sans sursaut. Tonalités fortes disponibles pour les gros dormeurs.
 
-<b> Rappel du soir & « Déjà debout »</b>
+<b>Rappel du soir & « Déjà debout »</b>
 • <b>Check-in à 20h30 :</b> Une notification discrète la veille au soir pour vérifier que le planning de demain est prêt.
 • <b>Déjà debout ?</b> Un appui sur « Déjà réveillé » et ton alarme reste silencieuse aujourd'hui.
 • <b>Auto-Fix en 1 clic :</b> Détecte immédiatement les conflits d'horaires et les résout automatiquement.
 
-<b> Rejoint instantanément sans création de compte</b>
+<b>Rejoint instantanément sans création de compte</b>
 Aucun compte nécessaire pour les enfants ou le partenaire : partage le code familial. L'application détecte automatiquement le code dans le presse-papiers dès l'ouverture !
 
-<b> Confidentialité et sécurité</b>
+<b>Confidentialité et sécurité</b>
 • Utilisation anonyme (seul le créateur de la famille se connecte).
 • Aucune publicité — jamais. Aucune vente de données.
 • Disponible dans le monde entier en 25 langues.
@@ -702,31 +702,31 @@ Tout le monde doit partir en même temps, la salle de bain est occupée et quelq
 
 FamWake calcule le <b>moment de lever idéal</b> pour chaque membre de la famille — synchronisé avec le passage à la salle de bain, le petit-déjeuner et l'heure de départ.
 
-<b> Fini les embouteillages dans la salle de bain</b>
+<b>Fini les embouteillages dans la salle de bain</b>
 FamWake planifie automatiquement l'accès à la salle de bain sans chevauchement et avec des temps tampons personnalisés. Tu ne te lèves que lorsque c'est vraiment ton tour.
 
-<b> Petit-déjeuner en famille</b>
+<b>Petit-déjeuner en famille</b>
 Active l'option petit-déjeuner pour partager un moment convivial tous ensemble avant de partir à l'école ou au travail.
 
-<b> Toute la famille en un coup d'œil</b>
+<b>Toute la famille en un coup d'œil</b>
 Le tableau de bord affiche le planning salle de bain et la routine du matin en temps réel : qui se lève quand, qui est dans la salle de bain et à quelle heure partir. Modifie l'ordre facilement par glisser-déposer — minuteur visuel pour enfants, routine visuelle et suivi des habitudes adapté aux besoins TDAH et autisme.
 
-<b> Profils par jour de la semaine & Mode Vacances</b>
+<b>Profils par jour de la semaine & Mode Vacances</b>
 • <b>Profils quotidiens :</b> Définis des horaires et durées de salle de bain spécifiques pour chaque jour (cours décalés, télétravail).
 • <b>Mode Vacances :</b> Mets en pause alarmes et rappels d'un simple clic jusqu'à la rentrée. Reprise 100% automatique le premier jour d'école !
 
-<b> Éveil en douceur & Alarme puissante</b>
+<b>Éveil en douceur & Alarme puissante</b>
 Fonctionne de manière fiable même en mode silencieux. Le volume progressif augmente doucement sur 30 secondes pour éveiller les enfants sans sursaut. Tonalités fortes disponibles pour les gros dormeurs.
 
-<b> Rappel du soir & « Déjà debout »</b>
+<b>Rappel du soir & « Déjà debout »</b>
 • <b>Check-in à 20h30 :</b> Une notification discrète la veille au soir pour vérifier que le planning de demain est prêt.
 • <b>Déjà debout ?</b> Un appui sur « Déjà réveillé » et ton alarme reste silencieuse aujourd'hui.
 • <b>Auto-Fix en 1 clic :</b> Détecte immédiatement les conflits d'horaires et les résout automatiquement.
 
-<b> Rejoint instantanément sans création de compte</b>
+<b>Rejoint instantanément sans création de compte</b>
 Aucun compte nécessaire pour les enfants ou le partenaire : partage le code familial. L'application détecte automatiquement le code dans le presse-papiers dès l'ouverture !
 
-<b> Confidentialité et sécurité</b>
+<b>Confidentialité et sécurité</b>
 • Utilisation anonyme (seul le créateur de la famille se connecte).
 • Aucune publicité — jamais. Aucune vente de données.
 • Disponible dans le monde entier en 25 langues.
@@ -833,31 +833,31 @@ Todos tienen que salir a la misma hora, el baño está ocupado y alguien siempre
 
 FamWake calcula la <b>hora perfecta de despertar</b> para cada persona — coordinada con el baño, el desayuno y la hora de salida.
 
-<b> Adiós a las colas en el baño</b>
+<b>Adiós a las colas en el baño</b>
 FamWake organiza los turnos de baño automáticamente, sin esperas y con tiempos de margen personalizados. Solo te despiertas cuando realmente te toca entrar.
 
-<b> Desayuno en familia</b>
+<b>Desayuno en familia</b>
 Activa la opción de desayuno para compartir un momento tranquilo todos juntos antes de empezar el día escolar o laboral.
 
-<b> Toda la familia de un vistazo</b>
+<b>Toda la familia de un vistazo</b>
 El panel muestra la rutina en tiempo real: quién se levanta cuándo, quién está en el baño y a qué hora salir. Cambia el orden fácilmente arrastrando y soltando — tu horario visual, temporizador visual infantil y planificador de hábitos adaptado a necesidades de autismo y TDAH.
 
-<b> Horarios por día de la semana y Modo Vacaciones</b>
+<b>Horarios por día de la semana y Modo Vacaciones</b>
 • <b>Perfiles diarios:</b> Configura horarios diferentes para cada día de la semana (clases más tarde, teletrabajo).
 • <b>Modo Vacaciones:</b> Pausa alarmas y avisos hasta el fin de las vacaciones con un solo toque. ¡Se reactiva automáticamente el primer día de clase!
 
-<b> Despertar suave y Alarma potente</b>
+<b>Despertar suave y Alarma potente</b>
 Suena con total fiabilidad incluso con el móvil en silencio. El volumen en aumento gradual durante 30 segundos despierta a los niños como despertador suave y temporizador visual matinal. Tonos intensos para dormilones.
 
-<b> Aviso nocturno a las 20:30 y «Ya me desperté»</b>
+<b>Aviso nocturno a las 20:30 y «Ya me desperté»</b>
 • <b>Check-in a las 20:30:</b> Un suave recordatorio la noche anterior asegura que todo esté listo para mañana.
 • <b>¿Despierto antes de tiempo?</b> Toca «Ya despierto» y tu alarma no sonará hoy.
 • <b>Auto-Fix en 1 clic:</b> Detecta conflictos de tiempo al instante y los resuelve de forma automática.
 
-<b> Únete al instante sin crear cuenta</b>
+<b>Únete al instante sin crear cuenta</b>
 Sin registro obligatorio para niños o pareja: comparte el código familiar. ¡La app lo detecta automáticamente desde el portapapeles al abrirla!
 
-<b> Privacidad garantizada</b>
+<b>Privacidad garantizada</b>
 • Uso totalmente anónimo (solo quien crea la familia inicia sesión).
 • Sin publicidad jamás. Sin venta de datos.
 • Disponible en 25 idiomas en todo el mundo.
@@ -964,31 +964,31 @@ Todos tienen que salir a la misma hora, el baño está ocupado y alguien siempre
 
 FamWake calcula la <b>hora perfecta de despertar</b> para cada persona — coordinada con el baño, el desayuno y la hora de salida.
 
-<b> Adiós a las colas en el baño</b>
+<b>Adiós a las colas en el baño</b>
 FamWake organiza los turnos de baño automáticamente, sin esperas y con tiempos de margen personalizados. Solo te despiertas cuando realmente te toca entrar.
 
-<b> Desayuno en familia</b>
+<b>Desayuno en familia</b>
 Activa la opción de desayuno para compartir un momento tranquilo todos juntos antes de empezar el día escolar o laboral.
 
-<b> Toda la familia de un vistazo</b>
+<b>Toda la familia de un vistazo</b>
 El panel muestra la rutina en tiempo real: quién se levanta cuándo, quién está en el baño y a qué hora salir. Cambia el orden fácilmente arrastrando y soltando — tu horario visual, temporizador visual infantil y planificador de hábitos adaptado a necesidades de autismo y TDAH.
 
-<b> Horarios por día de la semana y Modo Vacaciones</b>
+<b>Horarios por día de la semana y Modo Vacaciones</b>
 • <b>Perfiles diarios:</b> Configura horarios diferentes para cada día de la semana (clases más tarde, teletrabajo).
 • <b>Modo Vacaciones:</b> Pausa alarmas y avisos hasta el fin de las vacaciones con un solo toque. ¡Se reactiva automáticamente el primer día de clase!
 
-<b> Despertar suave y Alarma potente</b>
+<b>Despertar suave y Alarma potente</b>
 Suena con total fiabilidad incluso con el móvil en silencio. El volumen en aumento gradual durante 30 segundos despierta a los niños como despertador suave y temporizador visual matinal. Tonos intensos para dormilones.
 
-<b> Aviso nocturno a las 20:30 y «Ya me desperté»</b>
+<b>Aviso nocturno a las 20:30 y «Ya me desperté»</b>
 • <b>Check-in a las 20:30:</b> Un suave recordatorio la noche anterior asegura que todo esté listo para mañana.
 • <b>¿Despierto antes de tiempo?</b> Toca «Ya despierto» y tu alarma no sonará hoy.
 • <b>Auto-Fix en 1 clic:</b> Detecta conflictos de tiempo al instante y los resuelve de forma automática.
 
-<b> Únete al instante sin crear cuenta</b>
+<b>Únete al instante sin crear cuenta</b>
 Sin registro obligatorio para niños o pareja: comparte el código familiar. ¡La app lo detecta automáticamente desde el portapapeles al abrirla!
 
-<b> Privacidad garantizada</b>
+<b>Privacidad garantizada</b>
 • Uso totalmente anónimo (solo quien crea la familia inicia sesión).
 • Sin publicidad jamás. Sin venta de datos.
 • Disponible en 25 idiomas en todo el mundo.
@@ -1095,31 +1095,31 @@ Todos tienen que salir a la misma hora, el baño está ocupado y alguien siempre
 
 FamWake calcula la <b>hora perfecta de despertar</b> para cada persona — coordinada con el baño, el desayuno y la hora de salida.
 
-<b> Adiós a las colas en el baño</b>
+<b>Adiós a las colas en el baño</b>
 FamWake organiza los turnos de baño automáticamente, sin esperas y con tiempos de margen personalizados. Solo te despiertas cuando realmente te toca entrar.
 
-<b> Desayuno en familia</b>
+<b>Desayuno en familia</b>
 Activa la opción de desayuno para compartir un momento tranquilo todos juntos antes de empezar el día escolar o laboral.
 
-<b> Toda la familia de un vistazo</b>
+<b>Toda la familia de un vistazo</b>
 El panel muestra la rutina en tiempo real: quién se levanta cuándo, quién está en el baño y a qué hora salir. Cambia el orden fácilmente arrastrando y soltando — tu horario visual, temporizador visual infantil y planificador de hábitos adaptado a necesidades de autismo y TDAH.
 
-<b> Horarios por día de la semana y Modo Vacaciones</b>
+<b>Horarios por día de la semana y Modo Vacaciones</b>
 • <b>Perfiles diarios:</b> Configura horarios diferentes para cada día de la semana (clases más tarde, teletrabajo).
 • <b>Modo Vacaciones:</b> Pausa alarmas y avisos hasta el fin de las vacaciones con un solo toque. ¡Se reactiva automáticamente el primer día de clase!
 
-<b> Despertar suave y Alarma potente</b>
+<b>Despertar suave y Alarma potente</b>
 Suena con total fiabilidad incluso con el móvil en silencio. El volumen en aumento gradual durante 30 segundos despierta a los niños como despertador suave y temporizador visual matinal. Tonos intensos para dormilones.
 
-<b> Aviso nocturno a las 20:30 y «Ya me desperté»</b>
+<b>Aviso nocturno a las 20:30 y «Ya me desperté»</b>
 • <b>Check-in a las 20:30:</b> Un suave recordatorio la noche anterior asegura que todo esté listo para mañana.
 • <b>¿Despierto antes de tiempo?</b> Toca «Ya despierto» y tu alarma no sonará hoy.
 • <b>Auto-Fix en 1 clic:</b> Detecta conflictos de tiempo al instante y los resuelve de forma automática.
 
-<b> Únete al instante sin crear cuenta</b>
+<b>Únete al instante sin crear cuenta</b>
 Sin registro obligatorio para niños o pareja: comparte el código familiar. ¡La app lo detecta automáticamente desde el portapapeles al abrirla!
 
-<b> Privacidad garantizada</b>
+<b>Privacidad garantizada</b>
 • Uso totalmente anónimo (solo quien crea la familia inicia sesión).
 • Sin publicidad jamás. Sin venta de datos.
 • Disponible en 25 idiomas en todo el mundo.
@@ -1226,31 +1226,31 @@ Tutti devono uscire alla stessa ora, il bagno è occupato e qualcuno fa sempre t
 
 FamWake calcola l'<b>orario di sveglia ideale</b> per ciascuno — coordinato con i turni del bagno, la colazione e l'orario di partenza.
 
-<b> Niente più code in bagno</b>
+<b>Niente più code in bagno</b>
 FamWake organizza automaticamente i turni del bagno senza sovrapposizioni e con tempi cuscinetto personalizzati. Ti svegli solo quando tocca davvero a te.
 
-<b> Colazione insieme in famiglia</b>
+<b>Colazione insieme in famiglia</b>
 Attiva l'opzione colazione per iniziare la giornata tutti insieme con calma prima di scuola o lavoro.
 
-<b> Tutta la famiglia sotto controllo</b>
+<b>Tutta la famiglia sotto controllo</b>
 La dashboard mostra la routine in tempo reale: chi si sveglia quando, chi è in bagno e a che ora si esce. Riordina i turni con un semplice tocco e trascina — il tuo programma visivo, timer visivo per bambini e routine adatta ad ADHD e autismo.
 
-<b> Profili per giorno della settimana & Modalità Vacanza</b>
+<b>Profili per giorno della settimana & Modalità Vacanza</b>
 • <b>Profili giornalieri:</b> Imposta orari diversi per ogni giorno della settimana (lezioni posticipate, smart working).
 • <b>Modalità Vacanza:</b> Metti in pausa tutte le sveglie e promemoria con un clic fino alla fine delle vacanze. Ripartenza automatica al rientro!
 
-<b> Risveglio dolce & Sveglia squillante</b>
+<b>Risveglio dolce & Sveglia squillante</b>
 Affidabile anche con il telefono in modalità silenziosa. L'aumento graduale del volume in 30 secondi come sveglia dolce e timer visivo sveglia i bambini con calma. Suonerie energiche per chi ha il sonno profondo.
 
-<b> Check-in serale alle 20:30 & «Già sveglio»</b>
+<b>Check-in serale alle 20:30 & «Già sveglio»</b>
 • <b>Promemoria serale:</b> Una notifica discreta alle 20:30 assicura che il piano di domani sia pronto senza sorprese mattutine.
 • <b>Già in piedi?</b> Con un tocco su «Già sveglio» la tua sveglia non suonerà oggi.
 • <b>Auto-Fix in 1 clic:</b> Rileva subito i conflitti orari e li risolve automaticamente.
 
-<b> Accesso istantaneo senza account per i figli</b>
+<b>Accesso istantaneo senza account per i figli</b>
 Nessun account obbligatorio per bambini o partner: condividi il codice famiglia. L'app riconosce il codice dagli appunti all'apertura!
 
-<b> La tua privacy al primo posto</b>
+<b>La tua privacy al primo posto</b>
 • Utilizzo anonimo (solo chi crea la famiglia accede).
 • Nessuna pubblicità, mai. Nessuna vendita di dati.
 • Disponibile in 25 lingue.
@@ -1357,31 +1357,31 @@ Iedereen moet tegelijk de deur uit en uiteindelijk komt er altijd iemand te laat
 
 FamWake berekent de <b>ideale wektijd</b> voor elk gezinslid — afgestemd op de badkamer, het ontbijt en de vertrektijd.
 
-<b> Geen files meer voor de badkamer</b>
+<b>Geen files meer voor de badkamer</b>
 FamWake plant de badkamertijd automatisch zonder overlappingen en met instelbare buffertijden. Je staat pas op als je echt aan de beurt bent.
 
-<b> Samen gezellig ontbijten</b>
+<b>Samen gezellig ontbijten</b>
 Schakel de ontbijtoptie in en FamWake reserveert een vast moment waarop iedereen samen kan eten voor school of werk begint.
 
-<b> Het hele gezin in één oogopslag</b>
+<b>Het hele gezin in één oogopslag</b>
 Het dashboard toont het ochtendplan in realtime: wie staat wanneer op, wie is in de badkamer en wanneer moet iedereen vertrekken. Versleep eenvoudig de volgorde — jouw visuele dagschema, visuele timer voor kinderen en ochtendroutineplanner geschikt voor ADHD en autisme.
 
-<b> Weekdagprofielen & Vakantiemodus</b>
+<b>Weekdagprofielen & Vakantiemodus</b>
 • <b>Dagprofielen:</b> Stel per weekdag andere wektijden en badkamertijden in (roosters, thuiswerk).
 • <b>Vakantiemodus:</b> Pauzeer alle wekkers en herinneringen met één tik tot het einde van de vakantie. Start automatisch weer op de eerste schooldag!
 
-<b> Zacht wekken & Krachtige wekker</b>
+<b>Zacht wekken & Krachtige wekker</b>
 Betrouwbare wekker, zelfs op stil. Het volume zwelt 30 seconden zachtjes aan als zachte wekker en visuele timer, zodat kinderen rustig wakker worden. Luide tonen beschikbaar voor diepe slapers.
 
-<b> Avond-check om 20:30 & „Al wakker?”</b>
+<b>Avond-check om 20:30 & „Al wakker?”</b>
 • <b>Herinnering om 20:30:</b> Een vriendelijke melding de avond ervoor zorgt dat morgenochtend vlekkeloos verloopt.
 • <b>Al wakker?</b> Eén tik op „Al wakker” en je wekker blijft vandaag stil.
 • <b>1-Klik Auto-Fix:</b> Detecteert knelpunten en lost planningsconflicten direct op.
 
-<b> Direct meedoen zonder account voor kinderen</b>
+<b>Direct meedoen zonder account voor kinderen</b>
 Geen registratiegedoe voor kinderen of partner: deel de familiecode. De app herkent de code automatisch vanaf het klembord!
 
-<b> Privacy en veiligheid</b>
+<b>Privacy en veiligheid</b>
 • Anoniem te gebruiken (alleen de beheerder logt in).
 • Geen advertenties, nooit. Geen verkoop van gegevens.
 • Beschikbaar in 25 talen.
@@ -1488,31 +1488,31 @@ Todos precisam sair na mesma hora, o banheiro está ocupado e alguém sempre se 
 
 O FamWake calcula o <b>horário perfeito de despertar</b> para cada pessoa — coordenado com o banheiro, o café da manhã e a hora de saída.
 
-<b> Fim das filas no banheiro</b>
+<b>Fim das filas no banheiro</b>
 O FamWake organiza os turnos do banheiro automaticamente, sem sobreposições e com tempos de intervalo personalizados. Você só acorda quando realmente for sua vez.
 
-<b> Café da manhã em família</b>
+<b>Café da manhã em família</b>
 Ative a opção de café da manhã para desfrutarem de uma refeição calma juntos antes de começar a correria do dia.
 
-<b> Toda a família visível em tempo real</b>
+<b>Toda a família visível em tempo real</b>
 O painel mostra quem acorda a que horas, quem está no banheiro e o horário de saída. Reorganize a ordem facilmente arrastrando e soltando — seu cronograma visual, timer visual infantil e rotina adaptada para TDAH e autismo.
 
-<b> Horários por dia da semana e Modo Férias</b>
+<b>Horários por dia da semana e Modo Férias</b>
 • <b>Perfis diários:</b> Defina horários específicos para cada dia da semana (aulas mais tarde, home office).
 • <b>Modo Férias:</b> Pause alarmes e lembretes até o final das férias com um só toque. Reativação automática no primeiro dia de aula!
 
-<b> Despertar suave e Alarme alto</b>
+<b>Despertar suave e Alarme alto</b>
 Desperta com pontualidade mesmo no modo silencioso. O volume aumenta gradualmente durante 30 segundos como despertador suave e timer visual matinal para crianças. Toques fortes para quem tem sono pesado.
 
-<b> Lembrete noturno às 20h30 e «Já acordei»</b>
+<b>Lembrete noturno às 20h30 e «Já acordei»</b>
 • <b>Check-in às 20h30:</b> Um aviso suave na noite anterior garante que o plano do dia seguinte esteja pronto.
 • <b>Já está de pé?</b> Toque em «Já acordei» e o alarme não tocará hoje.
 • <b>Auto-Fix em 1 toque:</b> Detecta conflitos de horário e os resolve instantaneamente.
 
-<b> Entrada rápida sem conta para crianças</b>
+<b>Entrada rápida sem conta para crianças</b>
 Sem necessidade de cadastro para filhos ou parceiro: basta compartilhar o código da família. O app lê o código da área de transferência ao abrir!
 
-<b> Privacidade em primeiro lugar</b>
+<b>Privacidade em primeiro lugar</b>
 • Uso totalmente anônimo (apenas o criador da família faz login).
 • Sem anúncios, nunca. Sem venda de dados.
 • Disponível em 25 idiomas.
@@ -1619,31 +1619,31 @@ Todos precisam sair na mesma hora, o banheiro está ocupado e alguém sempre se 
 
 O FamWake calcula o <b>horário perfeito de despertar</b> para cada pessoa — coordenado com o banheiro, o café da manhã e a hora de saída.
 
-<b> Fim das filas no banheiro</b>
+<b>Fim das filas no banheiro</b>
 O FamWake organiza os turnos do banheiro automaticamente, sem sobreposições e com tempos de intervalo personalizados. Você só acorda quando realmente for sua vez.
 
-<b> Café da manhã em família</b>
+<b>Café da manhã em família</b>
 Ative a opção de café da manhã para desfrutarem de uma refeição calma juntos antes de começar a correria do dia.
 
-<b> Toda a família visível em tempo real</b>
+<b>Toda a família visível em tempo real</b>
 O painel mostra quem acorda a que horas, quem está no banheiro e o horário de saída. Reorganize a ordem facilmente arrastrando e soltando — seu cronograma visual, timer visual infantil e rotina adaptada para TDAH e autismo.
 
-<b> Horários por dia da semana e Modo Férias</b>
+<b>Horários por dia da semana e Modo Férias</b>
 • <b>Perfis diários:</b> Defina horários específicos para cada dia da semana (aulas mais tarde, home office).
 • <b>Modo Férias:</b> Pause alarmes e lembretes até o final das férias com um só toque. Reativação automática no primeiro dia de aula!
 
-<b> Despertar suave e Alarme alto</b>
+<b>Despertar suave e Alarme alto</b>
 Desperta com pontualidade mesmo no modo silencioso. O volume aumenta gradualmente durante 30 segundos como despertador suave e timer visual matinal para crianças. Toques fortes para quem tem sono pesado.
 
-<b> Lembrete noturno às 20h30 e «Já acordei»</b>
+<b>Lembrete noturno às 20h30 e «Já acordei»</b>
 • <b>Check-in às 20h30:</b> Um aviso suave na noite anterior garante que o plano do dia seguinte esteja pronto.
 • <b>Já está de pé?</b> Toque em «Já acordei» e o alarme não tocará hoje.
 • <b>Auto-Fix em 1 toque:</b> Detecta conflitos de horário e os resolve instantaneamente.
 
-<b> Entrada rápida sem conta para crianças</b>
+<b>Entrada rápida sem conta para crianças</b>
 Sem necessidade de cadastro para filhos ou parceiro: basta compartilhar o código da família. O app lê o código da área de transferência ao abrir!
 
-<b> Privacidade em primeiro lugar</b>
+<b>Privacidade em primeiro lugar</b>
 • Uso totalmente anônimo (apenas o criador da família faz login).
 • Sem anúncios, nunca. Sem venda de dados.
 • Disponível em 25 idiomas.
@@ -1750,31 +1750,31 @@ Wszyscy muszą wyjść o tej samej porze, łazienka jest zajęta i ktoś zawsze 
 
 FamWake oblicza <b>idealną godzinę pobudki</b> dla każdego domownika — zsynchronizowaną z łazienką, śniadaniem i godziną wyjścia.
 
-<b> Koniec kolejek do łazienki</b>
+<b>Koniec kolejek do łazienki</b>
 FamWake automatycznie ustala kolejność w łazience bez nakładania się terminów i z indywidualnym czasem buforowym. Wstajesz dopiero wtedy, gdy przychodzi Twoja kolej.
 
-<b> Wspólne rodzinne śniadanie</b>
+<b>Wspólne rodzinne śniadanie</b>
 Włącz opcję śniadania, aby zaplanować spokojny posiłek dla całej rodziny przed rozpoczęciem szkoły lub pracy.
 
-<b> Cała rodzina na jednym ekranie</b>
+<b>Cała rodzina na jednym ekranie</b>
 Panel pokazuje plan poranka w czasie rzeczywistym: kto kiedy wstaje, kto jest w łazience i o której wychodzi. Zmieniaj kolejność przeciągając kafelki — twój harmonogram wizualny, minutnik wizualny dla dzieci i wsparcie porannej rutyny dla ADHD i autyzmu.
 
-<b> Profile dni tygodnia i Tryb Wakacyjny</b>
+<b>Profile dni tygodnia i Tryb Wakacyjny</b>
 • <b>Harmonogram na każdy dzień:</b> Ustawiaj różne godziny na poszczególne dni tygodnia (późniejsze lekcje, praca zdalna).
 • <b>Tryb Wakacyjny:</b> Zawieś budziki i przypomnienia jednym dotknięciem na czas ferii lub wakacji. Automatyczne wznowienie w pierwszy dzień szkoły!
 
-<b> Łagodne budzenie i głośny alarm</b>
+<b>Łagodne budzenie i głośny alarm</b>
 Działa niezawodnie nawet przy wyciszonym telefonie. 30-sekundowe stopniowe narastanie głośności budzi dzieci spokojnie i bez stresu. Dostępne głośne dzwonki dla śpiochów.
 
-<b> Wieczorny check-in o 20:30 i „Już nie śpię”</b>
+<b>Wieczorny check-in o 20:30 i „Już nie śpię”</b>
 • <b>Przypomnienie o 20:30:</b> Dyskretna wiadomość wieczorem pozwala upewnić się, że jutrzejszy plan jest gotowy.
 • <b>Wstałeś wcześniej?</b> Dotknij „Już nie śpię”, a Twój budzik dziś nie zadzwoni.
 • <b>Auto-Fix za 1 kliknięciem:</b> Błyskawicznie wykrywa konflikty czasowe i sam je naprawia.
 
-<b> Szybkie dołączanie bez konta dla dzieci</b>
+<b>Szybkie dołączanie bez konta dla dzieci</b>
 Dzieci i partner nie muszą zakładać konta: udostępnij kod rodziny. Aplikacja automatycznie odczyta kod ze schowka po jej otwarciu!
 
-<b> Twoja prywatność na 1. miejscu</b>
+<b>Twoja prywatność na 1. miejscu</b>
 • Całkowicie anonimowe użytkowanie (loguje się tylko twórca rodziny).
 • Zero reklam. Zero sprzedaży danych.
 • Dostępny w 25 językach.
@@ -1881,31 +1881,31 @@ Herkesin aynı anda evden çıkması gerekir, banyo doludur ve birileri mutlaka 
 
 FamWake, her aile üyesi için <b>en ideal uyanma saatini</b> banyo süresi, kahvaltı ve evden çıkış saatine göre otomatik olarak hesaplar.
 
-<b> Banyoda Sıra Kavgasına Son</b>
+<b>Banyoda Sıra Kavgasına Son</b>
 FamWake banyo sürelerini çakışma olmadan ve özel tampon süreleriyle otomatik olarak planlar. Yalnızca sıranız gerçekten geldiğinde uyanırsınız.
 
-<b> Birlikte Aile Kahvaltısı</b>
+<b>Birlikte Aile Kahvaltısı</b>
 Kahvaltı seçeneğini etkinleştirin ve okul ya da iş başlamadan önce ailecek huzurla oturabileceğiniz ortak bir zaman dilimi planlayın.
 
-<b> Tüm Aile Bir Bakışta</b>
+<b>Tüm Aile Bir Bakışta</b>
 Gösterge paneli sabah planını gerçek zamanlı gösterir: Kim ne zaman kalkıyor, banyoda kim var ve ne zaman çıkılacak. Sıralamayı sürükleyip bırakarak anında değiştirin — çocuklar ve DEHB rutinleri için harika.
 
-<b> Esnek Hafta İçi Profilleri & Tatil Modu</b>
+<b>Esnek Hafta İçi Profilleri & Tatil Modu</b>
 • <b>Günlük Profiller:</b> Haftanın her günü için farklı uyanma ve banyo süreleri belirleyin (geç dersler, evden çalışma).
 • <b>Tatil Modu:</b> Okul tatillerinde tek dokunuşla tüm alarmları ve hatırlatıcıları duraklatın. Okulun ilk günü kendiliğinden başlar!
 
-<b> Kademeli Uyanma & Güçlü Alarm</b>
+<b>Kademeli Uyanma & Güçlü Alarm</b>
 Telefon sessizdeyken bile güvenle çalar. 30 saniye boyunca yavaşça yükselen ses seviyesi, çocukları korkutmadan nazikçe uyandırır. Derin uyuyanlar için güçlü sesler mevcuttur.
 
-<b> 20:30 Akşam Kontrolü & «Zaten Uyandım»</b>
+<b>20:30 Akşam Kontrolü & «Zaten Uyandım»</b>
 • <b>Akşam 20:30 Hatırlatıcısı:</b> Yarınki planın hazır olduğundan emin olmanızı sağlayan nazik bir akşam bildirimi.
 • <b>Erken mi uyandınız?</b> «Zaten Uyandım» butonuna dokunun, alarmınız bugün çalmasın.
 • <b>Tek Tıkla Auto-Fix:</b> Zaman çakışmalarını anında tespit eder ve en uygun çözümü otomatik sunar.
 
-<b> Çocuklar İçin Hesapsız Hızlı Katılım</b>
+<b>Çocuklar İçin Hesapsız Hızlı Katılım</b>
 Çocuklar veya eşiniz için hesap açma zorunluluğu yok: Aile kodunu paylaşın, uygulama açıldığında kodu panodan otomatik tanır!
 
-<b> Gizliliğiniz Güvende</b>
+<b>Gizliliğiniz Güvende</b>
 • Tamamen anonim kullanım (yalnızca aileyi kuran giriş yapar).
 • Reklamsız. Veri satışı yok.
 • 25 dilde kullanılabilir.
@@ -2012,28 +2012,28 @@ FamWake — умное приложение для утренней рутины
 
 FamWake рассчитывает <b>идеальное время подъема</b> для каждого с учетом ванной, завтрака и времени выхода.
 
-<b> Порядок в ванной без очередей</b>
+<b>Порядок в ванной без очередей</b>
 Автоматически распределяет время в ванной без накладок и с персональными буферными паузами. Вы встаете только тогда, когда настала ваша очередь.
 
-<b> Семейный завтрак вместе</b>
+<b>Семейный завтрак вместе</b>
 Включите опцию завтрака, чтобы спокойно поесть всей семьей перед школой и работой.
 
-<b> Вся семья на одном экране</b>
+<b>Вся семья на одном экране</b>
 Удобное расписание в реальном времени: кто когда встает, кто в ванной и когда выход. Порядок легко менять простым перетаскиванием — отлично для детей и СДВГ-рутины.
 
-<b> Профили по дням недели и Режим каникул</b>
+<b>Профили по дням недели и Режим каникул</b>
 • <b>Расписание по дням:</b> Задавайте разное время на каждый день (уроки со 2-й смены, удаленка).
 • <b>Режим каникул:</b> Отключайте будильники в один клик до конца каникул. В первый учебный день всё включится автоматически!
 
-<b> Мягкое пробуждение и громкий сигнал</b>
+<b>Мягкое пробуждение и громкий сигнал</b>
 Сработает даже в беззвучном режиме. Плавное нарастание громкости за 30 секунд мягко будит детей без испуга. Для крепко спящих есть громкие мелодии.
 
-<b> Вечерний чек-ин в 20:30 и «Уже проснулся»</b>
+<b>Вечерний чек-ин в 20:30 и «Уже проснулся»</b>
 • <b>Напоминание в 20:30:</b> Вечернее уведомление поможет убедиться, что план на завтра готов.
 • <b>«Уже проснулся»:</b> Нажмите кнопку, и будильник не побеспокоит вас сегодня.
 • <b>Авто-исправление в 1 клик:</b> Мгновенно находит и устраняет нестыковки во времени.
 
-<b> Быстрый вход без регистрации для детей</b>
+<b>Быстрый вход без регистрации для детей</b>
 Детям не нужен аккаунт: поделитесь кодом семьи, приложение автоматически считает его из буфера обмена!
 
 <b>Базовые функции бесплатно и безопасно</b>
@@ -2125,28 +2125,28 @@ FamWake — розумний помічник у ранковій рутині �
 
 FamWake вираховує <b>ідеальний час підйому</b> для кожного з урахуванням ванної, сніданку та часу виходу з дому.
 
-<b> Порядок у ванній без черг</b>
+<b>Порядок у ванній без черг</b>
 Автоматично розподіляє час без накладок та з індивідуальними буферними паузами. Ви прокидаєтеся лише тоді, коли настала ваша черга.
 
-<b> Спільний сніданок усією родиною</b>
+<b>Спільний сніданок усією родиною</b>
 Увімкніть опцію сніданку, щоб спокійно поїсти разом перед початком школи чи роботи.
 
-<b> Уся родина перед очима</b>
+<b>Уся родина перед очима</b>
 Зручний розклад у реальному часі: хто коли встає, хто у ванній та коли виходити. Змінюйте порядок простим перетягуванням — чудово для дітей та СДУГ-рутин.
 
-<b> Профілі за днями тижня та Режим канікул</b>
+<b>Профілі за днями тижня та Режим канікул</b>
 • <b>Розклад за днями:</b> Встановлюйте різний час на будні та вихідні (змінний графік, дистанційка).
 • <b>Режим канікул:</b> Призупиніть усі будильники на час канікул в один дотик. Вони увімкнуться самі в перший день навчання!
 
-<b> М'яке пробудження та гучний сигнал</b>
+<b>М'яке пробудження та гучний сигнал</b>
 Спрацьовує навіть у беззвучному режимі. Плавне наростання гучності протягом 30 секунд будить дітей ніжно й без переляку. Для міцного сну є гучні сигнали.
 
-<b> Вечірній чек-ін о 20:30 та «Вже прокинувся»</b>
+<b>Вечірній чек-ін о 20:30 та «Вже прокинувся»</b>
 • <b>Нагадування о 20:30:</b> Спокійне вечірнє сповіщення допоможе впевнитися, що графік на завтра готовий.
 • <b>«Вже прокинувся»:</b> Натисніть кнопку, і будильник сьогодні не турбуватиме.
 • <b>Авто-виправлення в 1 клік:</b> Миттєво знаходить і вирішує часові конфлікти.
 
-<b> Швидке приєднання без акаунту для дітей</b>
+<b>Швидке приєднання без акаунту для дітей</b>
 Дітям і рідним не потрібна реєстрація: поділіться кодом сім'ї, додаток сам розпізнає його з буфера обміну!
 
 <b>Базові функції безкоштовно та безпечно</b>
@@ -2238,31 +2238,31 @@ Alle skal ud ad døren på samme tid, badeværelset er optaget, og nogen kommer 
 
 FamWake beregner det <b>perfekte vækketidspunkt</b> for hvert familiemedlem — afstemt efter badeværelsestid, morgenmad og afgangstid.
 
-<b> Slut med kø til badeværelset</b>
+<b>Slut med kø til badeværelset</b>
 FamWake planlægger automatisk tiderne på badeværelset uden overlap og med personlige buffertider. Du vågner først, når det rent faktisk er din tur.
 
-<b> Fælles morgenmad for familien</b>
+<b>Fælles morgenmad for familien</b>
 Aktivér morgenmadsfunktionen, så I har tid til at sidde hyggeligt sammen, før skolen eller arbejdet kalder.
 
-<b> Hele familien i realtid</b>
+<b>Hele familien i realtid</b>
 Oversigten viser morgenplanen live: hvem står op hvornår, hvem er på badeværelset, og hvornår tager I af sted. Juster rækkefølgen med træk-og-slip — perfekt til børn og ADHD-venlig struktur.
 
-<b> Fleksible ugedage & Ferietilstand</b>
+<b>Fleksible ugedage & Ferietilstand</b>
 • <b>Ugedagsprofiler:</b> Indstil forskellige tider til ugens enkelte dage (senere mødetid, hjemmearbejde).
 • <b>Ferietilstand:</b> Sæt alle alarmer og påmindelser på pause med et enkelt tryk indtil feriens slutning. Starter automatisk igen på første skoledag!
 
-<b> Blid vækning & Høj alarm</b>
+<b>Blid vækning & Høj alarm</b>
 Vækker pålideligt, selv når mobilen er på lydløs. 30 sekunders gradvis volumenstigning vækker børn roligt uden chok. Høje alarmtoner til rådighed for tungtsovende.
 
-<b> Aften-tjek kl. 20:30 & „Allerede vågen“</b>
+<b>Aften-tjek kl. 20:30 & „Allerede vågen“</b>
 • <b>Check-in kl. 20:30:</b> En venlig aftenpåmindelse sikrer, at morgendagens plan er helt klar.
 • <b>Allerede vågen?</b> Tryk på „Allerede vågen“, og dit vækkeur forbliver tavst i dag.
 • <b>1-klicks Auto-Fix:</b> Finder tidsmæssige konflikter med det samme og løser dem automatisk.
 
-<b> Lynhurtig tilslutning uden konto for børn</b>
+<b>Lynhurtig tilslutning uden konto for børn</b>
 Ingen oprettelse nødvendig for børn eller partner: Del familiekoden, og appen genkender den automatisk fra udklipsholderen ved åbning!
 
-<b> Beskyttelse af personlige oplysninger</b>
+<b>Beskyttelse af personlige oplysninger</b>
 • Helt anonym brug (kun opretteren logger ind).
 • Ingen reklamer — nogensinde. Intet datasalg.
 • Tilgængelig på 25 sprog.
@@ -2369,31 +2369,31 @@ Alla måste iväg samtidigt, badrummet är upptaget och någon blir alltid sen. 
 
 FamWake räknar ut den <b>bästa väckningstiden</b> för varje person — anpassad efter badrumstid, frukost och avresetid.
 
-<b> Inga mer köer till badrummet</b>
+<b>Inga mer köer till badrummet</b>
 FamWake schemalägger badrummet automatiskt utan krockar och med anpassade buffertider. Du går inte upp förrän det faktiskt är din tur.
 
-<b> Gemensam frukost</b>
+<b>Gemensam frukost</b>
 Aktivera frukostfunktionen så schemalägger FamWake en lugn stund där ni samlas tillsammans innan skola och jobb börjar.
 
-<b> Hela familjen med ett ögonkast</b>
+<b>Hela familjen med ett ögonkast</b>
 Översikten visar schemat i realtid: vem går upp när, vem är i badrummet och när ska ni åka. Ändra ordningen smidigt med dra-och-släpp — perfekt för barn och ADHD-anpassad struktur.
 
-<b> Flexibla veckodagar & Semesterläge</b>
+<b>Flexibla veckodagar & Semesterläge</b>
 • <b>Dagsprofiler:</b> Ställ in unika tider för olika veckodagar (senare lektioner, hemarbete).
 • <b>Semesterläge:</b> Pausa alla larm och påminnelser med ett klick fram till ledighetens slut. Återupptas automatiskt första skoldagen!
 
-<b> Mjuk väckning & Högt larm</b>
+<b>Mjuk väckning & Högt larm</b>
 Väcker pålitligt även i ljudlöst läge. 30 sekunders gradvis volymökning väcker barnen harmoniskt utan att de blir skrämda. Kraftiga signaler för den som sover djupt.
 
-<b> Kvällskoll kl. 20:30 & „Redan vaken“</b>
+<b>Kvällskoll kl. 20:30 & „Redan vaken“</b>
 • <b>Check-in kl. 20:30:</b> En diskret kvällspåminnelse säkerställer att morgondagen är förberedd.
 • <b>Redan uppe?</b> Tryck på „Redan vaken“ så förblir larmet tyst idag.
 • <b>Auto-Fix med 1 klick:</b> Upptäcker tidskrockar direkt och åtgärdar dem automatiskt.
 
-<b> Blixtsnabb anslutning utan konto för barn</b>
+<b>Blixtsnabb anslutning utan konto för barn</b>
 Inget konto krävs för barn eller partner: Dela familjekoden, och appen känner av koden från urklipp så fort den öppnas!
 
-<b> Din integritet först</b>
+<b>Din integritet först</b>
 • Helt anonym användning (endast skaparen loggar in).
 • Inga annonser — någonsin. Ingen data säljs.
 • Tillgänglig på 25 språk.
@@ -2500,31 +2500,31 @@ Alle må ut døren samtidig, badet er opptatt, og noen blir alltid forsinket. So
 
 FamWake beregner det <b>optimale vekketidspunktet</b> for hvert familiemedlem — koordinert med badet, frokosten og avreisetidspunktet.
 
-<b> Ingen kø foran badet lenger</b>
+<b>Ingen kø foran badet lenger</b>
 FamWake planlegger baderomstidene automatisk uten overlappinger og med egne buffertider. Du står bare opp når det faktisk er din tur.
 
-<b> Koselig familiefrokost sammen</b>
+<b>Koselig familiefrokost sammen</b>
 Aktiver frokostfunksjonen og FamWake setter av tid slik at alle kan spise i ro og fred før skolen eller jobben starter.
 
-<b> Hele familien i sanntid</b>
+<b>Hele familien i sanntid</b>
 Oversikten viser tidsplanen direkte: hvem står opp når, hvem er på badet og når skal dere dra. Endre rekkefølgen enkelt med dra-og-slipp — ideelt for barn og ADHD-struktur.
 
-<b> Fleksible ukedager & Feriemodus</b>
+<b>Fleksible ukedager & Feriemodus</b>
 • <b>Ukedagsprofiler:</b> Sett opp egne tider for ulike dager (senere skoledag, hjemmekontor).
 • <b>Feriemodus:</b> Pause alle vekkere og påminnelser med ett trykk frem til ferien er over. Starter automatisk opp igjen første skoledag!
 
-<b> Skånsom vekking & Høy alarm</b>
+<b>Skånsom vekking & Høy alarm</b>
 Vekker pålitelig selv når mobilen er på lydløs. 30 sekunders gradvis volumøkning vekker barna rolig uten at de skvetter. Kraftige toner tilgjengelig for tungtsovere.
 
-<b> Kveldssjekk kl. 20:30 & „Allerede våken“</b>
+<b>Kveldssjekk kl. 20:30 & „Allerede våken“</b>
 • <b>Check-in kl. 20:30:</b> En vennlig kveldspåminnelse sørger for at morgendagen er klar uten overraskelser.
 • <b>Allerede våken?</b> Trykk på „Allerede våken“, og alarmen ringer ikke i dag.
 • <b>1-klikks Auto-Fix:</b> Oppdager tidskonflikter og løser dem automatisk.
 
-<b> Rask tilkobling uten konto for barn</b>
+<b>Rask tilkobling uten konto for barn</b>
 Ingen registrering nødvendig for barn eller partner: Del familiekoden, og appen fanger den automatisk opp fra utklippstavlen!
 
-<b> Personvern i høysetet</b>
+<b>Personvern i høysetet</b>
 • Helt anonym i bruk (kun oppretteren logger inn).
 • Ingen reklame — noensinne. Intet datasalg.
 • Tilgjengelig på 25 språk.
@@ -2631,31 +2631,31 @@ Alle må ut døren samtidig, badet er opptatt, og noen blir alltid forsinket. So
 
 FamWake beregner det <b>optimale vekketidspunktet</b> for hvert familiemedlem — koordinert med badet, frokosten og avreisetidspunktet.
 
-<b> Ingen kø foran badet lenger</b>
+<b>Ingen kø foran badet lenger</b>
 FamWake planlegger baderomstidene automatisk uten overlappinger og med egne buffertider. Du står bare opp når det faktisk er din tur.
 
-<b> Koselig familiefrokost sammen</b>
+<b>Koselig familiefrokost sammen</b>
 Aktiver frokostfunksjonen og FamWake setter av tid slik at alle kan spise i ro og fred før skolen eller jobben starter.
 
-<b> Hele familien i sanntid</b>
+<b>Hele familien i sanntid</b>
 Oversikten viser tidsplanen direkte: hvem står opp når, hvem er på badet og når skal dere dra. Endre rekkefølgen enkelt med dra-og-slipp — ideelt for barn og ADHD-struktur.
 
-<b> Fleksible ukedager & Feriemodus</b>
+<b>Fleksible ukedager & Feriemodus</b>
 • <b>Ukedagsprofiler:</b> Sett opp egne tider for ulike dager (senere skoledag, hjemmekontor).
 • <b>Feriemodus:</b> Pause alle vekkere og påminnelser med ett trykk frem til ferien er over. Starter automatisk opp igjen første skoledag!
 
-<b> Skånsom vekking & Høy alarm</b>
+<b>Skånsom vekking & Høy alarm</b>
 Vekker pålitelig selv når mobilen er på lydløs. 30 sekunders gradvis volumøkning vekker barna rolig uten at de skvetter. Kraftige toner tilgjengelig for tungtsovere.
 
-<b> Kveldssjekk kl. 20:30 & „Allerede våken“</b>
+<b>Kveldssjekk kl. 20:30 & „Allerede våken“</b>
 • <b>Check-in kl. 20:30:</b> En vennlig kveldspåminnelse sørger for at morgendagen er klar uten overraskelser.
 • <b>Allerede våken?</b> Trykk på „Allerede våken“, og alarmen ringer ikke i dag.
 • <b>1-klikks Auto-Fix:</b> Oppdager tidskonflikter og løser dem automatisk.
 
-<b> Rask tilkobling uten konto for barn</b>
+<b>Rask tilkobling uten konto for barn</b>
 Ingen registrering nødvendig for barn eller partner: Del familiekoden, og appen fanger den automatisk opp fra utklippstavlen!
 
-<b> Personvern i høysetet</b>
+<b>Personvern i høysetet</b>
 • Helt anonym i bruk (kun oppretteren logger inn).
 • Ingen reklame — noensinne. Intet datasalg.
 • Tilgjengelig på 25 språk.
@@ -2762,31 +2762,31 @@ Semua orang harus berangkat pada waktu yang sama, kamar mandi penuh, dan selalu 
 
 FamWake menghitung <b>waktu bangun tidur yang sempurna</b> untuk setiap anggota keluarga — disesuaikan dengan giliran kamar mandi, sarapan, dan jam keberangkatan.
 
-<b> Tidak Ada Lagi Antrean Kamar Mandi</b>
+<b>Tidak Ada Lagi Antrean Kamar Mandi</b>
 FamWake mengatur jadwal kamar mandi secara otomatis tanpa bentrok dan dengan waktu jeda khusus. Anda hanya bangun saat giliran Anda tiba.
 
-<b> Sarapan Bersama Keluarga</b>
+<b>Sarapan Bersama Keluarga</b>
 Aktifkan opsi sarapan agar semua bisa duduk dan makan bersama dengan tenang sebelum kesibukan sekolah atau kantor dimulai.
 
-<b> Seluruh Keluarga dalam Satu Tampilan</b>
+<b>Seluruh Keluarga dalam Satu Tampilan</b>
 Dasbor menampilkan jadwal secara langsung: siapa bangun jam berapa, siapa di kamar mandi, dan kapan harus berangkat. Ubah urutan dengan seret-dan-lepas — sangat bagus untuk anak-anak dan rutinitas ADHD.
 
-<b> Profil Hari Fleksibel & Mode Liburan</b>
+<b>Profil Hari Fleksibel & Mode Liburan</b>
 • <b>Profil Harian:</b> Atur waktu bangun yang berbeda untuk tiap hari (jadwal sekolah berbeda, WFH).
 • <b>Mode Liburan:</b> Jeda semua alarm dan pengingat hanya dengan satu ketukan hingga liburan usai. Otomatis aktif kembali di hari pertama masuk sekolah!
 
-<b> Bangun Lembut & Alarm Keras</b>
+<b>Bangun Lembut & Alarm Keras</b>
 Berdering andal meski ponsel dalam mode senyap. Peningkatan volume perlahan selama 30 detik membangunkan anak dengan tenang tanpa kaget. Nada dering keras tersedia untuk yang tidur nyenyak.
 
-<b> Pengingat Malam 20:30 & «Sudah Bangun»</b>
+<b>Pengingat Malam 20:30 & «Sudah Bangun»</b>
 • <b>Cek Malam 20:30:</b> Notifikasi ramah di malam hari memastikan rencana besok pagi siap tanpa kejutan.
 • <b>Sudah bangun lebih awal?</b> Ketuk «Sudah Bangun» dan alarm tidak akan berbunyi hari ini.
 • <b>Auto-Fix 1-Klik:</b> Mendeteksi bentrokan waktu dan menyelesaikannya secara otomatis.
 
-<b> Gabung Cepat Tanpa Akun untuk Anak</b>
+<b>Gabung Cepat Tanpa Akun untuk Anak</b>
 Tanpa ribet daftar akun untuk anak atau pasangan: Bagikan kode keluarga, aplikasi otomatis membaca kode dari papan klip saat dibuka!
 
-<b> Privasi Anda Terjamin</b>
+<b>Privasi Anda Terjamin</b>
 • Penggunaan sepenuhnya anonim (hanya pembuat keluarga yang masuk).
 • Tanpa iklan — selamanya. Data tidak pernah dijual.
 • Tersedia dalam 25 bahasa.
@@ -2893,31 +2893,31 @@ Mọi người đều phải ra khỏi nhà cùng lúc, phòng tắm luôn kẹt
 
 FamWake tính toán <b>thời điểm thức dậy hoàn hảo</b> cho từng người — phối hợp nhịp nhàng giữa phòng tắm, ăn sáng và giờ đi học, đi làm.
 
-<b> Hết cảnh chen chúc phòng tắm</b>
+<b>Hết cảnh chen chúc phòng tắm</b>
 FamWake tự động sắp xếp lượt dùng phòng tắm không trùng lặp và có thời gian đệm hợp lý. Bạn chỉ cần thức dậy khi thực sự đến lượt mình.
 
-<b> Bữa sáng sum họp gia đình</b>
+<b>Bữa sáng sum họp gia đình</b>
 Bật tính năng ăn sáng để cả nhà có khoảng thời gian quây quần ấm cúng trước khi bắt đầu ngày mới.
 
-<b> Theo dõi cả gia đình trực quan</b>
+<b>Theo dõi cả gia đình trực quan</b>
 Bảng điều khiển hiển thị lịch trình thời gian thực: ai dậy lúc nào, ai đang trong phòng tắm và khi nào xuất phát. Kéo thả đổi thứ tự dễ dàng — rất phù hợp cho trẻ nhỏ và trẻ có nhu cầu ADHD.
 
-<b> Lịch theo ngày trong tuần & Chế độ Nghỉ lễ</b>
+<b>Lịch theo ngày trong tuần & Chế độ Nghỉ lễ</b>
 • <b>Hồ sơ từng ngày:</b> Cài đặt giờ thức dậy riêng cho từng ngày (học lệch ca, làm việc tại nhà).
 • <b>Chế độ Nghỉ lễ:</b> Tạm dừng toàn bộ báo thức và nhắc nhở chỉ với một chạm cho đến hết kỳ nghỉ. Tự động bật lại vào ngày đầu đi học!
 
-<b> Thức dậy êm ái & Chuông báo lớn</b>
+<b>Thức dậy êm ái & Chuông báo lớn</b>
 Báo thức chuẩn xác ngay cả khi điện thoại ở chế độ im lặng. Âm lượng tăng dần trong 30 giây giúp trẻ thức dậy nhẹ nhàng, không bị giật mình. Có chuông lớn cho người ngủ say.
 
-<b> Nhắc nhở 20:30 tối & «Đã dậy rồi»</b>
+<b>Nhắc nhở 20:30 tối & «Đã dậy rồi»</b>
 • <b>Kiểm tra lúc 20:30 tối:</b> Nhắc nhở nhẹ nhàng mỗi tối giúp bạn yên tâm lịch sáng mai đã sẵn sàng.
 • <b>Dậy sớm hơn?</b> Chỉ cần chạm vào «Đã dậy rồi» và chuông báo hôm nay sẽ không kêu.
 • <b>Tự động sửa lỗi 1 chạm:</b> Phát hiện xung đột giờ giấc và giải quyết tự động tức thì.
 
-<b> Tham gia tức thì không cần tài khoản cho con</b>
+<b>Tham gia tức thì không cần tài khoản cho con</b>
 Không cần đăng ký tài khoản cho con hay người thân: Chia sẻ mã gia đình, ứng dụng tự động nhận diện mã từ bộ nhớ tạm khi mở app!
 
-<b> Bảo mật và Riêng tư</b>
+<b>Bảo mật và Riêng tư</b>
 • Sử dụng hoàn toàn ẩn danh (chỉ người tạo gia đình mới đăng nhập).
 • Không quảng cáo. Không bán dữ liệu. Hỗ trợ 25 ngôn ngữ.
 
@@ -3022,31 +3022,31 @@ FamWakeは、洗面所の順番、朝食、出発時間を自動で完璧に整�
 
 洗面所の所要時間、朝食、出発時間をもとに、家族一人ひとりの<b>最適な起床時間</b>を自動計算。無駄な早起きがなくなり、みんなが時間通りに出発できます。
 
-<b> 洗面所の順番待ちを解消</b>
+<b>洗面所の順番待ちを解消</b>
 重複や待ち時間がないよう、バッファ時間を含めて自動スケジュール。自分の順番が来るまでぐっすり眠れます。
 
-<b> 家族みんなで朝食タイム</b>
+<b>家族みんなで朝食タイム</b>
 朝食オプションをオンにすれば、学校や仕事へ行く前に家族揃ってゆっくり食卓を囲む時間を確保できます。
 
-<b> ダッシュボードで家族の予定を一括管理</b>
+<b>ダッシュボードで家族の予定を一括管理</b>
 誰が何時に起き、誰が洗面所にいて、いつ出発するかがひと目で分かります。ドラッグ＆ドロップで順番変更も簡単。ADHDのお子さまの朝のルーティンにも役立ちます。
 
-<b> 曜日別プロファイル＆休日・休暇モード</b>
+<b>曜日別プロファイル＆休日・休暇モード</b>
 • <b>曜日別の時間設定：</b> 曜日ごとに異なる起床時間や登校時間を自由に設定可能。
 • <b>休暇モード：</b> 夏休みなどの長期休暇中は、ワンタップで全アラームを一時停止。新学期の初日に自動で再開します！
 
-<b> 優しいスヌーズ＆大音量アラーム</b>
+<b>優しいスヌーズ＆大音量アラーム</b>
 マナーモードでも確実に鳴動。30秒かけて徐々に音量が大きくなるクレッシェンド機能で、お子さまを驚かせずに心地よく起こします。大音量ベルも選択可能。
 
-<b> 夜20:30のリマインダー＆「もう起きた」機能</b>
+<b>夜20:30のリマインダー＆「もう起きた」機能</b>
 • <b>夜の事前チェック：</b> 20:30に届く通知で、翌朝の計画に無理がないか前夜に確認できます。
 • <b>早く起きたら：</b> 「もう起きた」をタップすれば、その日のアラームは静かにオフ。
 • <b>1タップ自動調整：</b> スケジュールの無理や時間衝突を検知し、ワンタップで最適な時間に自動修正します。
 
-<b> 子どものアカウント登録は不要！すぐ参加</b>
+<b>子どものアカウント登録は不要！すぐ参加</b>
 子どもやパートナーは登録不要。共有された招待コードは、アプリを開くだけでクリップボードから自動検出され、即座に参加できます。
 
-<b> 安心のプライバシー保護</b>
+<b>安心のプライバシー保護</b>
 • 完全匿名で利用可能（作成者のみログイン）。
 • 広告は一切なし。データの販売もありません。25言語に対応。
 
@@ -3151,31 +3151,31 @@ FamWake는 화장실 순서, 아침 식사, 출발 시간을 하나로 조율해
 
 각자의 준비 시간, 아침 식사, 출발 시간에 맞춰 <b>가장 이상적인 기상 시간</b>을 자동으로 계산합니다. 억지로 일찍 일어날 필요 없이 충분히 자고도 제시간에 출발할 수 있습니다.
 
-<b> 화장실 대기 줄과 다툼 해결</b>
+<b>화장실 대기 줄과 다툼 해결</b>
 화장실 사용 시간이 겹치지 않도록 여유 시간(버퍼)을 포함해 순서를 똑똑하게 배정합니다. 내 차례가 되었을 때 일어나면 됩니다.
 
-<b> 온 가족이 함께하는 아침 식사</b>
+<b>온 가족이 함께하는 아침 식사</b>
 아침 식사 옵션을 켜면 등교나 출근 전 가족이 함께 둘러앉아 여유롭게 식사할 수 있는 시간이 자동으로 마련됩니다.
 
-<b> 한눈에 보는 가족 대시보드</b>
+<b>한눈에 보는 가족 대시보드</b>
 누가 언제 일어나고, 언제 화장실을 쓰며, 몇 시에 나가는지 실시간으로 확인하세요. 드래그 앤 드롭으로 순서 변경도 간편합니다. ADHD 자녀의 시각적 아침 루틴 표로도 훌륭합니다.
 
-<b> 요일별 맞춤 프로필 & 방학·휴가 모드</b>
+<b>요일별 맞춤 프로필 & 방학·휴가 모드</b>
 • <b>요일별 설정:</b> 등교 시간이 다른 날이나 재택근무일에 맞춰 요일마다 다른 알람 시간을 지정할 수 있습니다.
 • <b>방학 모드:</b> 방학 동안에는 탭 한 번으로 모든 알람을 일시 정지하세요. 개학 첫날 자동으로 다시 시작됩니다!
 
-<b> 부드러운 기상 & 강력한 알람</b>
+<b>부드러운 기상 & 강력한 알람</b>
 무음 모드에서도 확실하게 울립니다. 30초 동안 서서히 커지는 부드러운 볼륨 증가 기능으로 아이들이 놀라지 않고 기분 좋게 일어납니다. 깊은 잠에 빠지는 분들을 위한 강력한 사운드도 지원합니다.
 
-<b> 밤 8:30 사전 체크 & 「이미 일어났어요」</b>
+<b>밤 8:30 사전 체크 & 「이미 일어났어요」</b>
 • <b>저녁 8:30 알림:</b> 전날 밤 미리 다음 날 일정을 확인하여 아침에 당황하는 일이 없습니다.
 • <b>일찍 깼을 때:</b> 「이미 일어났어요」 버튼을 누르면 오늘 알람이 울리지 않습니다.
 • <b>원클릭 자동 해결(Auto-Fix):</b> 시간 충돌이 생기면 즉시 감지하여 한 번의 터치로 완벽한 일정을 찾아줍니다.
 
-<b> 아이들은 회원가입 없이 코드만으로 즉시 참여</b>
+<b>아이들은 회원가입 없이 코드만으로 즉시 참여</b>
 자녀나 배우자는 회원가입할 필요가 없습니다. 가족 코드를 공유하면 앱 실행 시 클립보드에서 코드를 자동으로 감지해 즉시 연결됩니다!
 
-<b> 철저한 개인정보 보호</b>
+<b>철저한 개인정보 보호</b>
 • 익명 사용 가능 (가족 생성자만 로그인).
 • 광고 없음. 데이터 판매 절대 없음. 25개 언어 지원.
 
@@ -3280,31 +3280,31 @@ FamWake 是一款专为全家打造的智能晨间日程规划与共享闹钟应
 
 根据每个人的洗漱时长、早餐安排和出门时间，FamWake 会自动计算出每个人的<b>最佳起床时间</b>。再也不用盲目早起，多睡一会儿也能准时出门。
 
-<b> 告别洗手间早高峰排队</b>
+<b>告别洗手间早高峰排队</b>
 智能排班洗漱时间，零时间冲突，并可设置专属缓冲时间。真正轮到你洗漱时才叫醒你，杜绝被动早起。
 
-<b> 共享温馨早餐时光</b>
+<b>共享温馨早餐时光</b>
 开启早餐规划，FamWake 会在出发前预留出全家人围坐在一起吃早餐的时间，让早晨不再只有仓促与催促。
 
-<b> 全家晨间动态一目了然</b>
+<b>全家晨间动态一目了然</b>
 仪表盘实时显示：谁在几点起床、谁正在洗漱、全家何时出发。拖拽即可快速调换顺序，非常适合儿童视觉作息与多动/专注力(ADHD)日程管理。
 
-<b> 灵活工作日配置与假期模式</b>
+<b>灵活工作日配置与假期模式</b>
 • <b>星期专属方案：</b> 为每周不同日子设置专属作息（应对不同上课时间、居家办公）。
 • <b>假期静音模式：</b> 寒暑假或旅行期间，一键暂停所有闹钟与提醒，开学第一天自动无缝恢复！
 
-<b> 渐进式温柔唤醒与强力闹铃</b>
+<b>渐进式温柔唤醒与强力闹铃</b>
 即使手机处于静音模式也能准时响铃。30秒声音渐强唤醒功能，温柔唤醒孩子不惊吓。更有高分贝闹铃供沉睡者选择。
 
-<b> 晚间20:30温馨提醒与“已起床”功能</b>
+<b>晚间20:30温馨提醒与“已起床”功能</b>
 • <b>晚间8:30核对：</b> 提前发送贴心通知，确保明早计划完备，杜绝早晨意外。
 • <b>提早醒来？</b> 轻按“已起床”，今天的闹钟便不会再响。
 • <b>一键智能排障(Auto-Fix)：</b> 出现时间冲突时自动预警并一键给出最佳调配方案。
 
-<b> 免注册极速加入，保护孩子隐私</b>
+<b>免注册极速加入，保护孩子隐私</b>
 孩子和伴侣无需繁琐注册账号：分享家庭邀请码，打开应用即可自动识别剪贴板并瞬间加入！
 
-<b> 尊重隐私与纯净体验</b>
+<b>尊重隐私与纯净体验</b>
 • 完全支持匿名使用（仅创建者登录）。
 • 永久无广告，绝不贩卖个人数据。支持25种语言。
 
@@ -3409,23 +3409,23 @@ FamWake पूरे परिवार के लिए मॉर्निं�
 
 FamWake बाथरूम, नाश्ते और रवानगी के आधार पर <b>उठने का सही समय</b> तय करता है।
 
-<b> बाथरूम के लिए कोई कतार नहीं</b>
+<b>बाथरूम के लिए कोई कतार नहीं</b>
 बिना टकराव और बफर समय के साथ बाथरूम समय तय होता है। अपनी बारी आने पर ही उठें।
 
-<b> परिवार के साथ नाश्ता</b>
+<b>परिवार के साथ नाश्ता</b>
 स्कूल या काम से पहले पूरे परिवार के साथ बैठकर सुकून से नाश्ता करें।
 
-<b> पूरा परिवार एक नज़र में</b>
+<b>पूरा परिवार एक नज़र में</b>
 डैशबोर्ड पर लाइव देखें: कौन कब उठ रहा है। बच्चों और ADHD रूटीन के लिए बेहतरीन।
 
-<b> दिनवार शेड्यूल व छुट्टी मोड</b>
+<b>दिनवार शेड्यूल व छुट्टी मोड</b>
 • <b>दिनवार शेड्यूल:</b> सप्ताह के अलग दिनों के लिए अलग समय तय करें।
 • <b>वेकेशन मोड:</b> छुट्टियों में एक टैप से अलार्म रोकें। स्कूल खुलते ही अपने आप शुरू!
 
-<b> सौम्य वेक-अप और तेज़ अलार्म</b>
+<b>सौम्य वेक-अप और तेज़ अलार्म</b>
 साइलेंट मोड में भी बजेगा। 30 सेकंड में धीरे-धीरे बढ़ती आवाज़ बच्चों को प्यार से जगाती है।
 
-<b> रात 8:30 चेक-इन व अन्य सुविधाएं</b>
+<b>रात 8:30 चेक-इन व अन्य सुविधाएं</b>
 • <b>रात 8:30 रिमाइंडर:</b> कल सुबह का प्लान रात में ही पक्का करें।
 • <b>«पहले ही जाग गया»:</b> जल्दी जागने पर अलार्म आज बंद रखें।
 • <b>1-क्लिक ऑटो-फिक्स:</b> समय की कमी को तुरंत पहचानकर हल करता है।
@@ -3518,23 +3518,23 @@ FamWake हे मॉर्निंग रुटीन व अलार्म �
 
 FamWake प्रत्येकासाठी <b>उठण्याची योग्य वेळ</b> ठरवते — ज्यामुळे झोप पूर्ण होते आणि वेळेवर निघता येते.
 
-<b> बाथरूमसाठी कोणतीही गर्दी नाही</b>
+<b>बाथरूमसाठी कोणतीही गर्दी नाही</b>
 वेळेचा मेळ घालून बफर वेळेसह नियोजन. तुमची पाळी असेल तेव्हाच उठा.
 
-<b> कुटुंबासोबत एकत्र नाश्ता</b>
+<b>कुटुंबासोबत एकत्र नाश्ता</b>
 शाळा किंवा कामावर जाण्यापूर्वी कुटुंबासोबत शांतपणे नाश्ता करा.
 
-<b> सर्व कुटुंब एकाच स्क्रीनवर</b>
+<b>सर्व कुटुंब एकाच स्क्रीनवर</b>
 डॅशबोर्डवर थेट पाहा: कोण कधी उठणार व निघणार. मुलांसाठी अत्यंत उपयुक्त.
 
-<b> दिवसांनुसार नियोजन व सुट्टी मोड</b>
+<b>दिवसांनुसार नियोजन व सुट्टी मोड</b>
 • <b>वारानुसार प्रोफाईल:</b> आठवड्याच्या वेगवेगळ्या दिवसांसाठी वेगळी वेळ.
 • <b>सुट्टी मोड:</b> सुट्ट्यांमध्ये एका टॅपने अलार्म थांबवा. शाळा सुरू होताच पुन्हा सुरू!
 
-<b> हळूवार जाग व मोठा आवाज</b>
+<b>हळूवार जाग व मोठा आवाज</b>
 सायलेंटवरही वाजतो. ३० सेकंद हळूहळू वाढणारा आवाज मुलांना प्रेमाने जागे करतो.
 
-<b> रात्री ८:३० स्मरण व स्मार्ट टूल्स</b>
+<b>रात्री ८:३० स्मरण व स्मार्ट टूल्स</b>
 • <b>८:३० रिमाइंडर:</b> उद्याची सकाळ सुरळीत व्हावी म्हणून रात्रीच खात्री करा.
 • <b>आधीच जाग आल्यास:</b> «आधीच जागा झालो» टॅप करा, अलार्म वाजणार नाही.
 • <b>१-क्लिक ऑटो-फिक्स:</b> वेळेची अडचण असल्यास ॲप आपोआप तोडगा काढते.
@@ -3627,23 +3627,23 @@ FamWake হলো মর্নিং রুটিন ও ফ্যামিল�
 
 FamWake প্রত্যেকের জন্য <b>ঘুম থেকে ওঠার সঠিক সময়</b> হিসাব করে — যাতে সবার ঘুম পূর্ণ হয় ও সময়মতো বের হওয়া যায়।
 
-<b> বাথরুমে কোনো ভিড় নয়</b>
+<b>বাথরুমে কোনো ভিড় নয়</b>
 বাথরুমের সময় এমনভাবে বণ্টন হয় যাতে সংঘর্ষ না হয়। আপনার পালা এলেই উঠবেন।
 
-<b> পরিবারের সাথে নাশতা</b>
+<b>পরিবারের সাথে নাশতা</b>
 স্কুল বা কাজে যাওয়ার আগেই পরিবারের সাথে বসে শান্তিতে নাশতা করুন।
 
-<b> পুরো পরিবার এক নজরে</b>
+<b>পুরো পরিবার এক নজরে</b>
 ড্যাশবোর্ডে দেখুন: কে কখন উঠছে ও বের হচ্ছে। বাচ্চাদের জন্য অত্যন্ত উপযোগী।
 
-<b> দিনভিত্তিক শিডিউল ও ছুটির মোড</b>
+<b>দিনভিত্তিক শিডিউল ও ছুটির মোড</b>
 • <b>বার অনুযায়ী সময়:</b> সপ্তাহের বিভিন্ন দিনের জন্য আলাদা সময় নির্ধারণ করুন।
 • <b>ছুটির মোড:</b> ছুটিতে এক ট্যাপে অ্যালার্ম বন্ধ রাখুন। স্কুল খুলতেই আবার শুরু!
 
-<b> মৃদু জাগরণ ও জোরালো সুর</b>
+<b>মৃদু জাগরণ ও জোরালো সুর</b>
 সাইলেন্ট মোডেও বাজে। ৩০ সেকেন্ড ধরে ধীরে বাড়া ভলিউম বাচ্চাদের শান্তভাবে জাগায়।
 
-<b> রাত ৮:৩০ রিমাইন্ডার ও স্মার্ট ফিচার</b>
+<b>রাত ৮:৩০ রিমাইন্ডার ও স্মার্ট ফিচার</b>
 • <b>রাত ৮:৩০ চেক-ইন:</b> আগামীকালের পরিকল্পনা ঠিক আছে কি না নিশ্চিত করুন।
 • <b>আগেই জাগলে:</b> «ইতিমধ্যে জেগে গেছি» ট্যাপ করলে আজ আর বাজবে না।
 • <b>১-ক্লিকে অটো-ফিক্স:</b> সময়ের জটিলতা দেখা দিলে এক ক্লিকেই সমাধান।

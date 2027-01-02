@@ -2,6 +2,11 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
+## 2.3.13 – 2027-01-02
+• 1-Click Plan Import from Web Calculator: Morning schedules calculated on familienwecker.de can now be imported directly into the app via link or clipboard, including profile selection for up to 6 people.
+• Silent Background Alarm Re-Sync: Overnight updates to wake times, buffer, or vacation mode on one device automatically update system alarms on other family devices in the background—even with alert banners muted.
+• Stronger Abuse Protection & Cleanup: Added IP-based rate limiting for family join/create flows, client-side Firebase App Check initialization, and internal code cleanup.
+
 ## 2.3.12 – 2026-12-29
 • More Reliable Weekday Scheduling: Off-days without a dedicated weekday entry are now treated consistently as paused across iOS and Android so your next active wake-up day is always scheduled ahead.
 • Safer Account Deletion Flow: Live family sync and push notifications stay active without interruption if an account deletion attempt fails or requires a recent sign-in.

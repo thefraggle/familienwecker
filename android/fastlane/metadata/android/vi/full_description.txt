@@ -6,31 +6,31 @@ Mọi người đều phải ra khỏi nhà cùng lúc, phòng tắm luôn kẹt
 
 FamWake tính toán <b>thời điểm thức dậy hoàn hảo</b> cho từng người — phối hợp nhịp nhàng giữa phòng tắm, ăn sáng và giờ đi học, đi làm.
 
-<b> Hết cảnh chen chúc phòng tắm</b>
+<b>Hết cảnh chen chúc phòng tắm</b>
 FamWake tự động sắp xếp lượt dùng phòng tắm không trùng lặp và có thời gian đệm hợp lý. Bạn chỉ cần thức dậy khi thực sự đến lượt mình.
 
-<b> Bữa sáng sum họp gia đình</b>
+<b>Bữa sáng sum họp gia đình</b>
 Bật tính năng ăn sáng để cả nhà có khoảng thời gian quây quần ấm cúng trước khi bắt đầu ngày mới.
 
-<b> Theo dõi cả gia đình trực quan</b>
+<b>Theo dõi cả gia đình trực quan</b>
 Bảng điều khiển hiển thị lịch trình thời gian thực: ai dậy lúc nào, ai đang trong phòng tắm và khi nào xuất phát. Kéo thả đổi thứ tự dễ dàng — rất phù hợp cho trẻ nhỏ và trẻ có nhu cầu ADHD.
 
-<b> Lịch theo ngày trong tuần & Chế độ Nghỉ lễ</b>
+<b>Lịch theo ngày trong tuần & Chế độ Nghỉ lễ</b>
 • <b>Hồ sơ từng ngày:</b> Cài đặt giờ thức dậy riêng cho từng ngày (học lệch ca, làm việc tại nhà).
 • <b>Chế độ Nghỉ lễ:</b> Tạm dừng toàn bộ báo thức và nhắc nhở chỉ với một chạm cho đến hết kỳ nghỉ. Tự động bật lại vào ngày đầu đi học!
 
-<b> Thức dậy êm ái & Chuông báo lớn</b>
+<b>Thức dậy êm ái & Chuông báo lớn</b>
 Báo thức chuẩn xác ngay cả khi điện thoại ở chế độ im lặng. Âm lượng tăng dần trong 30 giây giúp trẻ thức dậy nhẹ nhàng, không bị giật mình. Có chuông lớn cho người ngủ say.
 
-<b> Nhắc nhở 20:30 tối & «Đã dậy rồi»</b>
+<b>Nhắc nhở 20:30 tối & «Đã dậy rồi»</b>
 • <b>Kiểm tra lúc 20:30 tối:</b> Nhắc nhở nhẹ nhàng mỗi tối giúp bạn yên tâm lịch sáng mai đã sẵn sàng.
 • <b>Dậy sớm hơn?</b> Chỉ cần chạm vào «Đã dậy rồi» và chuông báo hôm nay sẽ không kêu.
 • <b>Tự động sửa lỗi 1 chạm:</b> Phát hiện xung đột giờ giấc và giải quyết tự động tức thì.
 
-<b> Tham gia tức thì không cần tài khoản cho con</b>
+<b>Tham gia tức thì không cần tài khoản cho con</b>
 Không cần đăng ký tài khoản cho con hay người thân: Chia sẻ mã gia đình, ứng dụng tự động nhận diện mã từ bộ nhớ tạm khi mở app!
 
-<b> Bảo mật và Riêng tư</b>
+<b>Bảo mật và Riêng tư</b>
 • Sử dụng hoàn toàn ẩn danh (chỉ người tạo gia đình mới đăng nhập).
 • Không quảng cáo. Không bán dữ liệu. Hỗ trợ 25 ngôn ngữ.
 

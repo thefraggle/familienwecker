@@ -6,31 +6,31 @@ Iedereen moet tegelijk de deur uit en uiteindelijk komt er altijd iemand te laat
 
 de app berekent de <b>ideale wektijd</b> voor elk gezinslid — afgestemd op de badkamer, het ontbijt en de vertrektijd.
 
-<b> Geen files meer voor de badkamer</b>
+<b>Geen files meer voor de badkamer</b>
 de app plant de badkamertijd automatisch zonder overlappingen en met instelbare buffertijden. Je staat pas op als je echt aan de beurt bent.
 
-<b> Samen gezellig ontbijten</b>
+<b>Samen gezellig ontbijten</b>
 Schakel de ontbijtoptie in en FamWake reserveert een vast moment waarop iedereen samen kan eten voor school of werk begint.
 
-<b> Het hele gezin in één oogopslag</b>
+<b>Het hele gezin in één oogopslag</b>
 Het dashboard toont het ochtendplan in realtime: wie staat wanneer op, wie is in de badkamer en wanneer moet iedereen vertrekken. Versleep eenvoudig de volgorde — jouw visuele dagschema, visuele timer voor kinderen en ochtendroutineplanner geschikt voor ADHD en autisme.
 
-<b> Weekdagprofielen & Vakantiemodus</b>
+<b>Weekdagprofielen & Vakantiemodus</b>
 • <b>Dagprofielen:</b> Stel per weekdag andere wektijden en badkamertijden in (roosters, thuiswerk).
 • <b>Vakantiemodus:</b> Pauzeer alle wekkers en herinneringen met één tik tot het einde van de vakantie. Start automatisch weer op de eerste schooldag!
 
-<b> Zacht wekken & Krachtige wekker</b>
+<b>Zacht wekken & Krachtige wekker</b>
 Betrouwbare wekker, zelfs op stil. Het volume zwelt 30 seconden zachtjes aan als zachte wekker en visuele timer, zodat kinderen rustig wakker worden. Luide tonen beschikbaar voor diepe slapers.
 
-<b> Avond-check om 20:30 & „Al wakker?”</b>
+<b>Avond-check om 20:30 & „Al wakker?”</b>
 • <b>Herinnering om 20:30:</b> Een vriendelijke melding de avond ervoor zorgt dat morgenochtend vlekkeloos verloopt.
 • <b>Al wakker?</b> Eén tik op „Al wakker” en je wekker blijft vandaag stil.
 • <b>1-Klik Auto-Fix:</b> Detecteert knelpunten en lost planningsconflicten direct op.
 
-<b> Direct meedoen zonder account voor kinderen</b>
+<b>Direct meedoen zonder account voor kinderen</b>
 Geen registratiegedoe voor kinderen of partner: deel de familiecode. De app herkent de code automatisch vanaf het klembord!
 
-<b> Privacy en veiligheid</b>
+<b>Privacy en veiligheid</b>
 • Anoniem te gebruiken (alleen de beheerder logt in).
 • Zonder reclame — geen advertenties, nooit. Geen verkoop van gegevens.
 • Beschikbaar in 25 talen.

@@ -6,31 +6,31 @@ Wszyscy muszą wyjść o tej samej porze, łazienka jest zajęta i ktoś zawsze 
 
 FamWake oblicza <b>idealną godzinę pobudki</b> dla każdego domownika — zsynchronizowaną z łazienką, śniadaniem i godziną wyjścia.
 
-<b> Koniec kolejek do łazienki</b>
+<b>Koniec kolejek do łazienki</b>
 FamWake automatycznie ustala kolejność w łazience bez nakładania się terminów i z indywidualnym czasem buforowym. Wstajesz dopiero wtedy, gdy przychodzi Twoja kolej.
 
-<b> Wspólne rodzinne śniadanie</b>
+<b>Wspólne rodzinne śniadanie</b>
 Włącz opcję śniadania, aby zaplanować spokojny posiłek dla całej rodziny przed rozpoczęciem szkoły lub pracy.
 
-<b> Cała rodzina na jednym ekranie</b>
+<b>Cała rodzina na jednym ekranie</b>
 Panel pokazuje plan poranka w czasie rzeczywistym: kto kiedy wstaje, kto jest w łazience i o której wychodzi. Zmieniaj kolejność przeciągając kafelki — twój harmonogram wizualny, minutnik wizualny dla dzieci i wsparcie porannej rutyny dla ADHD i autyzmu.
 
-<b> Profile dni tygodnia i Tryb Wakacyjny</b>
+<b>Profile dni tygodnia i Tryb Wakacyjny</b>
 • <b>Harmonogram na każdy dzień:</b> Ustawiaj różne godziny na poszczególne dni tygodnia (późniejsze lekcje, praca zdalna).
 • <b>Tryb Wakacyjny:</b> Zawieś budziki i przypomnienia jednym dotknięciem na czas ferii lub wakacji. Automatyczne wznowienie w pierwszy dzień szkoły!
 
-<b> Łagodne budzenie i głośny alarm</b>
+<b>Łagodne budzenie i głośny alarm</b>
 Działa niezawodnie nawet przy wyciszonym telefonie. 30-sekundowe stopniowe narastanie głośności budzi dzieci spokojnie i bez stresu. Dostępne głośne dzwonki dla śpiochów.
 
-<b> Wieczorny check-in o 20:30 i „Już nie śpię”</b>
+<b>Wieczorny check-in o 20:30 i „Już nie śpię”</b>
 • <b>Przypomnienie o 20:30:</b> Dyskretna wiadomość wieczorem pozwala upewnić się, że jutrzejszy plan jest gotowy.
 • <b>Wstałeś wcześniej?</b> Dotknij „Już nie śpię”, a Twój budzik dziś nie zadzwoni.
 • <b>Auto-Fix za 1 kliknięciem:</b> Błyskawicznie wykrywa konflikty czasowe i sam je naprawia.
 
-<b> Szybkie dołączanie bez konta dla dzieci</b>
+<b>Szybkie dołączanie bez konta dla dzieci</b>
 Dzieci i partner nie muszą zakładać konta: udostępnij kod rodziny. Aplikacja automatycznie odczyta kod ze schowka po jej otwarciu!
 
-<b> Twoja prywatność na 1. miejscu</b>
+<b>Twoja prywatność na 1. miejscu</b>
 • Całkowicie anonimowe użytkowanie (loguje się tylko twórca rodziny).
 • Zero reklam. Zero sprzedaży danych.
 • Dostępny w 25 językach.

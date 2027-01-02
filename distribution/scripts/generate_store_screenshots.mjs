@@ -1047,10 +1047,10 @@ function renderSlideScreen(slideIndex, ctx) {
 
   if (slideIndex === 2) {
     // Slide 3: Echtes Morgen-Dashboard mit System-Push-Notification & einzelnem "Bad ist frei!"-Button
-    const alarmOn = cleanMemberStatus(s.main_member_alarm_on);
+    const weekdaySpan = `${weekdays[0]}–${weekdays[4]}`;
     const cards = [
-      { name: mMom, status: `${alarmOn} ☀️`, isKid: false, isMe: false },
-      { name: mDad, status: alarmOn, isKid: false, isMe: true },
+      { name: mMom, status: `${weekdaySpan} · 06:30–07:15 ☀️`, isKid: false, isMe: false },
+      { name: mDad, status: `${weekdaySpan} · 06:45–07:30`, isKid: false, isMe: true },
       { name: mLeo, status: '', isKid: true, isMe: false },
       { name: mMia, status: '', isKid: true, isMe: false },
     ];
@@ -1200,7 +1200,7 @@ function renderSlideScreen(slideIndex, ctx) {
             <span class="card-title">${esc(s.settings_account_title)}</span>
           </div>
           <div class="card-sub" style="margin-top:12px;font-size:${isIos ? '24px' : '20px'};color:#080C11">${esc(fmt('settings_join_code', copy.familyName))}</div>
-          <div style="text-align:center;font-size:${isIos ? '50px' : '42px'};font-weight:900;letter-spacing:0.06em;color:#161F2A;margin:16px 0">FW-482-FAM</div>
+          <div style="text-align:center;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:${isIos ? '50px' : '42px'};font-weight:900;letter-spacing:0.14em;color:#161F2A;margin:16px 0">K7M4P9</div>
           <div class="primary-btn">👥 ${esc(s.settings_share_code)}</div>
           <div style="margin-top:12px" class="outline-btn">↪ ${esc(s.settings_leave_family)}</div>
         </div>
@@ -1210,7 +1210,7 @@ function renderSlideScreen(slideIndex, ctx) {
   if (slideIndex === 5) {
     // Slide 6: Echter RingingScreen mit großem Original-Panda (panda_mascot.png)
     const msg = ctx.arrays.ringing_messages?.[0] || '';
-    const snoozeTxt = fmt('snooze_counter', 1, 3);
+    const snoozeTxt = fmt('snooze_counter', 1, 2);
     const pandaSize = isIos ? 460 : 380;
     return `${statusBarHtml(isIos, true)}
       <div class="app-body" style="justify-content:flex-end;padding-bottom:${isIos ? '64px' : '46px'};gap:${isIos ? '26px' : '18px'}">
@@ -1234,12 +1234,12 @@ function renderSlideScreen(slideIndex, ctx) {
 
   if (slideIndex === 6) {
     // Slide 7: Echte MainScreen Familienmitglieder-Ansicht (inkl. ungeclaimte Kinderprofile Leo & Mia mit Pause/Edit/Delete)
-    const alarmOn = cleanMemberStatus(s.main_member_alarm_on);
+    const weekdaySpan = `${weekdays[0]}–${weekdays[4]}`;
     const familyList = [
-      { name: mMom, status: alarmOn, isKid: false, isMe: false },
-      { name: mDad, status: alarmOn, isKid: false, isMe: true },
-      { name: mLeo, status: '', isKid: true, isMe: false },
-      { name: mMia, status: '', isKid: true, isMe: false },
+      { name: mMom, status: `${weekdaySpan} · 06:30–07:15`, isKid: false, isMe: false },
+      { name: mDad, status: `${weekdaySpan} · 06:45–07:30`, isKid: false, isMe: true },
+      { name: mLeo, status: `${weekdaySpan} · 07:05–07:35`, isKid: true, isMe: false },
+      { name: mMia, status: `${weekdaySpan} · 07:20–07:50`, isKid: true, isMe: false },
     ];
     return `${statusBarHtml(isIos)}
       <div class="app-body">
@@ -1422,8 +1422,8 @@ function buildFeatureGraphicHtml(ctx) {
       }
       .fg-phone {
         position: absolute;
-        right: -52px;
-        top: -80px;
+        right: -44px;
+        top: 22px;
         width: 500px;
         height: 1040px;
         transform: rotate(-10deg) scale(0.54);

@@ -6,31 +6,31 @@ Todos precisam sair na mesma hora, o banheiro está ocupado e alguém sempre se 
 
 O FamWake calcula o <b>horário perfeito de despertar</b> para cada pessoa — coordenado com o banheiro, o café da manhã e a hora de saída.
 
-<b> Fim das filas no banheiro</b>
+<b>Fim das filas no banheiro</b>
 O FamWake organiza os turnos do banheiro automaticamente, sem sobreposições e com tempos de intervalo personalizados. Você só acorda quando realmente for sua vez.
 
-<b> Café da manhã em família</b>
+<b>Café da manhã em família</b>
 Ative a opção de café da manhã para desfrutarem de uma refeição calma juntos antes de começar a correria do dia.
 
-<b> Toda a família visível em tempo real</b>
+<b>Toda a família visível em tempo real</b>
 O painel mostra quem acorda a que horas, quem está no banheiro e o horário de saída. Reorganize a ordem facilmente arrastrando e soltando — seu cronograma visual, timer visual infantil e rotina adaptada para TDAH e autismo.
 
-<b> Horários por dia da semana e Modo Férias</b>
+<b>Horários por dia da semana e Modo Férias</b>
 • <b>Perfis diários:</b> Defina horários específicos para cada dia da semana (aulas mais tarde, home office).
 • <b>Modo Férias:</b> Pause alarmes e lembretes até o final das férias com um só toque. Reativação automática no primeiro dia de aula!
 
-<b> Despertar suave e Alarme alto</b>
+<b>Despertar suave e Alarme alto</b>
 Desperta com pontualidade mesmo no modo silencioso. O volume aumenta gradualmente durante 30 segundos como despertador suave e timer visual matinal para crianças. Toques fortes para quem tem sono pesado.
 
-<b> Lembrete noturno às 20h30 e «Já acordei»</b>
+<b>Lembrete noturno às 20h30 e «Já acordei»</b>
 • <b>Check-in às 20h30:</b> Um aviso suave na noite anterior garante que o plano do dia seguinte esteja pronto.
 • <b>Já está de pé?</b> Toque em «Já acordei» e o alarme não tocará hoje.
 • <b>Auto-Fix em 1 toque:</b> Detecta conflitos de horário e os resolve instantaneamente.
 
-<b> Entrada rápida sem conta para crianças</b>
+<b>Entrada rápida sem conta para crianças</b>
 Sem necessidade de cadastro para filhos ou parceiro: basta compartilhar o código da família. O app lê o código da área de transferência ao abrir!
 
-<b> Privacidade em primeiro lugar</b>
+<b>Privacidade em primeiro lugar</b>
 • Uso totalmente anônimo (apenas o criador da família faz login).
 • Sem anúncios, nunca. Sem venda de dados.
 • Disponível em 25 idiomas.

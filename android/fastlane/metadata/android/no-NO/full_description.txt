@@ -6,31 +6,31 @@ Alle må ut døren samtidig, badet er opptatt, og noen blir alltid forsinket. So
 
 appen beregner det <b>optimale vekketidspunktet</b> for hvert familiemedlem — koordinert med badet, frokosten og avreisetidspunktet.
 
-<b> Ingen kø foran badet lenger</b>
+<b>Ingen kø foran badet lenger</b>
 appen planlegger baderomstidene automatisk uten overlappinger og med egne buffertider. Du står bare opp når det faktisk er din tur.
 
-<b> Koselig familiefrokost sammen</b>
+<b>Koselig familiefrokost sammen</b>
 Aktiver frokostfunksjonen og FamWake setter av tid slik at alle kan spise i ro og fred før skolen eller jobben starter.
 
-<b> Hele familien i sanntid</b>
+<b>Hele familien i sanntid</b>
 Oversikten viser tidsplanen direkte: hvem står opp når, hvem er på badet og når skal dere dra. Endre rekkefølgen enkelt med dra-og-slipp — ideelt for barn og ADHD-struktur.
 
-<b> Fleksible ukedager & Feriemodus</b>
+<b>Fleksible ukedager & Feriemodus</b>
 • <b>Ukedagsprofiler:</b> Sett opp egne tider for ulike dager (senere skoledag, hjemmekontor).
 • <b>Feriemodus:</b> Pause alle vekkere og påminnelser med ett trykk frem til ferien er over. Starter automatisk opp igjen første skoledag!
 
-<b> Skånsom vekking & Høy alarm</b>
+<b>Skånsom vekking & Høy alarm</b>
 Vekker pålitelig selv når mobilen er på lydløs. 30 sekunders gradvis volumøkning vekker barna rolig uten at de skvetter. Kraftige toner tilgjengelig for tungtsovere.
 
-<b> Kveldssjekk kl. 20:30 & „Allerede våken“</b>
+<b>Kveldssjekk kl. 20:30 & „Allerede våken“</b>
 • <b>Check-in kl. 20:30:</b> En vennlig kveldspåminnelse sørger for at morgendagen er klar uten overraskelser.
 • <b>Allerede våken?</b> Trykk på „Allerede våken“, og alarmen ringer ikke i dag.
 • <b>1-klikks Auto-Fix:</b> Oppdager tidskonflikter og løser dem automatisk.
 
-<b> Rask tilkobling uten konto for barn</b>
+<b>Rask tilkobling uten konto for barn</b>
 Ingen registrering nødvendig for barn eller partner: Del familiekoden, og appen fanger den automatisk opp fra utklippstavlen!
 
-<b> Personvern i høysetet</b>
+<b>Personvern i høysetet</b>
 • Helt anonym i bruk (kun oppretteren logger inn).
 • Ingen reklame — noensinne. Intet datasalg.
 • Tilgjengelig på 25 språk.

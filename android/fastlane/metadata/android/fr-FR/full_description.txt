@@ -6,31 +6,31 @@ Tout le monde doit partir en même temps, la salle de bain est occupée et quelq
 
 l'application calcule le <b>moment de lever idéal</b> pour chaque membre de la famille — synchronisé avec le passage à la salle de bain, le petit-déjeuner et l'heure de départ.
 
-<b> Fini les embouteillages dans la salle de bain</b>
+<b>Fini les embouteillages dans la salle de bain</b>
 l'application planifie automatiquement l'accès à la salle de bain sans chevauchement et avec des temps tampons personnalisés. Tu ne te lèves que lorsque c'est vraiment ton tour.
 
-<b> Petit-déjeuner en famille</b>
+<b>Petit-déjeuner en famille</b>
 Active l'option petit-déjeuner pour partager un moment convivial tous ensemble avant de partir à l'école ou au travail.
 
-<b> Toute la famille en un coup d'œil</b>
+<b>Toute la famille en un coup d'œil</b>
 Le tableau de bord affiche le planning salle de bain et la routine du matin en temps réel : qui se lève quand, qui est dans la salle de bain et à quelle heure partir. Modifie l'ordre facilement par glisser-déposer — minuteur visuel pour enfants, routine visuelle et suivi des habitudes adapté aux besoins TDAH et autisme.
 
-<b> Profils par jour de la semaine & Mode Vacances</b>
+<b>Profils par jour de la semaine & Mode Vacances</b>
 • <b>Profils quotidiens :</b> Définis des horaires et durées de salle de bain spécifiques pour chaque jour (cours décalés, télétravail).
 • <b>Mode Vacances :</b> Mets en pause alarmes et rappels d'un simple clic jusqu'à la rentrée. Reprise 100% automatique le premier jour d'école !
 
-<b> Éveil en douceur & Alarme puissante</b>
+<b>Éveil en douceur & Alarme puissante</b>
 Fonctionne de manière fiable même en mode silencieux. Le volume progressif augmente doucement sur 30 secondes pour éveiller les enfants sans sursaut. Tonalités fortes disponibles pour les gros dormeurs.
 
-<b> Rappel du soir & « Déjà debout »</b>
+<b>Rappel du soir & « Déjà debout »</b>
 • <b>Check-in à 20h30 :</b> Une notification discrète la veille au soir pour vérifier que le planning de demain est prêt.
 • <b>Déjà debout ?</b> Un appui sur « Déjà réveillé » et ton alarme reste silencieuse aujourd'hui.
 • <b>Auto-Fix en 1 clic :</b> Détecte immédiatement les conflits d'horaires et les résout automatiquement.
 
-<b> Rejoint instantanément sans création de compte</b>
+<b>Rejoint instantanément sans création de compte</b>
 Aucun compte nécessaire pour les enfants ou le partenaire : partage le code familial. L'application détecte automatiquement le code dans le presse-papiers dès l'ouverture !
 
-<b> Confidentialité et sécurité</b>
+<b>Confidentialité et sécurité</b>
 • Utilisation anonyme (seul le créateur de la famille se connecte).
 • Aucune publicité — jamais. Aucune vente de données.
 • Disponible dans le monde entier en 25 langues.

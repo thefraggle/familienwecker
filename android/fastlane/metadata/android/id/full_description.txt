@@ -6,31 +6,31 @@ Semua orang harus berangkat pada waktu yang sama, kamar mandi penuh, dan selalu 
 
 FamWake menghitung <b>waktu bangun tidur yang sempurna</b> untuk setiap anggota keluarga — disesuaikan dengan giliran kamar mandi, sarapan, dan jam keberangkatan.
 
-<b> Tidak Ada Lagi Antrean Kamar Mandi</b>
+<b>Tidak Ada Lagi Antrean Kamar Mandi</b>
 FamWake mengatur jadwal kamar mandi secara otomatis tanpa bentrok dan dengan waktu jeda khusus. Anda hanya bangun saat giliran Anda tiba.
 
-<b> Sarapan Bersama Keluarga</b>
+<b>Sarapan Bersama Keluarga</b>
 Aktifkan opsi sarapan agar semua bisa duduk dan makan bersama dengan tenang sebelum kesibukan sekolah atau kantor dimulai.
 
-<b> Seluruh Keluarga dalam Satu Tampilan</b>
+<b>Seluruh Keluarga dalam Satu Tampilan</b>
 Dasbor menampilkan jadwal secara langsung: siapa bangun jam berapa, siapa di kamar mandi, dan kapan harus berangkat. Ubah urutan dengan seret-dan-lepas — sangat bagus untuk anak-anak dan rutinitas ADHD.
 
-<b> Profil Hari Fleksibel & Mode Liburan</b>
+<b>Profil Hari Fleksibel & Mode Liburan</b>
 • <b>Profil Harian:</b> Atur waktu bangun yang berbeda untuk tiap hari (jadwal sekolah berbeda, WFH).
 • <b>Mode Liburan:</b> Jeda semua alarm dan pengingat hanya dengan satu ketukan hingga liburan usai. Otomatis aktif kembali di hari pertama masuk sekolah!
 
-<b> Bangun Lembut & Alarm Keras</b>
+<b>Bangun Lembut & Alarm Keras</b>
 Berdering andal meski ponsel dalam mode senyap. Peningkatan volume perlahan selama 30 detik membangunkan anak dengan tenang tanpa kaget. Nada dering keras tersedia untuk yang tidur nyenyak.
 
-<b> Pengingat Malam 20:30 & «Sudah Bangun»</b>
+<b>Pengingat Malam 20:30 & «Sudah Bangun»</b>
 • <b>Cek Malam 20:30:</b> Notifikasi ramah di malam hari memastikan rencana besok pagi siap tanpa kejutan.
 • <b>Sudah bangun lebih awal?</b> Ketuk «Sudah Bangun» dan alarm tidak akan berbunyi hari ini.
 • <b>Auto-Fix 1-Klik:</b> Mendeteksi bentrokan waktu dan menyelesaikannya secara otomatis.
 
-<b> Gabung Cepat Tanpa Akun untuk Anak</b>
+<b>Gabung Cepat Tanpa Akun untuk Anak</b>
 Tanpa ribet daftar akun untuk anak atau pasangan: Bagikan kode keluarga, aplikasi otomatis membaca kode dari papan klip saat dibuka!
 
-<b> Privasi Anda Terjamin</b>
+<b>Privasi Anda Terjamin</b>
 • Penggunaan sepenuhnya anonim (hanya pembuat keluarga yang masuk).
 • Tanpa iklan — selamanya. Data tidak pernah dijual.
 • Tersedia dalam 25 bahasa.

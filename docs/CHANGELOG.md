@@ -2,6 +2,11 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
+## 2.3.13 – 2027-01-02
+• 1-Klick-Plan-Import aus dem Web-Rechner: Auf familienwecker.de berechnete Morgenpläne lassen sich jetzt per Link oder Zwischenablage direkt in die App übernehmen – inkl. Profilauswahl für bis zu 6 Personen.
+• Stiller Hintergrund-Wecker-Sync: Änderungen an Zeiten, Puffer oder Urlaub auf einem Gerät aktualisieren die Systemwecker auf Zweitgeräten automatisch im Hintergrund – auch wenn Benachrichtigungsbanner stummgeschaltet sind.
+• Stärkerer Missbrauchsschutz & Wartung: Zusätzliches IP-Rate-Limiting beim Familienbeitritt, Client-seitiges Firebase App Check sowie Bereinigung ungenutzter interner Hilfsklassen.
+
 ## 2.3.12 – 2026-12-29
 • Zuverlässigere Wochentags-Planung: Freie Zwischentage ohne eigenes Tagesprofil werden auf iOS und Android einheitlich als pausiert erkannt, sodass der nächste aktive Wecktag zuverlässig im Voraus geplant wird.
 • Sicherere Kontoverwaltung: Schlägt eine Kontolöschung fehl oder erfordert eine erneute Anmeldung, bleiben Familiensynchronisation und Push-Benachrichtigungen unterbrechungsfrei aktiv.

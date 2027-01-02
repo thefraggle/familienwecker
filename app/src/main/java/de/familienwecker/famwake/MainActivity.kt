@@ -158,7 +158,7 @@ class MainActivity : AppCompatActivity() {
         appSettings.setOnboardingCompleted(true)
         appSettings.setLocalOnlyFamily(true)
         appSettings.setFamilyId("MOCK_FAMILY_ID")
-        appSettings.setJoinCode("FW-982-XYZ")
+        appSettings.setJoinCode("K7M4P9")
         appSettings.setTooltipsEnabled(false)
         
         val lang = intent.getStringExtra("lang") ?: java.util.Locale.getDefault().language

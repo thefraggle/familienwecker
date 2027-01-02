@@ -6,31 +6,31 @@ Alla måste iväg samtidigt, badrummet är upptaget och någon blir alltid sen. 
 
 appen räknar ut den <b>bästa väckningstiden</b> för varje person — anpassad efter badrumstid, frukost och avresetid.
 
-<b> Inga mer köer till badrummet</b>
+<b>Inga mer köer till badrummet</b>
 appen schemalägger badrummet automatiskt utan krockar och med anpassade buffertider. Du går inte upp förrän det faktiskt är din tur.
 
-<b> Gemensam frukost</b>
+<b>Gemensam frukost</b>
 Aktivera frukostfunktionen så schemalägger FamWake en lugn stund där ni samlas tillsammans innan skola och jobb börjar.
 
-<b> Hela familjen med ett ögonkast</b>
+<b>Hela familjen med ett ögonkast</b>
 Översikten visar schemat i realtid: vem går upp när, vem är i badrummet och när ska ni åka. Ändra ordningen smidigt med dra-och-släpp — perfekt för barn och ADHD-anpassad struktur.
 
-<b> Flexibla veckodagar & Semesterläge</b>
+<b>Flexibla veckodagar & Semesterläge</b>
 • <b>Dagsprofiler:</b> Ställ in unika tider för olika veckodagar (senare lektioner, hemarbete).
 • <b>Semesterläge:</b> Pausa alla larm och påminnelser med ett klick fram till ledighetens slut. Återupptas automatiskt första skoldagen!
 
-<b> Mjuk väckning & Högt larm</b>
+<b>Mjuk väckning & Högt larm</b>
 Väcker pålitligt även i ljudlöst läge. 30 sekunders gradvis volymökning väcker barnen harmoniskt utan att de blir skrämda. Kraftiga signaler för den som sover djupt.
 
-<b> Kvällskoll kl. 20:30 & „Redan vaken“</b>
+<b>Kvällskoll kl. 20:30 & „Redan vaken“</b>
 • <b>Check-in kl. 20:30:</b> En diskret kvällspåminnelse säkerställer att morgondagen är förberedd.
 • <b>Redan uppe?</b> Tryck på „Redan vaken“ så förblir larmet tyst idag.
 • <b>Auto-Fix med 1 klick:</b> Upptäcker tidskrockar direkt och åtgärdar dem automatiskt.
 
-<b> Blixtsnabb anslutning utan konto för barn</b>
+<b>Blixtsnabb anslutning utan konto för barn</b>
 Inget konto krävs för barn eller partner: Dela familjekoden, och appen känner av koden från urklipp så fort den öppnas!
 
-<b> Din integritet först</b>
+<b>Din integritet först</b>
 • Helt anonym användning (endast skaparen loggar in).
 • Inga annonser — någonsin. Ingen data säljs.
 • Tillgänglig på 25 språk.

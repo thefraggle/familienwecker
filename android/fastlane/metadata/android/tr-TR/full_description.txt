@@ -6,31 +6,31 @@ Herkesin aynı anda evden çıkması gerekir, banyo doludur ve birileri mutlaka 
 
 FamWake, her aile üyesi için <b>en ideal uyanma saatini</b> banyo süresi, kahvaltı ve evden çıkış saatine göre otomatik olarak hesaplar.
 
-<b> Banyoda Sıra Kavgasına Son</b>
+<b>Banyoda Sıra Kavgasına Son</b>
 FamWake banyo sürelerini çakışma olmadan ve özel tampon süreleriyle otomatik olarak planlar. Yalnızca sıranız gerçekten geldiğinde uyanırsınız.
 
-<b> Birlikte Aile Kahvaltısı</b>
+<b>Birlikte Aile Kahvaltısı</b>
 Kahvaltı seçeneğini etkinleştirin ve okul ya da iş başlamadan önce ailecek huzurla oturabileceğiniz ortak bir zaman dilimi planlayın.
 
-<b> Tüm Aile Bir Bakışta</b>
+<b>Tüm Aile Bir Bakışta</b>
 Gösterge paneli sabah planını gerçek zamanlı gösterir: Kim ne zaman kalkıyor, banyoda kim var ve ne zaman çıkılacak. Sıralamayı sürükleyip bırakarak anında değiştirin — çocuklar ve DEHB rutinleri için harika.
 
-<b> Esnek Hafta İçi Profilleri & Tatil Modu</b>
+<b>Esnek Hafta İçi Profilleri & Tatil Modu</b>
 • <b>Günlük Profiller:</b> Haftanın her günü için farklı uyanma ve banyo süreleri belirleyin (geç dersler, evden çalışma).
 • <b>Tatil Modu:</b> Okul tatillerinde tek dokunuşla tüm alarmları ve hatırlatıcıları duraklatın. Okulun ilk günü kendiliğinden başlar!
 
-<b> Kademeli Uyanma & Güçlü Alarm</b>
+<b>Kademeli Uyanma & Güçlü Alarm</b>
 Telefon sessizdeyken bile güvenle çalar. 30 saniye boyunca yavaşça yükselen ses seviyesi, çocukları korkutmadan nazikçe uyandırır. Derin uyuyanlar için güçlü sesler mevcuttur.
 
-<b> 20:30 Akşam Kontrolü & «Zaten Uyandım»</b>
+<b>20:30 Akşam Kontrolü & «Zaten Uyandım»</b>
 • <b>Akşam 20:30 Hatırlatıcısı:</b> Yarınki planın hazır olduğundan emin olmanızı sağlayan nazik bir akşam bildirimi.
 • <b>Erken mi uyandınız?</b> «Zaten Uyandım» butonuna dokunun, alarmınız bugün çalmasın.
 • <b>Tek Tıkla Auto-Fix:</b> Zaman çakışmalarını anında tespit eder ve en uygun çözümü otomatik sunar.
 
-<b> Çocuklar İçin Hesapsız Hızlı Katılım</b>
+<b>Çocuklar İçin Hesapsız Hızlı Katılım</b>
 Çocuklar veya eşiniz için hesap açma zorunluluğu yok: Aile kodunu paylaşın, uygulama açıldığında kodu panodan otomatik tanır!
 
-<b> Gizliliğiniz Güvende</b>
+<b>Gizliliğiniz Güvende</b>
 • Tamamen anonim kullanım (yalnızca aileyi kuran giriş yapar).
 • Reklamsız. Veri satışı yok.
 • 25 dilde kullanılabilir.

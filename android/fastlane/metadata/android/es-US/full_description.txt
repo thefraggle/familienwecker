@@ -6,31 +6,31 @@ Todos tienen que salir a la misma hora, el baño está ocupado y alguien siempre
 
 la app calcula la <b>hora perfecta de despertar</b> para cada persona — coordinada con el baño, el desayuno y la hora de salida.
 
-<b> Adiós a las colas en el baño</b>
+<b>Adiós a las colas en el baño</b>
 la app organiza los turnos de baño automáticamente, sin esperas y con tiempos de margen personalizados. Solo te despiertas cuando realmente te toca entrar.
 
-<b> Desayuno en familia</b>
+<b>Desayuno en familia</b>
 Activa la opción de desayuno para compartir un momento tranquilo todos juntos antes de empezar el día escolar o laboral.
 
-<b> Toda la familia de un vistazo</b>
+<b>Toda la familia de un vistazo</b>
 El panel muestra la rutina en tiempo real: quién se levanta cuándo, quién está en el baño y a qué hora salir. Cambia el orden fácilmente arrastrando y soltando — tu horario visual, temporizador visual infantil y planificador de hábitos adaptado a necesidades de autismo y TDAH.
 
-<b> Horarios por día de la semana y Modo Vacaciones</b>
+<b>Horarios por día de la semana y Modo Vacaciones</b>
 • <b>Perfiles diarios:</b> Configura horarios diferentes para cada día de la semana (clases más tarde, teletrabajo).
 • <b>Modo Vacaciones:</b> Pausa alarmas y avisos hasta el fin de las vacaciones con un solo toque. ¡Se reactiva automáticamente el primer día de clase!
 
-<b> Despertar suave y Alarma potente</b>
+<b>Despertar suave y Alarma potente</b>
 Suena con total fiabilidad incluso con el móvil en silencio. El volumen en aumento gradual durante 30 segundos despierta a los niños como despertador suave y temporizador visual matinal. Tonos intensos para dormilones.
 
-<b> Aviso nocturno a las 20:30 y «Ya me desperté»</b>
+<b>Aviso nocturno a las 20:30 y «Ya me desperté»</b>
 • <b>Check-in a las 20:30:</b> Un suave recordatorio la noche anterior asegura que todo esté listo para mañana.
 • <b>¿Despierto antes de tiempo?</b> Toca «Ya despierto» y tu alarma no sonará hoy.
 • <b>Auto-Fix en 1 clic:</b> Detecta conflictos de tiempo al instante y los resuelve de forma automática.
 
-<b> Únete al instante sin crear cuenta</b>
+<b>Únete al instante sin crear cuenta</b>
 Sin registro obligatorio para niños o pareja: comparte el código familiar. ¡La app lo detecta automáticamente desde el portapapeles al abrirla!
 
-<b> Privacidad garantizada</b>
+<b>Privacidad garantizada</b>
 • Uso totalmente anónimo (solo quien crea la familia inicia sesión).
 • Sin anuncios ni publicidad jamás. Sin venta de datos.
 • Disponible en 25 idiomas en todo el mundo.

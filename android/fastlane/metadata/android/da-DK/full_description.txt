@@ -6,31 +6,31 @@ Alle skal ud ad døren på samme tid, badeværelset er optaget, og nogen kommer 
 
 FamWake beregner det <b>perfekte vækketidspunkt</b> for hvert familiemedlem — afstemt efter badeværelsestid, morgenmad og afgangstid.
 
-<b> Slut med kø til badeværelset</b>
+<b>Slut med kø til badeværelset</b>
 FamWake planlægger automatisk tiderne på badeværelset uden overlap og med personlige buffertider. Du vågner først, når det rent faktisk er din tur.
 
-<b> Fælles morgenmad for familien</b>
+<b>Fælles morgenmad for familien</b>
 Aktivér morgenmadsfunktionen, så I har tid til at sidde hyggeligt sammen, før skolen eller arbejdet kalder.
 
-<b> Hele familien i realtid</b>
+<b>Hele familien i realtid</b>
 Oversigten viser morgenplanen live: hvem står op hvornår, hvem er på badeværelset, og hvornår tager I af sted. Juster rækkefølgen med træk-og-slip — perfekt til børn og ADHD-venlig struktur.
 
-<b> Fleksible ugedage & Ferietilstand</b>
+<b>Fleksible ugedage & Ferietilstand</b>
 • <b>Ugedagsprofiler:</b> Indstil forskellige tider til ugens enkelte dage (senere mødetid, hjemmearbejde).
 • <b>Ferietilstand:</b> Sæt alle alarmer og påmindelser på pause med et enkelt tryk indtil feriens slutning. Starter automatisk igen på første skoledag!
 
-<b> Blid vækning & Høj alarm</b>
+<b>Blid vækning & Høj alarm</b>
 Vækker pålideligt, selv når mobilen er på lydløs. 30 sekunders gradvis volumenstigning vækker børn roligt uden chok. Høje alarmtoner til rådighed for tungtsovende.
 
-<b> Aften-tjek kl. 20:30 & „Allerede vågen“</b>
+<b>Aften-tjek kl. 20:30 & „Allerede vågen“</b>
 • <b>Check-in kl. 20:30:</b> En venlig aftenpåmindelse sikrer, at morgendagens plan er helt klar.
 • <b>Allerede vågen?</b> Tryk på „Allerede vågen“, og dit vækkeur forbliver tavst i dag.
 • <b>1-klicks Auto-Fix:</b> Finder tidsmæssige konflikter med det samme og løser dem automatisk.
 
-<b> Lynhurtig tilslutning uden konto for børn</b>
+<b>Lynhurtig tilslutning uden konto for børn</b>
 Ingen oprettelse nødvendig for børn eller partner: Del familiekoden, og appen genkender den automatisk fra udklipsholderen ved åbning!
 
-<b> Beskyttelse af personlige oplysninger</b>
+<b>Beskyttelse af personlige oplysninger</b>
 • Helt anonym brug (kun opretteren logger ind).
 • Ingen reklamer — nogensinde. Intet datasalg.
 • Tilgængelig på 25 sprog.
