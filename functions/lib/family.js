@@ -2,7 +2,7 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { randomInt } = require("crypto");
-const { admin, checkSingleRateLimit, runFailClosedRateLimit, primaryAdminUidSecret, sendPushToUsers } = require("./shared");
+const { admin, checkSingleRateLimit, runFailClosedRateLimit, primaryAdminUidSecret, sendPushToUsers, resolveCallerIpBucket } = require("./shared");
 
 /**
  * Prüft beim Verlassen einer Familie, ob das angegebene Member-Dokument
@@ -110,6 +110,7 @@ async function internalLeaveFamily(uid, familyId, memberId = null) {
 // ─── Sicherer Join-Flow via Cloud Function ────────────────────────────────────
 // Verhindert direkten Firestore-Zugriff auf alle Familien und ermöglicht
 // serverseitiges Rate-Limiting gegen Brute-Force-Versuche auf Join-Codes.
+// shortcut: enforceAppCheck: true deferred until v2.3.13+ client rollout reaches >95% adoption (#84)
 exports.joinFamilyByCode = onCall(
   { region: "europe-west3", secrets: ["PRIMARY_ADMIN_UID"] },
   async (request) => {
@@ -117,6 +118,9 @@ exports.joinFamilyByCode = onCall(
       throw new HttpsError("unauthenticated", "LOGIN_REQUIRED");
     }
     const uid = request.auth.uid;
+    if (!request.app) {
+      console.info("joinFamilyByCode: missing AppCheck token");
+    }
 
     const rawCode = request.data?.code;
     if (!rawCode || typeof rawCode !== "string") {
@@ -127,7 +131,8 @@ exports.joinFamilyByCode = onCall(
       throw new HttpsError("invalid-argument", "INVALID_CODE");
     }
 
-    // Rate-Limiting: max. 5 Join-Versuche pro UID pro Minute, max. 10 pro Tag (fail-closed)
+    // Rate-Limiting: max. 5 Join-Versuche pro UID/Min, 10/Tag sowie IP-Bucket gegen Anon-UID-Rotation (fail-closed)
+    const callerIp = resolveCallerIpBucket(request.rawRequest?.ip);
     await runFailClosedRateLimit(async () => {
       const adminDoc = await admin.firestore().collection("_admins").doc(uid).get();
       const isAdmin = adminDoc.exists || uid === primaryAdminUidSecret.value();
@@ -137,6 +142,10 @@ exports.joinFamilyByCode = onCall(
         if (minuteLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
         const dayLimited = await checkSingleRateLimit(`join_${uid}_d`, 24 * 60 * 60 * 1000, 10);
         if (dayLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
+        const ipHourLimited = await checkSingleRateLimit(`join_ip_${callerIp}_h`, 60 * 60 * 1000, 15);
+        if (ipHourLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
+        const ipDayLimited = await checkSingleRateLimit(`join_ip_${callerIp}_d`, 24 * 60 * 60 * 1000, 30);
+        if (ipDayLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
       } else {
         console.log(`Bypassing join rate limit for admin UID: ${uid}`);
         // Bootstrap: _admins-Eintrag anlegen falls noch nicht vorhanden
@@ -191,6 +200,7 @@ exports.joinFamilyByCode = onCall(
 // ─── Sicheres Familie-Erstellen via Cloud Function ────────────────────────────
 // Generiert den joinCode serverseitig und schreibt das Familie-Dokument.
 // Verhindert client-seitigen Query auf die families-Collection für Eindeutigkeitsprüfung.
+// shortcut: enforceAppCheck: true deferred until v2.3.13+ client rollout reaches >95% adoption (#84)
 exports.createFamily = onCall(
   { region: "europe-west3", secrets: ["PRIMARY_ADMIN_UID"] },
   async (request) => {
@@ -198,6 +208,9 @@ exports.createFamily = onCall(
       throw new HttpsError("unauthenticated", "LOGIN_REQUIRED");
     }
     const uid = request.auth.uid;
+    if (!request.app) {
+      console.info("createFamily: missing AppCheck token");
+    }
 
     const familyName = request.data?.familyName;
     if (!familyName || typeof familyName !== "string" || familyName.trim().length === 0) {
@@ -205,7 +218,8 @@ exports.createFamily = onCall(
     }
     const sanitizedName = familyName.trim().slice(0, 64);
 
-    // Rate-Limiting: max. 3 Family-Erstellungen pro UID pro Stunde, max. 6 pro Tag (fail-closed)
+    // Rate-Limiting: max. 3 Family-Erstellungen pro UID/h, 6/Tag sowie IP-Bucket (fail-closed)
+    const callerIp = resolveCallerIpBucket(request.rawRequest?.ip);
     await runFailClosedRateLimit(async () => {
       const adminDoc = await admin.firestore().collection("_admins").doc(uid).get();
       const isAdmin = adminDoc.exists || uid === primaryAdminUidSecret.value();
@@ -215,6 +229,10 @@ exports.createFamily = onCall(
         if (hourLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
         const dayLimited = await checkSingleRateLimit(`create_${uid}_d`, 24 * 60 * 60 * 1000, 6);
         if (dayLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
+        const ipHourLimited = await checkSingleRateLimit(`create_ip_${callerIp}_h`, 60 * 60 * 1000, 10);
+        if (ipHourLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
+        const ipDayLimited = await checkSingleRateLimit(`create_ip_${callerIp}_d`, 24 * 60 * 60 * 1000, 20);
+        if (ipDayLimited) throw new HttpsError("resource-exhausted", "TOO_MANY_REQUESTS");
       } else {
         console.log(`Bypassing create rate limit for admin UID: ${uid}`);
         // Bootstrap: _admins-Eintrag anlegen falls noch nicht vorhanden.

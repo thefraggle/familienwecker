@@ -63,6 +63,10 @@ async function checkSingleRateLimit(key, windowMs, maxAttempts) {
   });
 }
 
+function resolveCallerIpBucket(rawIp) {
+  return (rawIp || "").replace(/[^a-zA-Z0-9_.-]/g, "_") || "unknown";
+}
+
 function maskEmailForLog(email) {
   if (typeof email !== "string" || !email.includes("@")) return "***";
   const [local, domain] = email.trim().split("@");
@@ -262,6 +266,7 @@ module.exports = {
   admin,
   db,
   escapeHtml,
+  resolveCallerIpBucket,
   maskEmailForLog,
   withTimeout,
   resolveLanguage,

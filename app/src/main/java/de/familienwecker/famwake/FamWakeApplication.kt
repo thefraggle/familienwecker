@@ -90,6 +90,10 @@ class FamWakeApplication : Application() {
         if (unlockedInitialized) return
         unlockedInitialized = true
 
+        // App Check vor dem ersten Firestore-/Functions-Zugriff initialisieren (#84)
+        val isDebugBuild = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 || BuildConfig.DEBUG
+        de.familienwecker.famwake.util.AppCheckInstaller.install(this, isDebugBuild)
+
         // O7: Persistente Firestore-Offline-Persistenz konfigurieren – muss VOR dem ersten Firestore-Zugriff sein
         de.familienwecker.famwake.data.FirebaseRepository.configurePersistentCache()
         // S2: Debug-Logging im shared-Modul an BuildConfig koppeln

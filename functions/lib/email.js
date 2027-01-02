@@ -1,7 +1,7 @@
 // email.js – E-Mail-Functions (Reset, Bestätigung, Verifizierung)
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { Resend } = require("resend");
-const { admin, checkSingleRateLimit, checkEmailRateLimit, runFailClosedRateLimit, maskEmailForLog, withTimeout, BRAND_BLUE, resolveLanguage } = require("./shared");
+const { admin, checkSingleRateLimit, checkEmailRateLimit, runFailClosedRateLimit, maskEmailForLog, withTimeout, BRAND_BLUE, resolveLanguage, resolveCallerIpBucket } = require("./shared");
 const { SENDER, LINK_LABELS, EMAIL_CONTENT, EMAIL_CONTENT_CONFIRM, EMAIL_CONTENT_VERIFY } = require("./i18n");
 
 function renderEmailFooter(t, l, privacyUrl, imprintUrl) {
@@ -40,10 +40,6 @@ function buildEmailHtml(link, lang) {
       ${renderEmailFooter(t, l, privacyUrl, imprintUrl)}
     </div>
   `;
-}
-
-function resolveCallerIpBucket(rawIp) {
-  return (rawIp || "").replace(/[^a-zA-Z0-9_.-]/g, "_") || "unknown";
 }
 
 // shortcut: enforceAppCheck: true deferred until Firebase App Check is enabled on iOS/Android clients

@@ -6,7 +6,9 @@ const {
   canDeleteMemberOnLeave,
   assertCanNotifyBathroomFree,
   isWithinActionWindow,
-  onMemberScheduleChanged
+  onMemberScheduleChanged,
+  joinFamilyByCode,
+  createFamily
 } = require("../lib/family");
 
 describe("Functions Family Authorization Helpers", () => {
@@ -234,6 +236,144 @@ describe("Functions Family Authorization Helpers", () => {
 
       assert.equal(sentMessages.length, 1, "Unclaimed child schedule change must notify claimed other parent");
       assert.deepEqual(sentMessages[0].tokens, ["token-u2"]);
+    });
+  });
+
+  describe("IP-based Rate Limiting for joinFamilyByCode and createFamily (#84)", () => {
+    function createRateLimitFirestoreStub({ primaryAdminUid = "admin-uid" } = {}) {
+      const rateLimits = new Map();
+      const db = {
+        collection(name) {
+          if (name === "_admins") {
+            return {
+              doc(uid) {
+                return {
+                  async get() {
+                    return { exists: uid === primaryAdminUid };
+                  }
+                };
+              }
+            };
+          }
+          if (name === "_rate_limits") {
+            return {
+              doc(key) {
+                return { id: key };
+              }
+            };
+          }
+          if (name === "families") {
+            return {
+              where() {
+                return {
+                  limit() {
+                    return {
+                      async get() {
+                        return { empty: true, docs: [] };
+                      }
+                    };
+                  }
+                };
+              },
+              async add() {
+                return { id: "new-fam-id" };
+              }
+            };
+          }
+          if (name === "users") {
+            return {
+              doc() {
+                return {
+                  async get() {
+                    return { exists: false, data: () => ({}) };
+                  },
+                  async set() {}
+                };
+              }
+            };
+          }
+          throw new Error(`Unexpected collection: ${name}`);
+        },
+        async runTransaction(fn) {
+          const tx = {
+            async get(ref) {
+              const data = rateLimits.get(ref.id);
+              return { exists: Boolean(data), data: () => data };
+            },
+            set(ref, data) {
+              rateLimits.set(ref.id, data);
+            }
+          };
+          return fn(tx);
+        }
+      };
+      return { db };
+    }
+
+    test("joinFamilyByCode blocks 16th call per hour from same IP across rotating UIDs", async (t) => {
+      const { db } = createRateLimitFirestoreStub();
+      const originalFirestore = admin.firestore;
+      const mockedFirestore = Object.assign(() => db, {
+        FieldValue: originalFirestore.FieldValue
+      });
+      t.mock.getter(admin, "firestore", () => mockedFirestore);
+
+      for (let i = 1; i <= 15; i++) {
+        await assert.rejects(
+          () => joinFamilyByCode.run({
+            auth: { uid: `anon-${i}`, token: {} },
+            data: { code: "ABC234" },
+            rawRequest: { ip: "203.0.113.10" }
+          }),
+          (err) => err instanceof HttpsError && err.code === "not-found"
+        );
+      }
+
+      await assert.rejects(
+        () => joinFamilyByCode.run({
+          auth: { uid: "anon-16", token: {} },
+          data: { code: "ABC234" },
+          rawRequest: { ip: "203.0.113.10" }
+        }),
+        (err) => err instanceof HttpsError && err.code === "resource-exhausted" && err.message === "TOO_MANY_REQUESTS"
+      );
+
+      // Admin UID bypasses IP rate limit
+      await assert.rejects(
+        () => joinFamilyByCode.run({
+          auth: { uid: "admin-uid", token: {} },
+          data: { code: "ABC234" },
+          rawRequest: { ip: "203.0.113.10" }
+        }),
+        (err) => err instanceof HttpsError && err.code === "not-found"
+      );
+    });
+
+    test("createFamily blocks 11th call per hour from same IP across rotating UIDs", async (t) => {
+      const { db } = createRateLimitFirestoreStub();
+      const originalFirestore = admin.firestore;
+      const mockedFirestore = Object.assign(() => db, {
+        FieldValue: originalFirestore.FieldValue
+      });
+      t.mock.getter(admin, "firestore", () => mockedFirestore);
+
+      for (let i = 1; i <= 10; i++) {
+        const res = await createFamily.run({
+          auth: { uid: `anon-${i}`, token: {} },
+          data: { familyName: "Testfamilie" },
+          rawRequest: { ip: "203.0.113.20" }
+        });
+        assert.equal(res.familyId, "new-fam-id");
+      }
+
+      await assert.rejects(
+        () => createFamily.run({
+          auth: { uid: "anon-11", token: {} },
+          data: { familyName: "Testfamilie" },
+          rawRequest: { ip: "203.0.113.20" }
+        }),
+        (err) => err instanceof HttpsError && err.code === "resource-exhausted" && err.message === "TOO_MANY_REQUESTS"
+      );
     });
   });
 });

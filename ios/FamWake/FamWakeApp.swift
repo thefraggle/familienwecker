@@ -6,9 +6,16 @@ import FirebaseMessaging
 import Aptabase
 import UserNotifications
 import FirebaseFirestore
+import FirebaseAppCheck
 
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate, MessagingDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
+        #if DEBUG || targetEnvironment(simulator)
+        AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())
+        #else
+        // shortcut: DeviceCheckProviderFactory requires no extra provisioning profile entitlement; upgrade to AppAttestProviderFactory once App Attest entitlement is added to Apple portal profile
+        AppCheck.setAppCheckProviderFactory(DeviceCheckProviderFactory())
+        #endif
         FirebaseApp.configure()
         if let clientID = FirebaseApp.app()?.options.clientID {
             GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)

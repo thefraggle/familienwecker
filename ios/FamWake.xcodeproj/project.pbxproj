@@ -17,6 +17,7 @@
 		4F17EEDD79E7E0F7C84DFC02 /* SnapshotHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C6E54CFA014A4B969C74152 /* SnapshotHelper.swift */; };
 		6930FAACECDF6AB26414998D /* FamWakeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429FA24C9471060946B76511 /* FamWakeUITests.swift */; };
 		A10000012F80000000000001 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = A10000002F80000000000001 /* FirebaseMessaging */; };
+		A10000152F80000000000008 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = A10000142F80000000000008 /* FirebaseAppCheck */; };
 		A10000032F80000000000002 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A10000022F80000000000002 /* GoogleSignIn */; };
 		A10000052F80000000000003 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = A10000042F80000000000003 /* GoogleSignInSwift */; };
 		A10000072F80000000000004 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = A10000062F80000000000004 /* Lottie */; };
@@ -88,6 +89,7 @@
 				C24673F42F7586810060DFFC /* FirebaseFirestore in Frameworks */,
 				C24673F62F7586810060DFFC /* FirebaseFunctions in Frameworks */,
 				A10000012F80000000000001 /* FirebaseMessaging in Frameworks */,
+				A10000152F80000000000008 /* FirebaseAppCheck in Frameworks */,
 				A10000032F80000000000002 /* GoogleSignIn in Frameworks */,
 				A10000052F80000000000003 /* GoogleSignInSwift in Frameworks */,
 				A10000072F80000000000004 /* Lottie in Frameworks */,
@@ -219,6 +221,7 @@
 				C24673F32F7586810060DFFC /* FirebaseFirestore */,
 				C24673F52F7586810060DFFC /* FirebaseFunctions */,
 				A10000002F80000000000001 /* FirebaseMessaging */,
+				A10000142F80000000000008 /* FirebaseAppCheck */,
 				A10000022F80000000000002 /* GoogleSignIn */,
 				A10000042F80000000000003 /* GoogleSignInSwift */,
 				A10000062F80000000000004 /* Lottie */,
@@ -753,6 +756,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C24673F02F7586810060DFFC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseMessaging;
+		};
+		A10000142F80000000000008 /* FirebaseAppCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C24673F02F7586810060DFFC /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAppCheck;
 		};
 		A10000022F80000000000002 /* GoogleSignIn */ = {
 			isa = XCSwiftPackageProductDependency;

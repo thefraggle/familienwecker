@@ -126,6 +126,8 @@ dependencies {
     implementation(libs.firebase.common.ktx)
     implementation(libs.firebase.functions)
     implementation(libs.firebase.messaging)
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.kotlinx.coroutines.play.services)
     // GitLive Auth für FirebaseUser und GoogleAuthProvider.credential()
     implementation(libs.firebase.gitlive.auth)
