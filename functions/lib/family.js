@@ -442,7 +442,54 @@ exports.deleteFamily = onCall(
   }
 );
 
-// ─── Feature #2: Reihenfolge / Weckzeit geändert ─────────────────────────────
+async function resolveChangedByUid(candidateUids, familyId, now) {
+  for (const uid of candidateUids) {
+    if (!uid) continue;
+
+    // 1. user_action Subcollection-Dokument prüfen
+    let metaSnap = await admin.firestore()
+      .collection("users").doc(uid)
+      .collection("pushMeta").doc("user_action")
+      .get();
+    let meta = metaSnap.data();
+
+    // 2. reorder Subcollection-Dokument prüfen (Fallback)
+    if (!meta) {
+      metaSnap = await admin.firestore()
+        .collection("users").doc(uid)
+        .collection("pushMeta").doc("reorder")
+        .get();
+      meta = metaSnap.data();
+    }
+
+    // 3. Altes reorder-Map-Feld im User-Dokument prüfen (Fallback)
+    if (!meta) {
+      const userSnap = await admin.firestore().collection("users").doc(uid).get();
+      meta = userSnap.data()?.pushMeta?.reorder;
+    }
+
+    if (isWithinActionWindow(meta, familyId, now)) {
+      return uid;
+    }
+  }
+  return null;
+}
+
+async function acquirePushLock(familyId, lockField, now) {
+  const lockRef = admin.firestore().collection("_pushLocks").doc(familyId);
+  let shouldSend = false;
+  await admin.firestore().runTransaction(async t => {
+    const lockSnap = await t.get(lockRef);
+    const prev = lockSnap.exists ? (lockSnap.data()[lockField] ?? lockSnap.data().lastPush ?? 0) : 0;
+    if (!lockSnap.exists || (now - prev) >= 15000) {
+      t.set(lockRef, { [lockField]: now }, { merge: true });
+      shouldSend = true;
+    }
+  });
+  return shouldSend;
+}
+
+// ─── Feature #2 & #85: Reihenfolge / Weckzeit / Member-Bestand geändert ──────
 exports.onMemberScheduleChanged = onDocumentWritten(
   {
     document: "families/{familyId}/members/{memberId}",
@@ -452,99 +499,94 @@ exports.onMemberScheduleChanged = onDocumentWritten(
     const before = event.data.before?.data();
     const after = event.data.after?.data();
 
-    // Nur bei echten Updates reagieren (kein Create/Delete)
-    if (!before || !after) return;
-
-    // Änderungstyp bestimmen: Schedule-Felder vs. Status-Felder
-    const scheduleFields = ["earliestWakeUp", "latestWakeUp", "sequenceOrder", "dayProfiles"];
-    const scheduleChanged = scheduleFields.some(f => JSON.stringify(before[f]) !== JSON.stringify(after[f]));
-    const statusChanged = before.isPaused !== after.isPaused ||
-      before.deviceAlarmEnabled !== after.deviceAlarmEnabled;
-
-    if (!scheduleChanged && !statusChanged) return;
-
-    // Auch Änderungen an ungeclaimten Kinderprofilen verschieben die Rückwärts-Planung der Familie.
-    // Die 5s-Push-Lock-Transaktion bündelt Batch-Reorder-Events ohnehin auf eine Notification.
+    const isCreate = !before && Boolean(after);
+    const isDelete = Boolean(before) && !after;
+    if (!isCreate && !isDelete) {
+      if (!before || !after) return;
+      const scheduleFields = [
+        "earliestWakeUp",
+        "latestWakeUp",
+        "sequenceOrder",
+        "dayProfiles",
+        "bathroomDurationMinutes",
+        "breakfastDurationMinutes",
+        "wantsBreakfast",
+        "leaveHomeTime",
+        "isSimpleMode",
+      ];
+      const scheduleChanged = scheduleFields.some(f => JSON.stringify(before[f]) !== JSON.stringify(after[f]));
+      const statusChanged = before.isPaused !== after.isPaused ||
+        before.deviceAlarmEnabled !== after.deviceAlarmEnabled;
+      if (!scheduleChanged && !statusChanged) return;
+    }
 
     const familyId = event.params.familyId;
     const now = Date.now();
 
-    // Alle Family-Members laden
     const membersSnap = await admin.firestore()
       .collection("families").doc(familyId)
       .collection("members")
       .get();
 
-    // Sender-Erkennung vor dem Lock: wer hat die Änderung manuell ausgelöst?
-    let changedBy = null;
-    for (const doc of membersSnap.docs) {
-      const uid = doc.data().claimedByUserId;
-      if (!uid) continue;
+    const claimedUids = [...new Set(membersSnap.docs.map(d => d.data().claimedByUserId).filter(Boolean))];
+    if (claimedUids.length === 0) return;
 
-      // 1. user_action Subcollection-Dokument prüfen
-      let metaSnap = await admin.firestore()
-        .collection("users").doc(uid)
-        .collection("pushMeta").doc("user_action")
-        .get();
-      let meta = metaSnap.data();
-
-      // 2. reorder Subcollection-Dokument prüfen (Fallback)
-      if (!meta) {
-        metaSnap = await admin.firestore()
-          .collection("users").doc(uid)
-          .collection("pushMeta").doc("reorder")
-          .get();
-        meta = metaSnap.data();
-      }
-
-      // 3. Altes reorder-Map-Feld im User-Dokument prüfen (Fallback)
-      if (!meta) {
-        const userSnap = await admin.firestore().collection("users").doc(uid).get();
-        const userData = userSnap.data();
-        meta = userData?.pushMeta?.reorder;
-      }
-
-      if (isWithinActionWindow(meta, familyId, now)) {
-        changedBy = uid;
-        break;
-      }
-    }
-
-    // Wenn kein Auslöser gefunden wurde -> Automatische Systemänderung (z.B. Daily Reset) -> Stumm abbrechen,
-    // bevor der 15s-Push-Lock erworben wird.
+    const changedBy = await resolveChangedByUid(claimedUids, familyId, now);
+    // Wenn kein Auslöser gefunden wurde -> Automatische Systemänderung (z.B. Daily Reset) -> Stumm abbrechen
     if (!changedBy) return;
 
-    // Rate-Limit: nur 1 Push pro Familie alle 15 Sekunden.
-    // Fängt Batch-Write-Duplikate ab – bei Drag & Drop werden N Members
-    // jeweils mit 2s Debounce geschrieben, was gestaffelte Triggers erzeugt.
-    const lockRef = admin.firestore().collection("_pushLocks").doc(familyId);
-    let shouldSend = false;
-    await admin.firestore().runTransaction(async t => {
-      const lockSnap = await t.get(lockRef);
-      if (!lockSnap.exists || (now - (lockSnap.data().lastPush || 0)) >= 15000) {
-        t.set(lockRef, { lastPush: now });
-        shouldSend = true;
-      }
-    });
+    const shouldSend = await acquirePushLock(familyId, "lastMemberPush", now);
     if (!shouldSend) return;
 
-    // Empfängerliste: ALLE geclaimten Members außer dem Auslöser.
-    // Kein Positions-Filter: der Schedule wird rückwärts berechnet, daher
-    // betrifft JEDE Änderung (Reorder, Pause, Alarm-Toggle, Zeiten) alle.
-    // Familienmitglieder sollen auch bei nicht-eigener Betroffenheit informiert werden,
-    // damit sie ggf. eingreifen und den Plan anpassen können.
-    const recipientUids = [];
-    for (const doc of membersSnap.docs) {
-      const d = doc.data();
-      const uid = d.claimedByUserId;
-      if (!uid || uid === changedBy) continue;
-      recipientUids.push(uid);
-    }
-
+    const recipientUids = claimedUids.filter(uid => uid !== changedBy);
     if (recipientUids.length === 0) return;
 
     await sendPushToUsers(recipientUids, {
       type: "schedule_change",
+      revisionMs: String(now),
+    });
+  }
+);
+
+// ─── #85: Familienweite Plan-Settings (Urlaub, Puffer, Zeitzone) geändert ─────
+exports.onFamilyScheduleSettingsChanged = onDocumentWritten(
+  {
+    document: "families/{familyId}",
+    region: "europe-west3",
+  },
+  async (event) => {
+    const before = event.data.before?.data();
+    const after = event.data.after?.data();
+    if (!before || !after) return;
+
+    const settingsFields = ["vacationUntil", "globalBufferMinutes", "timeZone"];
+    const changed = settingsFields.some(f => JSON.stringify(before[f] ?? null) !== JSON.stringify(after[f] ?? null));
+    if (!changed) return;
+
+    const familyId = event.params.familyId;
+    const now = Date.now();
+
+    const membersSnap = await admin.firestore()
+      .collection("families").doc(familyId)
+      .collection("members")
+      .get();
+
+    const claimedUids = membersSnap.docs.map(d => d.data().claimedByUserId).filter(Boolean);
+    const candidateUids = [...new Set([...claimedUids, ...(after.userIds || [])])];
+    if (candidateUids.length === 0) return;
+
+    const changedBy = await resolveChangedByUid(candidateUids, familyId, now);
+    if (!changedBy) return;
+
+    const shouldSend = await acquirePushLock(familyId, "lastSettingsPush", now);
+    if (!shouldSend) return;
+
+    const recipientUids = claimedUids.filter(uid => uid !== changedBy);
+    if (recipientUids.length === 0) return;
+
+    await sendPushToUsers(recipientUids, {
+      type: "schedule_change",
+      revisionMs: String(now),
     });
   }
 );

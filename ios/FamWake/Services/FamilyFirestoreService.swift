@@ -167,6 +167,38 @@ final class FamilyFirestoreService {
         trackUserActionNonBlocking(familyId: familyId)
     }
 
+    /// Lädt Familie & Mitglieder im Hintergrund direkt vom Server und aktualisiert UserDefaults + LocalMemberStore (#85).
+    func syncFamilySnapshotToLocalCache(familyId: String) async -> Bool {
+        guard Auth.auth().currentUser != nil, !familyId.isEmpty else { return false }
+        do {
+            let familyRef = db.collection("families").document(familyId)
+            let familyDoc = try await familyRef.getDocument(source: .server)
+            guard familyDoc.exists, let famData = familyDoc.data() else { return false }
+
+            let membersSnap = try await familyRef.collection("members").getDocuments(source: .server)
+            let parsedMembers = membersSnap.documents.map {
+                FamilyMember.fromFirestore($0.data(), id: $0.documentID)
+            }
+
+            if let vac = famData["vacationUntil"] as? String, !vac.isEmpty {
+                UserDefaults.standard.set(vac, forKey: "vacation_until")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "vacation_until")
+            }
+            let buf = famData["globalBufferMinutes"] as? Int ?? 0
+            UserDefaults.standard.set(buf, forKey: "global_buffer_minutes")
+
+            LocalMemberStore.shared.save(members: parsedMembers, familyId: familyId)
+            AlarmService.shared.scheduleEveningReminder()
+            return true
+        } catch {
+            #if DEBUG
+            print("syncFamilySnapshotToLocalCache failed: \(error.localizedDescription)")
+            #endif
+            return false
+        }
+    }
+
     func resetMembersBatch(familyId: String, membersToUpdate: [FamilyMember], todayStr: String) async throws {
         var idx = 0
         while idx < membersToUpdate.count {

@@ -48,11 +48,11 @@ class FamWakeMessagingService : FirebaseMessagingService() {
             FirebaseMessaging.getInstance().token
                 .addOnSuccessListener { token ->
                     if (pushEnabled) {
-                        if (BuildConfig.DEBUG) Log.d(TAG, "FCM-Token erhalten → speichere in Firestore")
-                        saveTokenToFirestore(uid, token)
+                        if (BuildConfig.DEBUG) Log.d(TAG, "FCM-Token erhalten → speichere in Firestore (alerts=true)")
+                        saveTokenToFirestore(uid, token, alertsEnabled = true)
                     } else {
-                        if (BuildConfig.DEBUG) Log.d(TAG, "FCM-Token erhalten, Push OFF → lösche aus Firestore")
-                        deleteTokenFromFirestore(uid, token)
+                        if (BuildConfig.DEBUG) Log.d(TAG, "FCM-Token erhalten, Push OFF → speichere Silent-Only (alerts=false)")
+                        saveTokenToFirestore(uid, token, alertsEnabled = false)
                     }
                 }
                 .addOnFailureListener { e ->
@@ -61,13 +61,13 @@ class FamWakeMessagingService : FirebaseMessagingService() {
         }
 
         /**
-         * Löscht den FCM Token aus Firestore (Push-Toggle OFF).
-         * Der lokale Token bleibt – bei Toggle-ON sofort wieder registrierbar.
+         * Markiert den FCM Token in Firestore als silent-only (Push-Toggle OFF),
+         * damit stille Background-Alarm-Resyncs weiterhin zugestellt werden (#85).
          */
         fun deleteToken() {
             val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
             FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
-                deleteTokenFromFirestore(uid, token)
+                saveTokenToFirestore(uid, token, alertsEnabled = false)
             }
         }
 
@@ -126,14 +126,15 @@ class FamWakeMessagingService : FirebaseMessagingService() {
                 .addOnFailureListener { if (BuildConfig.DEBUG) Log.w(TAG, "Token-Delete fehlgeschlagen: ${it.message}") }
         }
 
-        private fun saveTokenToFirestore(uid: String, token: String) {
+        private fun saveTokenToFirestore(uid: String, token: String, alertsEnabled: Boolean = true) {
             // FCM-Tokens enthalten `:` – als Firestore-ID verboten.
             // SHA-256-Hash als sichere Dokument-ID; Token selbst als Feld.
             val docId = sha256(token)
             val tokenData = mapOf(
-                "token"       to token,
-                "platform"    to "android",
-                "lastRefresh" to com.google.firebase.Timestamp.now()
+                "token"         to token,
+                "platform"      to "android",
+                "alertsEnabled" to alertsEnabled,
+                "lastRefresh"   to com.google.firebase.Timestamp.now()
             )
             FirebaseFirestore.getInstance()
                 .collection("users").document(uid)
@@ -152,23 +153,28 @@ class FamWakeMessagingService : FirebaseMessagingService() {
     /** Wird von Firebase aufgerufen wenn ein neuer Token generiert wird. */
     override fun onNewToken(token: String) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
-        // Push-Toggle prüfen – bei OFF keinen neuen Token in Firestore speichern
+        // Push-Toggle prüfen – Token bleibt auch bei OFF für Silent-Resync registriert
         val pushEnabled = getSharedPreferences("famwake_push_prefs", MODE_PRIVATE)
             .getBoolean("push_enabled", true)
-        if (pushEnabled) {
-            saveTokenToFirestore(uid, token)
-        }
+        saveTokenToFirestore(uid, token, alertsEnabled = pushEnabled)
     }
 
     /** Verarbeitet eingehende FCM-Datennachrichten und zeigt Notifications an. */
     override fun onMessageReceived(message: RemoteMessage) {
         val type = message.data["type"] ?: return
 
-        // Push-Benachrichtigungen in der App deaktiviert → lautlos ignorieren.
+        // Stiller Background-Wecker-Resync läuft unabhängig vom Banner-Toggle (#85)
+        if (type == "schedule_change") {
+            kotlinx.coroutines.runBlocking {
+                runCatching { de.familienwecker.famwake.alarm.BackgroundAlarmResyncer.resync(applicationContext) }
+            }
+        }
+
+        // Push-Benachrichtigungen in der App deaktiviert oder explizit silentOnly → kein Banner.
         // SharedPreferences direkt lesen (synchron), weil DataStore bei Kaltstart
         // durch den FCM-Service noch nicht geladen sein kann (gibt Default=true zurück).
         val prefs = getSharedPreferences("famwake_push_prefs", MODE_PRIVATE)
-        if (!prefs.getBoolean("push_enabled", true)) return
+        if (!prefs.getBoolean("push_enabled", true) || message.data["silentOnly"] == "true") return
 
         // Client-Debounce: doppelte Pushes desselben Typs innerhalb 10s ignorieren
         val now = System.currentTimeMillis()

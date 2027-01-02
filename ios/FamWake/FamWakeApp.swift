@@ -102,10 +102,46 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         // FCM Data Message empfangen
         if let type = userInfo["type"] as? String {
             let hasAlert = (userInfo["aps"] as? [AnyHashable: Any])?["alert"] != nil
-            if !hasAlert {
+            let isSilentOnly = (userInfo["silentOnly"] as? String) == "true"
+            if !hasAlert && !isSilentOnly {
                 let senderName = userInfo["senderName"] as? String
                 handleIncomingDataMessage(type: type, senderName: senderName)
             }
+
+            if type == "schedule_change",
+               let fid = UserDefaults.standard.string(forKey: "family_id"),
+               !fid.isEmpty,
+               !UserDefaults.standard.bool(forKey: "is_local_only_family") {
+                var finished = false
+                var bgTaskId: UIBackgroundTaskIdentifier = .invalid
+                let finishOnce: (UIBackgroundFetchResult) -> Void = { result in
+                    DispatchQueue.main.async {
+                        guard !finished else { return }
+                        finished = true
+                        completionHandler(result)
+                        if bgTaskId != .invalid {
+                            UIApplication.shared.endBackgroundTask(bgTaskId)
+                            bgTaskId = .invalid
+                        }
+                    }
+                }
+                bgTaskId = application.beginBackgroundTask(withName: "FamWakeScheduleResync") {
+                    finishOnce(.failed)
+                }
+                Task {
+                    try? await Task.sleep(nanoseconds: 2_500_000_000)
+                    let synced = await FamilyFirestoreService.shared.syncFamilySnapshotToLocalCache(familyId: fid)
+                    if synced {
+                        await AlarmService.rescheduleFromLocalCache()
+                        await MainActor.run {
+                            NotificationCenter.default.post(name: Notification.Name("recalculateScheduleFromIntent"), object: nil)
+                        }
+                    }
+                    finishOnce(synced ? .newData : .failed)
+                }
+                return
+            }
+
             completionHandler(.newData)
             return
         }

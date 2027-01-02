@@ -25,8 +25,11 @@ fun parseBreakfastDuration(raw: Any?): Long? = when (raw) {
  * Nutzt android.get() für alle Felder die Serialization-Probleme verursachen könnten.
  */
 @Suppress("UNCHECKED_CAST")
-fun DocumentSnapshot.toFamilyMember(): FamilyMember {
-    val rawProfiles = android.get("dayProfiles") as? Map<*, *>
+fun DocumentSnapshot.toFamilyMember(): FamilyMember = android.toFamilyMember()
+
+@Suppress("UNCHECKED_CAST")
+fun com.google.firebase.firestore.DocumentSnapshot.toFamilyMember(): FamilyMember {
+    val rawProfiles = get("dayProfiles") as? Map<*, *>
     val dayProfiles = rawProfiles?.mapNotNull { (key, value) ->
         val dayNum = key.toString().toIntOrNull() ?: return@mapNotNull null
         val map = value as? Map<*, *> ?: return@mapNotNull null
@@ -69,15 +72,15 @@ fun DocumentSnapshot.toFamilyMember(): FamilyMember {
         )
     }?.toMap()?.takeIf { it.isNotEmpty() }
 
-    // android.get() umgeht Serialization-Probleme mit Any? und Timestamp
-    val createdAtRaw = android.get("createdAt")
+    // get() auf nativem DocumentSnapshot umgeht Serialization-Probleme mit Any? und Timestamp
+    val createdAtRaw = get("createdAt")
     val createdAt: Long? = when (createdAtRaw) {
         is Timestamp -> createdAtRaw.seconds * 1000L
         is Number -> createdAtRaw.toLong()
         else -> null
     }
 
-    val lastUpdatedRaw = android.get("lastUpdatedAt")
+    val lastUpdatedRaw = get("lastUpdatedAt")
     val lastUpdatedAt: Long? = when (lastUpdatedRaw) {
         is Timestamp -> lastUpdatedRaw.seconds * 1000L
         is Number -> lastUpdatedRaw.toLong()
@@ -85,7 +88,7 @@ fun DocumentSnapshot.toFamilyMember(): FamilyMember {
     }
 
     // Snooze-State: als Firestore Timestamp gespeichert
-    val snoozeUntilRaw = android.get("snoozeUntil")
+    val snoozeUntilRaw = get("snoozeUntil")
     val snoozeUntil: kotlinx.datetime.LocalDateTime? = when (snoozeUntilRaw) {
         is Timestamp -> {
             val millis = snoozeUntilRaw.seconds * 1000L + snoozeUntilRaw.nanoseconds / 1_000_000L
@@ -94,7 +97,7 @@ fun DocumentSnapshot.toFamilyMember(): FamilyMember {
         }
         else -> null
     }
-    val snoozeCount: Int = when (val raw = android.get("snoozeCount")) {
+    val snoozeCount: Int = when (val raw = get("snoozeCount")) {
         is Long -> raw.toInt()
         is Number -> raw.toInt()
         else -> 0
@@ -102,31 +105,31 @@ fun DocumentSnapshot.toFamilyMember(): FamilyMember {
 
     return FamilyMember(
         id = id,
-        name = get("name") ?: "Unknown",
-        latestWakeUp = (get<String?>("latestWakeUp"))?.let {
+        name = getString("name") ?: "Unknown",
+        latestWakeUp = getString("latestWakeUp")?.let {
             try { LocalTime.parse(it) } catch (e: Exception) { LocalTime(7, 30) }
         } ?: LocalTime(7, 30),
-        earliestWakeUp = (get<String?>("earliestWakeUp"))?.let {
+        earliestWakeUp = getString("earliestWakeUp")?.let {
             try { LocalTime.parse(it) } catch (e: Exception) { LocalTime(6, 0) }
         } ?: LocalTime(6, 0),
-        bathroomDurationMinutes = get<Long?>("bathroomDurationMinutes") ?: 20L,
-        wantsBreakfast = get<Boolean?>("wantsBreakfast") ?: true,
-        leaveHomeTime = (get<String?>("leaveHomeTime"))?.let {
+        bathroomDurationMinutes = getLong("bathroomDurationMinutes") ?: 20L,
+        wantsBreakfast = getBoolean("wantsBreakfast") ?: true,
+        leaveHomeTime = getString("leaveHomeTime")?.let {
             try { LocalTime.parse(it) } catch (e: Exception) { null }
         },
-        breakfastDurationMinutes = parseBreakfastDuration(android.get("breakfastDurationMinutes")),
-        isPaused = get<Boolean?>("isPaused") ?: false,
-        isAwakeToday = get<Boolean?>("isAwakeToday") ?: false,
-        lastResetDate = get("lastResetDate") ?: "",
-        claimedByUserId = get("claimedByUserId"),
-        claimedByUserName = get("claimedByUserName"),
-        claimedByDeviceId = get("claimedByDeviceId"),
-        sequenceOrder = get<Long?>("sequenceOrder")?.toInt() ?: 0,
+        breakfastDurationMinutes = parseBreakfastDuration(get("breakfastDurationMinutes")),
+        isPaused = getBoolean("isPaused") ?: false,
+        isAwakeToday = getBoolean("isAwakeToday") ?: false,
+        lastResetDate = getString("lastResetDate") ?: "",
+        claimedByUserId = getString("claimedByUserId"),
+        claimedByUserName = getString("claimedByUserName"),
+        claimedByDeviceId = getString("claimedByDeviceId"),
+        sequenceOrder = getLong("sequenceOrder")?.toInt() ?: 0,
         createdAt = createdAt,
         lastUpdatedAt = lastUpdatedAt,
-        deviceAlarmEnabled = get("deviceAlarmEnabled"),
+        deviceAlarmEnabled = getBoolean("deviceAlarmEnabled"),
         dayProfiles = dayProfiles,
-        isSimpleMode = get<Boolean?>("isSimpleMode") ?: false,
+        isSimpleMode = getBoolean("isSimpleMode") ?: false,
         snoozeUntil = snoozeUntil,
         snoozeCount = snoozeCount
     )

@@ -38,29 +38,37 @@ class MessagingService {
                         return
                     }
                     #if DEBUG
-                    print("FCM Token erhalten: speichere in Firestore")
+                    print("FCM Token erhalten: speichere in Firestore (alerts=\(pushEnabled))")
                     #endif
                     self.lastSavedToken = token
                     self.lastSaveTime = Date()
-                    self.saveTokenToFirestore(uid: uid, token: token)
+                    self.saveTokenToFirestore(uid: uid, token: token, alertsEnabled: pushEnabled)
                 } else {
+                    // Token bleibt für stille Background-Alarm-Resyncs registriert (#85)
+                    if let lastToken = self.lastSavedToken,
+                       let lastTime = self.lastSaveTime,
+                       lastToken == token,
+                       Date().timeIntervalSince(lastTime) < 30 {
+                        return
+                    }
                     #if DEBUG
-                    print("FCM Token erhalten, aber Push deaktiviert – lösche aus Firestore")
+                    print("FCM Token erhalten, aber Push deaktiviert – speichere alertsEnabled=false")
                     #endif
-                    self.deleteTokenFromFirestore(uid: uid, token: token)
+                    self.lastSavedToken = token
+                    self.lastSaveTime = Date()
+                    self.saveTokenToFirestore(uid: uid, token: token, alertsEnabled: false)
                 }
             }
         }
     }
     
-    /// Löscht den FCM Token aus Firestore (Push-Toggle OFF).
-    /// Der lokale Token bleibt bestehen, damit er bei Toggle-ON sofort wieder registriert werden kann.
+    /// Markiert den FCM Token als silent-only (Push-Toggle OFF), damit stille Background-Alarm-Resyncs weiterhin ankommen (#85).
     func deleteToken() {
         guard let uid = Auth.auth().currentUser?.uid else { return }
         
         Messaging.messaging().token { token, error in
             if let token = token {
-                self.deleteTokenFromFirestore(uid: uid, token: token)
+                self.saveTokenToFirestore(uid: uid, token: token, alertsEnabled: false)
             }
         }
     }
@@ -113,11 +121,12 @@ class MessagingService {
         }
     }
     
-    private func saveTokenToFirestore(uid: String, token: String) {
+    private func saveTokenToFirestore(uid: String, token: String, alertsEnabled: Bool = true) {
         let docId = sha256(token)
         let tokenData: [String: Any] = [
             "token": token,
             "platform": "ios",
+            "alertsEnabled": alertsEnabled,
             "lastRefresh": FieldValue.serverTimestamp()
         ]
         

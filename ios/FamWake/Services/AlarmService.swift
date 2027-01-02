@@ -250,7 +250,7 @@ final class AlarmService: ObservableObject {
         )
     }
 
-    static func scheduleWakeUpDirect(wakeUpTime: Date, memberId: String, memberName: String, soundUri: String?, isSnooze: Bool) async throws {
+    static func scheduleWakeUpDirect(wakeUpTime: Date, memberId: String, memberName: String, soundUri: String?, isSnooze: Bool, allowInteractiveAuthRequest: Bool = true) async throws {
         // Legacy-UUID bereinigen, falls früher eine Zufalls-UUID gespeichert war
         let key = "alarm_uuid_\(memberId)"
         let canonical = deterministicUUID(for: memberId)
@@ -263,7 +263,12 @@ final class AlarmService: ObservableObject {
             UserDefaults.standard.removeObject(forKey: key)
         }
 
-        let status = try await AlarmManager.shared.requestAuthorization()
+        let status: AlarmManager.AuthorizationState
+        if allowInteractiveAuthRequest {
+            status = try await AlarmManager.shared.requestAuthorization()
+        } else {
+            status = AlarmManager.shared.authorizationState
+        }
         if status != .authorized {
             throw NSError(domain: "AlarmKit", code: 1, userInfo: [NSLocalizedDescriptionKey: "Not authorized"])
         }
@@ -456,7 +461,8 @@ final class AlarmService: ObservableObject {
                 memberId: myId,
                 memberName: mySched.member.name,
                 soundUri: soundUri,
-                isSnooze: false
+                isSnooze: false,
+                allowInteractiveAuthRequest: false
             )
             return
         }

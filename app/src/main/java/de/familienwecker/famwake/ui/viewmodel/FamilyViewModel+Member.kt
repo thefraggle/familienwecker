@@ -208,6 +208,7 @@ fun FamilyViewModel.removeMember(id: String) {
     Aptabase.instance.trackEvent("member_deleted")
     val wasMyMember = myMemberId.value == id
     scope.launch {
+        auth.currentUser?.uid?.let { repository.setUserActionMeta(it, currentFamilyId) }
         val result = repository.removeMember(currentFamilyId, id)
         if (result.isSuccess) {
             memberRepository.deleteMember(id)

@@ -167,11 +167,14 @@ async function sendPushToUser(uid, payload) {
 
   // Token ist als Feld gespeichert (Dokument-ID ist SHA-256-Hash, da FCM-Token ':' enthält)
   const tokenDocs = tokensSnap.docs
-    .map(d => ({ token: d.data().token, docId: d.id }))
+    .map(d => ({
+      token: d.data().token,
+      docId: d.id,
+      alertsEnabled: d.data().alertsEnabled !== false,
+    }))
     .filter(t => !!t.token);
-  const tokens = tokenDocs.map(t => t.token);
 
-  if (tokens.length === 0) return;
+  if (tokenDocs.length === 0) return;
 
   let titleLocKey = "";
   let bodyLocKey = "";
@@ -189,18 +192,49 @@ async function sendPushToUser(uid, payload) {
     bodyLocKey = payload.senderName ? "notif_bathroom_free_body_arg" : "notif_bathroom_free_body";
   }
 
+  const alertDocs = tokenDocs.filter(t => t.alertsEnabled);
+  const silentDocs = payload.type === "schedule_change"
+    ? tokenDocs.filter(t => !t.alertsEnabled)
+    : [];
+
   // FCM sendEachForMulticast unterstützt maximal 500 Tokens pro Aufruf
   const deleteOps = [];
-  for (let i = 0; i < tokenDocs.length; i += 500) {
-    const chunkDocs = tokenDocs.slice(i, i + 500);
-    const chunkTokens = chunkDocs.map(t => t.token);
-    const message = {
+  const sendBatches = async (docs, buildMessage) => {
+    for (let i = 0; i < docs.length; i += 500) {
+      const chunkDocs = docs.slice(i, i + 500);
+      const chunkTokens = chunkDocs.map(t => t.token);
+      const response = await admin.messaging().sendEachForMulticast(buildMessage(chunkTokens));
+      response.responses.forEach((res, idx) => {
+        if (!res.success) {
+          const code = res.error?.code || "";
+          if (
+            code === "messaging/registration-token-not-registered" ||
+            code === "messaging/invalid-registration-token" ||
+            code === "messaging/mismatched-credential" ||
+            code === "messaging/invalid-argument"
+          ) {
+            deleteOps.push(
+              admin.firestore()
+                .collection("users").doc(uid)
+                .collection("fcmTokens").doc(chunkDocs[idx].docId)
+                .delete()
+            );
+          }
+        }
+      });
+    }
+  };
+
+  if (alertDocs.length > 0) {
+    await sendBatches(alertDocs, (chunkTokens) => ({
       tokens: chunkTokens,
       data: {
         type: payload.type || "info",
         title: payload.title || "",
         body: payload.body || "",
         senderName: payload.senderName || "",
+        silentOnly: "false",
+        revisionMs: payload.revisionMs ? String(payload.revisionMs) : "",
       },
       android: { priority: "high" },
       apns: {
@@ -219,28 +253,35 @@ async function sendPushToUser(uid, payload) {
           }
         }
       }
-    };
+    }));
+  }
 
-    const response = await admin.messaging().sendEachForMulticast(message);
-    response.responses.forEach((res, idx) => {
-      if (!res.success) {
-        const code = res.error?.code || "";
-        if (
-          code === "messaging/registration-token-not-registered" ||
-          code === "messaging/invalid-registration-token" ||
-          code === "messaging/mismatched-credential" ||
-          code === "messaging/invalid-argument"
-        ) {
-          deleteOps.push(
-            admin.firestore()
-              .collection("users").doc(uid)
-              .collection("fcmTokens").doc(chunkDocs[idx].docId)
-              .delete()
-          );
+  if (silentDocs.length > 0) {
+    await sendBatches(silentDocs, (chunkTokens) => ({
+      tokens: chunkTokens,
+      data: {
+        type: "schedule_change",
+        title: "",
+        body: "",
+        senderName: "",
+        silentOnly: "true",
+        revisionMs: payload.revisionMs ? String(payload.revisionMs) : "",
+      },
+      android: { priority: "high" },
+      apns: {
+        headers: {
+          "apns-push-type": "background",
+          "apns-priority": "5"
+        },
+        payload: {
+          aps: {
+            "content-available": 1
+          }
         }
       }
-    });
+    }));
   }
+
   if (deleteOps.length > 0) await Promise.allSettled(deleteOps);
 }
 

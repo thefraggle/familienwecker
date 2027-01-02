@@ -128,6 +128,7 @@ class FamilyViewModel(
 
         scope.launch {
             try {
+                auth.currentUser?.uid?.let { repository.setUserActionMeta(it, currentFamilyId) }
                 kotlinx.coroutines.withTimeoutOrNull(4000L) {
                     repository.updateVacationUntil(currentFamilyId, date)
                 }
@@ -825,6 +826,7 @@ class FamilyViewModel(
 
         scope.launch {
             try {
+                auth.currentUser?.uid?.let { repository.setUserActionMeta(it, familyIdValue) }
                 withTimeoutOrNull(4000L) {
                     repository.updateGlobalBufferMinutes(familyIdValue, minutes)
                 }
