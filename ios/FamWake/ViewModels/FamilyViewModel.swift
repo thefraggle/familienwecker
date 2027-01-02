@@ -30,7 +30,9 @@ class FamilyViewModel: ObservableObject {
     @Published var isAwakeTodayLocal: Bool = false
     @Published var isSyncing: Bool = false
     @Published var isOffline: Bool = false
-    @Published var isLocalOnlyFamily: Bool = PendingSyncManager.shared.isLocalOnlyFamily
+    @Published var isLocalOnlyFamily: Bool = UserDefaults.standard.bool(forKey: "is_local_only_family") {
+        didSet { UserDefaults.standard.set(isLocalOnlyFamily, forKey: "is_local_only_family") }
+    }
     @Published var isJoiningFamily: Bool = false
     @Published var errorMessage: String? = nil
     @Published var pendingJoinCode: String? = nil
@@ -155,7 +157,6 @@ class FamilyViewModel: ObservableObject {
                 let tempFamilyId = UUID().uuidString
                 await MainActor.run {
                     saveFamilyLocally(id: tempFamilyId, name: name, code: "")
-                    PendingSyncManager.shared.isLocalOnlyFamily = true
                     isLocalOnlyFamily = true
                     Aptabase.shared.trackEvent("family_created", with: ["offline": true])
                     completion(true)
@@ -1430,7 +1431,6 @@ class FamilyViewModel: ObservableObject {
         if let fid = familyId {
             LocalMemberStore.shared.delete(familyId: fid)
         }
-        PendingSyncManager.shared.clear()
         isLocalOnlyFamily = false
         familyId = nil
         familyName = nil
@@ -1517,7 +1517,6 @@ class FamilyViewModel: ObservableObject {
                 await MainActor.run {
                     LocalMemberStore.shared.migrateFamilyId(from: localFamilyId, to: newFamilyId)
                     saveFamilyLocally(id: newFamilyId, name: name, code: newJoinCode)
-                    PendingSyncManager.shared.isLocalOnlyFamily = false
                     isLocalOnlyFamily = false
                     listenToFamily(id: newFamilyId)
                 }

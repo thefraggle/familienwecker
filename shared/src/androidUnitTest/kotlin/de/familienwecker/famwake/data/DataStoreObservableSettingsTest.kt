@@ -100,23 +100,4 @@ class DataStoreObservableSettingsTest {
         assertFalse(settings.hasKey("k1"))
         assertFalse(settings.hasKey("k2"))
     }
-
-    @Test
-    fun listeners_notifiedOnValueChange() {
-        val fakeStore = FakeDataStore()
-        val settings = createSettings(fakeStore)
-
-        var notifiedValue: String? = null
-        val listener = settings.addStringListener("observe_key", "default") {
-            notifiedValue = it
-        }
-
-        settings.putString("observe_key", "updated_value")
-        assertEquals("updated_value", notifiedValue)
-
-        // Nach Deaktivierung darf keine Benachrichtigung mehr erfolgen
-        listener.deactivate()
-        settings.putString("observe_key", "another_value")
-        assertEquals("updated_value", notifiedValue)
-    }
 }

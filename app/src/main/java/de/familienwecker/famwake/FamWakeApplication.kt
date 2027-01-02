@@ -29,7 +29,7 @@ class FamWakeApplication : Application() {
     }
 
     val appSettings: de.familienwecker.famwake.data.AppSettings by lazy {
-        val settings = de.familienwecker.famwake.data.SettingsFactory(this).createSettings()
+        val settings = de.familienwecker.famwake.data.createDataStoreSettings(this)
         de.familienwecker.famwake.data.AppSettingsImpl(settings)
     }
 

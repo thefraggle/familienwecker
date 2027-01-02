@@ -1,6 +1,6 @@
 package de.familienwecker.famwake.data
 
-import com.russhwolf.settings.ObservableSettings
+import com.russhwolf.settings.Settings
 import com.russhwolf.settings.set
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,7 +109,7 @@ interface FlushableSettings {
     suspend fun flush()
 }
 
-class AppSettingsImpl(private val settings: ObservableSettings) : AppSettings {
+class AppSettingsImpl(private val settings: Settings) : AppSettings {
 
     companion object {
         /** All valid language codes the app supports. "en" is the fallback for unknown values. */

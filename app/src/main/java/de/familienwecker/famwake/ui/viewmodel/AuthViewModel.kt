@@ -24,7 +24,6 @@ import de.familienwecker.famwake.data.LoginFailedException
 import de.familienwecker.famwake.data.AppSettings
 import de.familienwecker.famwake.data.RegistrationFailedException
 import de.familienwecker.famwake.ui.util.UiText
-import de.familienwecker.famwake.util.NetworkUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

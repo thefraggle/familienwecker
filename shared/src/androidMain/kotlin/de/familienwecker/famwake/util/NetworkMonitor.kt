@@ -15,6 +15,17 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class AndroidNetworkMonitor(private val context: Context) : NetworkMonitor {
+    companion object {
+        /** Einmalige synchrone Prüfung auf validierte Internetverbindung. */
+        fun isOnlineNow(context: Context): Boolean {
+            val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = connectivityManager.activeNetwork ?: return false
+            val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+            return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        }
+    }
+
     private val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private val _isOnline = MutableStateFlow(true)
     override val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()

@@ -43,7 +43,6 @@ import dev.gitlive.firebase.auth.auth
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.delay
-import de.familienwecker.famwake.util.NetworkUtils
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities

@@ -89,7 +89,7 @@ fun LoadingScreen(
                     onNavigateToOnboarding()
                 } else if (pendingJoinCode != null) {
                     // Netzwerk-Check vor automatischem Beitritt
-                    if (de.familienwecker.famwake.util.NetworkUtils.isOnline(context)) {
+                    if (de.familienwecker.famwake.util.AndroidNetworkMonitor.isOnlineNow(context)) {
                         familyViewModel.handlePendingJoin { success ->
                             if (success) {
                                 onNavigateToMain()

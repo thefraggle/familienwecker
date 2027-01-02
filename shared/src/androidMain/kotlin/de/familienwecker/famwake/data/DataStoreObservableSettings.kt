@@ -1,25 +1,30 @@
 package de.familienwecker.famwake.data
 
+import android.content.Context
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
-import com.russhwolf.settings.ObservableSettings
-import com.russhwolf.settings.SettingsListener
+import androidx.datastore.preferences.preferencesDataStore
+import com.russhwolf.settings.Settings
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CopyOnWriteArrayList
+
+private val Context.dataStore by preferencesDataStore(name = "famwake_settings")
+
+fun createDataStoreSettings(context: Context): Settings {
+    return DataStoreObservableSettings(context.dataStore)
+}
 
 class DataStoreObservableSettings(
     private val dataStore: DataStore<Preferences>,
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-) : ObservableSettings, FlushableSettings {
+) : Settings, FlushableSettings {
 
     private val cache = ConcurrentHashMap<String, Any>()
-    private val listeners = ConcurrentHashMap<String, CopyOnWriteArrayList<Pair<Class<*>, (Any?) -> Unit>>>()
     private val writeMutex = Mutex()
     private val pendingWrites = ConcurrentHashMap<String, Int>()
     private val pendingClears = java.util.concurrent.atomic.AtomicInteger(0)
@@ -58,22 +63,11 @@ class DataStoreObservableSettings(
                             } else {
                                 cache[keyName] = newValue
                             }
-                            notifyListeners(keyName, newValue)
                         }
                     }
                 }
             } catch (e: Exception) {
                 if (FirebaseRepository.debugLogging) Log.e("DataStoreSettings", "Fehler beim Laden/Beobachten von DataStore: ${e.message}", e)
-            }
-        }
-    }
-
-    private fun notifyListeners(key: String, value: Any?) {
-        listeners[key]?.forEach { (_, callback) ->
-            try {
-                callback(value)
-            } catch (e: Exception) {
-                if (FirebaseRepository.debugLogging) Log.w("DataStoreSettings", "Fehler im Listener für $key: ${e.message}")
             }
         }
     }
@@ -89,9 +83,6 @@ class DataStoreObservableSettings(
 
     override fun clear() {
         cache.clear()
-        listeners.forEach { (_, list) ->
-            list.forEach { (_, callback) -> callback(null) }
-        }
         pendingClears.incrementAndGet()
         scope.launch {
             try {
@@ -110,7 +101,6 @@ class DataStoreObservableSettings(
 
     override fun remove(key: String) {
         cache.remove(key)
-        notifyListeners(key, null)
         pendingWrites.compute(key) { _, count -> (count ?: 0) + 1 }
         scope.launch {
             try {
@@ -136,7 +126,6 @@ class DataStoreObservableSettings(
     // Generic non-blocking put helper
     private fun <T : Any> putValue(keyName: String, value: T, prefKey: Preferences.Key<T>) {
         cache[keyName] = value
-        notifyListeners(keyName, value)
         pendingWrites.compute(keyName) { _, count -> (count ?: 0) + 1 }
         scope.launch {
             try {
@@ -190,63 +179,4 @@ class DataStoreObservableSettings(
     override fun putString(key: String, value: String) = putValue(key, value, stringPreferencesKey(key))
     override fun getString(key: String, defaultValue: String): String = getValue(key, defaultValue)
     override fun getStringOrNull(key: String): String? = getValueOrNull(key)
-
-    private fun addGenericListener(key: String, type: Class<*>, callback: (Any?) -> Unit): SettingsListener {
-        val list = listeners.getOrPut(key) { CopyOnWriteArrayList() }
-        val pair = type to callback
-        list.add(pair)
-        return object : SettingsListener {
-            override fun deactivate() {
-                listeners[key]?.remove(pair)
-            }
-        }
-    }
-
-    override fun addBooleanListener(key: String, defaultValue: Boolean, callback: (Boolean) -> Unit): SettingsListener {
-        return addGenericListener(key, Boolean::class.java) { callback(it as? Boolean ?: defaultValue) }
-    }
-
-    override fun addBooleanOrNullListener(key: String, callback: (Boolean?) -> Unit): SettingsListener {
-        return addGenericListener(key, Boolean::class.java) { callback(it as? Boolean) }
-    }
-
-    override fun addDoubleListener(key: String, defaultValue: Double, callback: (Double) -> Unit): SettingsListener {
-        return addGenericListener(key, Double::class.java) { callback(it as? Double ?: defaultValue) }
-    }
-
-    override fun addDoubleOrNullListener(key: String, callback: (Double?) -> Unit): SettingsListener {
-        return addGenericListener(key, Double::class.java) { callback(it as? Double) }
-    }
-
-    override fun addFloatListener(key: String, defaultValue: Float, callback: (Float) -> Unit): SettingsListener {
-        return addGenericListener(key, Float::class.java) { callback(it as? Float ?: defaultValue) }
-    }
-
-    override fun addFloatOrNullListener(key: String, callback: (Float?) -> Unit): SettingsListener {
-        return addGenericListener(key, Float::class.java) { callback(it as? Float) }
-    }
-
-    override fun addIntListener(key: String, defaultValue: Int, callback: (Int) -> Unit): SettingsListener {
-        return addGenericListener(key, Int::class.java) { callback(it as? Int ?: defaultValue) }
-    }
-
-    override fun addIntOrNullListener(key: String, callback: (Int?) -> Unit): SettingsListener {
-        return addGenericListener(key, Int::class.java) { callback(it as? Int) }
-    }
-
-    override fun addLongListener(key: String, defaultValue: Long, callback: (Long) -> Unit): SettingsListener {
-        return addGenericListener(key, Long::class.java) { callback(it as? Long ?: defaultValue) }
-    }
-
-    override fun addLongOrNullListener(key: String, callback: (Long?) -> Unit): SettingsListener {
-        return addGenericListener(key, Long::class.java) { callback(it as? Long) }
-    }
-
-    override fun addStringListener(key: String, defaultValue: String, callback: (String) -> Unit): SettingsListener {
-        return addGenericListener(key, String::class.java) { callback(it as? String ?: defaultValue) }
-    }
-
-    override fun addStringOrNullListener(key: String, callback: (String?) -> Unit): SettingsListener {
-        return addGenericListener(key, String::class.java) { callback(it as? String) }
-    }
 }
