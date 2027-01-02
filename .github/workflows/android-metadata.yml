@@ -15,6 +15,11 @@ on:
         required: false
         default: true
         type: boolean
+      locales:
+        description: 'Optional comma-separated Play locales (e.g. pt-PT,de-DE); empty = all 29'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -57,11 +62,15 @@ jobs:
           SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
           SYNC_TEXTS: ${{ inputs.sync_texts }}
           SYNC_IMAGES: ${{ inputs.sync_images }}
+          LOCALES: ${{ inputs.locales }}
         run: |
           FLAGS=""
           if [ "$SYNC_IMAGES" != "false" ] && [ "$SYNC_TEXTS" = "false" ]; then
             FLAGS="--images-only"
           elif [ "$SYNC_IMAGES" != "false" ]; then
             FLAGS="--with-images"
+          fi
+          if [ -n "$LOCALES" ]; then
+            FLAGS="$FLAGS --locales=$LOCALES"
           fi
           node distribution/scripts/sync_playstore_metadata.mjs $FLAGS

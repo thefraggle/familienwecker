@@ -151,7 +151,28 @@ async function getGoogleAccessToken(serviceAccount, fetchImpl = fetch) {
   return data.access_token;
 }
 
-async function playApi(token, method, url, { body, contentType, fetchImpl = fetch } = {}) {
+const TRANSIENT_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
+
+function formatPlayApiErrorText(text) {
+  if (!text) return 'Unknown error';
+  try {
+    const parsed = JSON.parse(text);
+    const msg = parsed?.error?.message;
+    if (typeof msg === 'string' && msg.trim().length > 0) {
+      return msg.replace(/\s+/g, ' ').trim();
+    }
+  } catch {
+    // Non-JSON response body
+  }
+  return String(text).replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+async function playApi(
+  token,
+  method,
+  url,
+  { body, contentType, fetchImpl = fetch, maxRetries = 4, retryBaseDelayMs = 1500 } = {}
+) {
   const headers = { Authorization: `Bearer ${token}` };
   let payload = body;
   if (Buffer.isBuffer(body)) {
@@ -161,28 +182,52 @@ async function playApi(token, method, url, { body, contentType, fetchImpl = fetc
     payload = JSON.stringify(body);
   }
 
-  const res = await fetchImpl(url, {
-    method,
-    headers,
-    body: payload,
-  });
-  const text = await res.text();
-  if (!res.ok) {
-    const err = new Error(`Google Play API ${method} ${url} failed (${res.status}): ${text}`);
-    err.status = res.status;
-    err.responseText = text;
-    throw err;
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    try {
+      const res = await fetchImpl(url, {
+        method,
+        headers,
+        body: payload,
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        if (TRANSIENT_HTTP_STATUSES.has(res.status) && attempt < maxRetries) {
+          const delayMs = retryBaseDelayMs * (2 ** attempt);
+          console.warn(`Transient Google Play API ${res.status} on ${method} ${url} — retrying in ${delayMs}ms (${attempt + 1}/${maxRetries})`);
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+          continue;
+        }
+        const err = new Error(`Google Play API ${method} ${url} failed (${res.status}): ${formatPlayApiErrorText(text)}`);
+        err.status = res.status;
+        err.responseText = text;
+        throw err;
+      }
+      return text ? JSON.parse(text) : {};
+    } catch (err) {
+      if (err?.status !== undefined) {
+        throw err;
+      }
+      if (attempt < maxRetries) {
+        const delayMs = retryBaseDelayMs * (2 ** attempt);
+        console.warn(`Network error on ${method} ${url} (${err?.message || err}) — retrying in ${delayMs}ms (${attempt + 1}/${maxRetries})`);
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        continue;
+      }
+      throw err;
+    }
   }
-  return text ? JSON.parse(text) : {};
 }
 
-async function commitEdit(token, baseUrl, editId, fetchImpl = fetch) {
+async function commitEdit(token, baseUrl, editId, { fetchImpl = fetch, retryBaseDelayMs = 1500 } = {}) {
   try {
-    await playApi(token, 'POST', `${baseUrl}/edits/${editId}:commit`, { fetchImpl });
+    await playApi(token, 'POST', `${baseUrl}/edits/${editId}:commit`, { fetchImpl, retryBaseDelayMs });
     console.log(`Committed Google Play edit ${editId} cleanly.`);
   } catch (err) {
     if (err.status === 400 && String(err.responseText || '').includes('changesNotSentForReview')) {
-      await playApi(token, 'POST', `${baseUrl}/edits/${editId}:commit?changesNotSentForReview=true`, { fetchImpl });
+      await playApi(token, 'POST', `${baseUrl}/edits/${editId}:commit?changesNotSentForReview=true`, {
+        fetchImpl,
+        retryBaseDelayMs,
+      });
       console.log(`Committed Google Play edit ${editId} (changesNotSentForReview=true).`);
     } else {
       throw err;
@@ -190,10 +235,20 @@ async function commitEdit(token, baseUrl, editId, fetchImpl = fetch) {
   }
 }
 
-async function replaceLocaleImages({ token, baseUrl, uploadBaseUrl, editId, locale, imageType, filePaths, fetchImpl }) {
+async function replaceLocaleImages({
+  token,
+  baseUrl,
+  uploadBaseUrl,
+  editId,
+  locale,
+  imageType,
+  filePaths,
+  fetchImpl,
+  retryBaseDelayMs = 1500,
+}) {
   const listingImgUrl = `${baseUrl}/edits/${editId}/listings/${encodeURIComponent(locale)}/${imageType}`;
   try {
-    await playApi(token, 'DELETE', listingImgUrl, { fetchImpl });
+    await playApi(token, 'DELETE', listingImgUrl, { fetchImpl, retryBaseDelayMs });
   } catch (err) {
     if (err.status !== 404) throw err;
   }
@@ -205,6 +260,7 @@ async function replaceLocaleImages({ token, baseUrl, uploadBaseUrl, editId, loca
       body: bytes,
       contentType: 'image/png',
       fetchImpl,
+      retryBaseDelayMs,
     });
   }
 }
@@ -260,14 +316,16 @@ export async function runSync(options = {}) {
   const encodedPkg = encodeURIComponent(packageName);
   const baseUrl = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodedPkg}`;
   const uploadBaseUrl = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${encodedPkg}`;
+  const retryBaseDelayMs = options.retryBaseDelayMs ?? 1500;
+  const batchSize = options.batchSize ?? (withImages ? 10 : 50);
 
-  const edit = await playApi(token, 'POST', `${baseUrl}/edits`, { body: {}, fetchImpl });
-  const editId = edit.id;
-  console.log(`Opened Google Play edit ${editId} for ${packageName}`);
-
+  const probeEdit = await playApi(token, 'POST', `${baseUrl}/edits`, { body: {}, fetchImpl, retryBaseDelayMs });
   let activePlayLocales = new Set();
   try {
-    const existing = await playApi(token, 'GET', `${baseUrl}/edits/${editId}/listings`, { fetchImpl });
+    const existing = await playApi(token, 'GET', `${baseUrl}/edits/${probeEdit.id}/listings`, {
+      fetchImpl,
+      retryBaseDelayMs,
+    });
     for (const item of existing.listings || []) {
       if (item.language) activePlayLocales.add(item.language);
     }
@@ -276,65 +334,85 @@ export async function runSync(options = {}) {
     console.warn(`Could not list existing Play Store locales (${err.message}); attempting all local folders.`);
   }
 
-  let updatedCount = 0;
-  for (const locale of localeKeys) {
-    const listing = listings[locale];
-    if (activePlayLocales.size > 0 && !activePlayLocales.has(locale)) {
-      console.log(`Skipping ${locale} (not active in Play Console listings)`);
-      continue;
+  const targetLocales = localeKeys.filter((loc) => activePlayLocales.size === 0 || activePlayLocales.has(loc));
+  for (const loc of localeKeys) {
+    if (!targetLocales.includes(loc)) {
+      console.log(`Skipping ${loc} (not active in Play Console listings)`);
     }
+  }
 
-    try {
-      if (!imagesOnly) {
-        await playApi(token, 'PUT', `${baseUrl}/edits/${editId}/listings/${encodeURIComponent(locale)}`, {
-          body: {
-            language: locale,
-            title: listing.title,
-            shortDescription: listing.shortDescription,
-            fullDescription: listing.fullDescription,
-          },
-          fetchImpl,
-        });
-      }
+  let totalUpdated = 0;
+  for (let start = 0; start < targetLocales.length; start += batchSize) {
+    const batch = targetLocales.slice(start, start + batchSize);
+    const editId = start === 0
+      ? probeEdit.id
+      : (await playApi(token, 'POST', `${baseUrl}/edits`, { body: {}, fetchImpl, retryBaseDelayMs })).id;
+    console.log(`Opened Google Play edit ${editId} for ${packageName} (${batch.length} locales: ${batch[0]}..${batch[batch.length - 1]})`);
 
-      if (withImages) {
-        await replaceLocaleImages({
-          token,
-          baseUrl,
-          uploadBaseUrl,
-          editId,
-          locale,
-          imageType: 'phoneScreenshots',
-          filePaths: listing.screenshots,
-          fetchImpl,
-        });
-        if (listing.featureGraphic) {
+    let batchUpdated = 0;
+    for (const locale of batch) {
+      const listing = listings[locale];
+      try {
+        if (!imagesOnly) {
+          await playApi(token, 'PUT', `${baseUrl}/edits/${editId}/listings/${encodeURIComponent(locale)}`, {
+            body: {
+              language: locale,
+              title: listing.title,
+              shortDescription: listing.shortDescription,
+              fullDescription: listing.fullDescription,
+            },
+            fetchImpl,
+            retryBaseDelayMs,
+          });
+        }
+
+        if (withImages) {
           await replaceLocaleImages({
             token,
             baseUrl,
             uploadBaseUrl,
             editId,
             locale,
-            imageType: 'featureGraphic',
-            filePaths: [listing.featureGraphic],
+            imageType: 'phoneScreenshots',
+            filePaths: listing.screenshots,
             fetchImpl,
+            retryBaseDelayMs,
           });
+          if (listing.featureGraphic) {
+            await replaceLocaleImages({
+              token,
+              baseUrl,
+              uploadBaseUrl,
+              editId,
+              locale,
+              imageType: 'featureGraphic',
+              filePaths: [listing.featureGraphic],
+              fetchImpl,
+              retryBaseDelayMs,
+            });
+          }
         }
-      }
 
-      updatedCount += 1;
-      console.log(`✓ Updated ${locale} (${!imagesOnly ? 'texts' : ''}${!imagesOnly && withImages ? ' + ' : ''}${withImages ? `${listing.screenshots.length} screenshots + featureGraphic` : ''})`);
-    } catch (err) {
-      if (err.status === 400 || err.status === 404) {
-        console.warn(`⚠️ Skipping ${locale}: ${err.message}`);
-        continue;
+        batchUpdated += 1;
+        totalUpdated += 1;
+        console.log(`✓ Updated ${locale} (${!imagesOnly ? 'texts' : ''}${!imagesOnly && withImages ? ' + ' : ''}${withImages ? `${listing.screenshots.length} screenshots + featureGraphic` : ''})`);
+      } catch (err) {
+        const resp = String(err.responseText || '').toLowerCase();
+        const isEditLevel = resp.includes('edit') && (resp.includes('expired') || resp.includes('not found') || resp.includes('deleted'));
+        if ((err.status === 400 || err.status === 404) && !isEditLevel) {
+          console.warn(`⚠️ Skipping ${locale}: ${err.message}`);
+          continue;
+        }
+        throw err;
       }
-      throw err;
+    }
+
+    if (batchUpdated > 0) {
+      console.log(`Prepared ${batchUpdated} listing updates in edit ${editId}.`);
+      await commitEdit(token, baseUrl, editId, { fetchImpl, retryBaseDelayMs });
     }
   }
-
-  console.log(`Prepared ${updatedCount} listing updates in edit ${editId}.`);
-  await commitEdit(token, baseUrl, editId, fetchImpl);
+  console.log(`Finished Play Store sync (${totalUpdated} locales updated).`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

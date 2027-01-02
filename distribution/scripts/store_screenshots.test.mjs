@@ -240,6 +240,119 @@ test('sync_playstore_metadata uploads texts and images sequentially via edits.im
   }
 });
 
+test('sync_playstore_metadata retries transient 503/429 responses and extracts single-line Google API error messages', async () => {
+  const { runSync } = await import('./sync_playstore_metadata.mjs');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'famwake-retry-test-'));
+  try {
+    const deDir = path.join(tmpDir, 'de-DE');
+    const ssDir = path.join(deDir, 'images', 'phoneScreenshots');
+    fs.mkdirSync(ssDir, { recursive: true });
+    fs.writeFileSync(path.join(deDir, 'title.txt'), 'FamWake: Familienwecker\n');
+    fs.writeFileSync(path.join(deDir, 'short_description.txt'), 'Smarter Familienwecker.\n');
+    fs.writeFileSync(path.join(deDir, 'full_description.txt'), 'Beschreibung.\n');
+
+    const rgbPng = (() => {
+      const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+      const ihdr = Buffer.alloc(13);
+      ihdr.writeUInt32BE(1, 0);
+      ihdr.writeUInt32BE(1, 4);
+      ihdr[8] = 8;
+      ihdr[9] = 2;
+      const idat = zlib.deflateSync(Buffer.from([0, 255, 0, 0]));
+      return Buffer.concat([sig, makeChunk('IHDR', ihdr), makeChunk('IDAT', idat), makeChunk('IEND', Buffer.alloc(0))]);
+    })();
+    fs.writeFileSync(path.join(ssDir, '01_Slide.png'), rgbPng);
+    fs.writeFileSync(path.join(ssDir, '02_Slide.png'), rgbPng);
+    fs.writeFileSync(path.join(deDir, 'images', 'featureGraphic.png'), rgbPng);
+
+    const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const sa = {
+      client_email: 'test@example.iam.gserviceaccount.com',
+      private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    };
+
+    let delAttempts = 0;
+    let postSsAttempts = 0;
+    let committed = false;
+    const mockFetchRetry = async (url, init = {}) => {
+      if (url === 'https://oauth2.googleapis.com/token') {
+        return new Response(JSON.stringify({ access_token: 'mock-token' }), { status: 200 });
+      }
+      if (url.endsWith('/edits') && init.method === 'POST') {
+        return new Response(JSON.stringify({ id: 'edit-retry' }), { status: 200 });
+      }
+      if (url.endsWith('/edits/edit-retry/listings') && (!init.method || init.method === 'GET')) {
+        return new Response(JSON.stringify({ listings: [{ language: 'de-DE' }] }), { status: 200 });
+      }
+      if (init.method === 'DELETE' && url.includes('/phoneScreenshots')) {
+        delAttempts += 1;
+        if (delAttempts <= 2) {
+          return new Response('{\n  "error": {\n    "code": 503,\n    "message": "The service is currently unavailable."\n  }\n}', { status: 503 });
+        }
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      if (init.method === 'POST' && url.includes('/phoneScreenshots?uploadType=media')) {
+        postSsAttempts += 1;
+        if (postSsAttempts === 1) {
+          return new Response('{\n  "error": {\n    "code": 429,\n    "message": "Too many requests"\n  }\n}', { status: 429 });
+        }
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      if (url.endsWith('/edits/edit-retry:commit')) {
+        committed = true;
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+
+    await runSync({
+      withImages: true,
+      metadataDir: tmpDir,
+      serviceAccount: sa,
+      fetchImpl: mockFetchRetry,
+      retryBaseDelayMs: 1,
+    });
+
+    assert.equal(delAttempts, 3, 'Should retry 503 twice and succeed on 3rd attempt');
+    assert.equal(postSsAttempts, 3, 'Should retry 429 once and upload both screenshots');
+    assert.equal(committed, true, 'Should commit edit after transient retries');
+
+    const mockFetchPerm500 = async (url, init = {}) => {
+      if (url === 'https://oauth2.googleapis.com/token') {
+        return new Response(JSON.stringify({ access_token: 'mock-token' }), { status: 200 });
+      }
+      if (url.endsWith('/edits') && init.method === 'POST') {
+        return new Response(JSON.stringify({ id: 'edit-perm' }), { status: 200 });
+      }
+      if (url.endsWith('/edits/edit-perm/listings') && (!init.method || init.method === 'GET')) {
+        return new Response(JSON.stringify({ listings: [{ language: 'de-DE' }] }), { status: 200 });
+      }
+      if (init.method === 'PUT' && url.includes('/listings/de-DE')) {
+        return new Response('{\n  "error": {\n    "code": 500,\n    "message": "Backend transient failure"\n  }\n}', { status: 500 });
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+
+    await assert.rejects(
+      () =>
+        runSync({
+          withImages: false,
+          metadataDir: tmpDir,
+          serviceAccount: sa,
+          fetchImpl: mockFetchPerm500,
+          retryBaseDelayMs: 1,
+        }),
+      (err) => {
+        assert.equal(err.message.includes('\n'), false, 'Error message must be single-line');
+        assert.equal(err.message.includes('{'), false, 'Error message must not contain raw JSON braces');
+        assert.ok(err.message.includes('Backend transient failure'), 'Should extract Google error message');
+        return true;
+      }
+    );
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test('panda_mascot.png exists and renderer contains no fabricated UI feature blocks', () => {
   const mascotPath = path.join(REPO_ROOT, 'distribution', 'assets', 'icons', 'panda_mascot.png');
   assert.ok(fs.existsSync(mascotPath), 'Missing distribution/assets/icons/panda_mascot.png');
