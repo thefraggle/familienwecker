@@ -2,7 +2,7 @@
 
 *[🇩🇪 Deutsche Version](CHANGELOG.md)*
 
-## 2.3.14 – 2027-01-02
+## 2.3.15 – 2027-01-02
 • Startup Fix (Android): Resolves an immediate cold-start crash introduced in v2.3.13.
 • 1-Click Plan Import from Web Calculator: Morning schedules from familienwecker.de can now be imported directly via link or clipboard.
 • Silent Background Alarm Re-Sync: Updates to wake times, buffer, or vacation mode automatically refresh alarms on family devices in the background.

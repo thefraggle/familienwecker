@@ -24,8 +24,8 @@ struct ImportedPlan: Equatable {
                 bathroomDurationMinutes: m.bathroomDurationMinutes,
                 wantsBreakfast: m.wantsBreakfast,
                 leaveHomeTime: m.leaveHomeTime,
-                breakfastDurationMinutes: breakfastDurationMinutes,
-                isSimpleMode: false
+                isSimpleMode: false,
+                breakfastDurationMinutes: breakfastDurationMinutes
             )
             // Mo–Fr aktiv, Wochenende nicht in Map (= pausiert)
             var dayProfiles: [Int: DayProfile] = [:]
@@ -40,12 +40,12 @@ struct ImportedPlan: Equatable {
                 bathroomDurationMinutes: m.bathroomDurationMinutes,
                 wantsBreakfast: m.wantsBreakfast,
                 leaveHomeTime: m.leaveHomeTime,
-                breakfastDurationMinutes: breakfastDurationMinutes,
                 isPaused: false,
                 isAwakeToday: false,
                 sequenceOrder: index,
                 dayProfiles: dayProfiles,
-                isSimpleMode: false
+                isSimpleMode: false,
+                breakfastDurationMinutes: breakfastDurationMinutes
             )
         }
     }
@@ -102,9 +102,9 @@ enum PlanImportCodec {
         guard let data = decodeBase64Url(payload) else { return nil }
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
 
-        guard let v = root["v"] as? Int, !(root["v"] is Bool), v == 1 else { return nil }
-        guard let buf = root["buf"] as? Int, !(root["buf"] is Bool), allowedBuffers.contains(buf) else { return nil }
-        guard let bf = root["bf"] as? Int, !(root["bf"] is Bool), (15...45).contains(bf) else { return nil }
+        guard let v = strictInt(root["v"]), v == 1 else { return nil }
+        guard let buf = strictInt(root["buf"]), allowedBuffers.contains(buf) else { return nil }
+        guard let bf = strictInt(root["bf"]), (15...45).contains(bf) else { return nil }
         guard let rawMembers = root["m"] as? [Any], !rawMembers.isEmpty, rawMembers.count <= 6 else { return nil }
 
         var members: [ImportedPlanMember] = []
@@ -125,16 +125,8 @@ enum PlanImportCodec {
                 return nil
             }
 
-            guard let bathMin = arr[2] as? Int, !(arr[2] is Bool), (0...180).contains(bathMin) else { return nil }
-
-            let wantsBf: Bool
-            if let b = arr[3] as? Bool {
-                wantsBf = b
-            } else if let flag = arr[3] as? Int, flag == 0 || flag == 1 {
-                wantsBf = flag == 1
-            } else {
-                return nil
-            }
+            guard let bathMin = strictInt(arr[2]), (0...180).contains(bathMin) else { return nil }
+            guard let wantsBf = strictBoolOrFlag(arr[3]) else { return nil }
 
             let leaveTotalMin = leaveH * 60 + leaveM
             let bDur = wantsBf ? bf : 0
@@ -154,6 +146,25 @@ enum PlanImportCodec {
         }
 
         return ImportedPlan(version: 1, globalBufferMinutes: buf, breakfastDurationMinutes: bf, members: members)
+    }
+
+    private static func strictInt(_ value: Any?) -> Int? {
+        guard let num = value as? NSNumber,
+              CFGetTypeID(num) != CFBooleanGetTypeID(),
+              !CFNumberIsFloatType(num) else {
+            return nil
+        }
+        return num.intValue
+    }
+
+    private static func strictBoolOrFlag(_ value: Any?) -> Bool? {
+        if let num = value as? NSNumber, CFGetTypeID(num) == CFBooleanGetTypeID() {
+            return num.boolValue
+        }
+        if let flag = strictInt(value), flag == 0 || flag == 1 {
+            return flag == 1
+        }
+        return nil
     }
 
     private static func decodeBase64Url(_ input: String) -> Data? {

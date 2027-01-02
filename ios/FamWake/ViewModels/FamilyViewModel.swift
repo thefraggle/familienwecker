@@ -1185,18 +1185,15 @@ class FamilyViewModel: ObservableObject {
             }
 
             let uid = Auth.auth().currentUser?.uid
-            let userName = Auth.auth().currentUser?.displayName ?? L.settingsFallbackUsername
-            let deviceId = UserDefaults.standard.string(forKey: "device_id") ?? UUID().uuidString
-            if UserDefaults.standard.string(forKey: "device_id") == nil {
-                UserDefaults.standard.set(deviceId, forKey: "device_id")
-            }
+            let userName = Auth.auth().currentUser?.displayName ?? L.s("settings_fallback_username")
+            let deviceId = await MainActor.run { UIDevice.current.identifierForVendor?.uuidString } ?? UUID().uuidString
 
             let baseMembers = plan.toFamilyMembers()
-            let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+            let nowMs = Date().timeIntervalSince1970 * 1000
             var finalMembers: [FamilyMember] = []
             for (idx, var member) in baseMembers.enumerated() {
-                member.createdAt = nowMs + Int64(idx)
-                member.lastUpdatedAt = nowMs + Int64(idx)
+                member.createdAt = nowMs + Double(idx)
+                member.lastUpdatedAt = nowMs + Double(idx)
                 if claimIndex == idx, let uid = uid {
                     member.claimedByUserId = uid
                     member.claimedByUserName = userName

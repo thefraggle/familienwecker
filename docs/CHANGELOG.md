@@ -2,7 +2,7 @@
 
 *[🇺🇸 English Version](CHANGELOG.en.md)*
 
-## 2.3.14 – 2027-01-02
+## 2.3.15 – 2027-01-02
 • Start-Fix (Android): Behebt einen sofortigen Absturz beim App-Start in v2.3.13.
 • 1-Klick-Plan-Import aus dem Web-Rechner: Morgenpläne von familienwecker.de lassen sich per Link oder Zwischenablage direkt übernehmen.
 • Stiller Hintergrund-Wecker-Sync: Änderungen an Zeiten, Puffer oder Urlaub aktualisieren Zweitgeräte automatisch im Hintergrund.
